@@ -33,6 +33,7 @@ these areas is not finished until its tests are green and nothing here was remov
 | 24 | The 22 captured VIP helipads ship in vip_helipads.txt | VIP transfers: the 22 captured VIP helipads ship in vip_helipads.txt |
 | 25 | A VIP mission never raises police stars | VIP transfers: a VIP job is on the list of jobs the police ignore (no stars on a mission) |
 | 26 | VIP transfers > Spawn on a helipad: a Volatus on a VIP pad, with the same strict pad rule as the air ambulance teleport | VIP transfers: Spawn on a helipad never uses an occupied VIP pad, and says so when none is known |
+| 27 | A teleport sweeps the pad for 3 seconds before the helicopter is made | pad rule: the teleport sweeps the pad for 3 seconds before the helicopter appears |
 
 ## When something is reported again
 

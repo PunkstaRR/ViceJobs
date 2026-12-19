@@ -2721,7 +2721,7 @@ test("air ambulance: Teleport to a helipad puts the player in a Swift on a known
     local before = #fake.spawned
     fake.select("ViceJobs: air ambulance", "Teleport to a helipad")
     ok(fake.env.VICEJOBS.heli.tp ~= nil, "waiting for the ground")
-    run(600)
+    run(4500)
     eq(fake.env.VICEJOBS.heli.tp, nil, "done")
     eq(#fake.spawned, before + 1, "a helicopter was made")
     local v = fake.player_vehicle
@@ -3140,7 +3140,7 @@ test("VIP transfers: Spawn on a helipad puts the player in a Volatus on a VIP pa
     local before = #fake.spawned
     fake.select("ViceJobs: VIP transfers", "Spawn on a helipad")
     ok(H.tp ~= nil and H.tp.vip, "waiting for the ground")
-    run(600)
+    run(4500)
     eq(H.tp, nil, "done")
     eq(#fake.spawned, before + 1, "one helicopter was made")
     ok(fake.player_vehicle and fake.player_vehicle.model == 0x7301, "the player sits in the Volatus")
@@ -3174,4 +3174,18 @@ test("VIP transfers: Spawn on a helipad never uses an occupied VIP pad, and says
   local before = #fake.spawned
   fake.select("ViceJobs: VIP transfers", "Spawn on a helipad")
   eq(#fake.spawned, before, "no VIP helipads: nothing happens")
+end)
+
+test("pad rule: the teleport sweeps the pad for 3 seconds before the helicopter appears", function()
+  setup({pads = "1030 2080 30|St. Vitus helipad\n"})
+  fake.enter(nil)
+  local H = fake.env.VICEJOBS.heli
+  local before = #fake.spawned
+  fake.select("ViceJobs: air ambulance", "Teleport to a helipad")
+  run(2200)
+  ok(H.tp ~= nil, "still clearing after 2 s")
+  eq(#fake.spawned, before, "nothing is spawned yet")
+  run(4000)
+  eq(H.tp, nil, "done")
+  eq(#fake.spawned, before + 1, "the helicopter appears after the sweep")
 end)

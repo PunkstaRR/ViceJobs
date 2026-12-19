@@ -4620,6 +4620,7 @@ function UI.teleportHeli(vip)
 end
 
 -- The helicopter is made only when nothing is on the pad (Heli.padGuard); a pad that cannot be cleared is left for another.
+Heli.tpClearMs = 3000   -- the pad is swept this long before the teleport puts a helicopter on it
 function Heli.tpStep(now)
   local t = Heli.tp
   if not t then return end
@@ -4634,6 +4635,9 @@ function Heli.tpStep(now)
   local blocked = Heli.padGuard(q, nil, posOf(p), now, t)
   local busy = Heli.padBusy(q, nil, t, posOf(p))
   if busy and not blocked and now - t.cleared < 15000 then return end   -- still being cleared
+  -- the pad is cleared for a few seconds before anyone is put on it: what the game still shows there (a helicopter that is
+  -- being deleted, one that only just loaded in) is gone, and the sweep has looked again, before the new helicopter appears
+  if not busy and not blocked and now - t.cleared < Heli.tpClearMs then return end
   if busy or blocked then
     Heli.blocked[q.name] = now + 1200000
     t.moves = (t.moves or 0) + 1
