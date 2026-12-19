@@ -3024,7 +3024,7 @@ test("pad rule: without vh.buffer (no vehicle list) the game's own occupied chec
   ok(shown("no vh.buffer"), "the player is told once")
   j.phase = "to_drop"
   j.dest = {x = 1030, y = 2080, z = 30, name = "St. Vitus helipad", area = "", radius = 20, pad = true, hname = "St. Vitus", harea = ""}
-  j.limitAt, j.loadDamage = nil, 0
+  j.limitAt, j.loadDamage, j.ped = nil, 0, nil   -- (the waiting doctor stays behind: this test only jumps to the drop-off)
   for _ = 1, 14 do plugin() run(1000) end
   local flags = {}
   for _, c in ipairs(fake.called("MISC::CLEAR_AREA")) do flags[c.args[3]] = true end
@@ -3290,4 +3290,62 @@ test("VIP transfer: the VIP pad of the job is blocked: the job moves to another 
   local H = fake.env.VICEJOBS.heli
   H.divert(j, j.dest, {x = j.dest.x, y = j.dest.y, z = 60}, fake.now)
   ok(j.dest.name:find("^VIP") and j.dest.name ~= old, "another VIP pad: " .. j.dest.name .. " instead of " .. old)
+end)
+
+test("waiting passenger: the VIP is on the pad before the helicopter lands, held still until the ground is there, then boards", function()
+  setup()
+  fake.files["vip_helipads.txt"] = VIPPADS
+  fake.reload()
+  plugin()
+  run(400)
+  local v = inCar(0x7301, {x = 6000, y = 6000, z = 400})
+  W.height[v] = 60
+  local j = callIn()
+  ok(j and j.vip, "a VIP job")
+  ok(j.ped == nil, "nobody yet: the pad is far away")
+  drive(v, {x = j.pickup.x + 250, y = j.pickup.y, z = (j.pickup.z or 30) + 60})
+  for _ = 1, 4 do plugin() run(1000) end
+  ok(j.ped ~= nil and not j.virtual, "the VIP waits on the pad while the helicopter is still 250 m away")
+  ok(j.waitFrozen == true and j.ped.frozen == true, "held in place")
+  eq(j.phase, "to_pickup", "not landed yet")
+  drive(v, {x = j.pickup.x + 60, y = j.pickup.y, z = (j.pickup.z or 30) + 30})
+  for _ = 1, 3 do plugin() run(1000) end
+  ok(not j.waitFrozen and j.ped.frozen ~= true, "released when the helicopter is close")
+  W.height[v] = 0
+  drive(v, {x = j.pickup.x + 3, y = j.pickup.y, z = j.pickup.z or 30})
+  for _ = 1, 14 do plugin() run(3000) end
+  eq(j.phase, "to_drop", "the same VIP boarded: " .. tostring(j.phase))
+end)
+
+test("pad rule: a helicopter that has just loaded in on the pad is found by the probes from 800 m out, not only from 350 m", function()
+  local PADS = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n"
+  setup({pads = PADS})
+  plugin()
+  run(400)
+  terrain({})
+  local v = inCar(SWIFT, {x = 1030, y = 2080 + 800, z = 60})
+  fake.press("N")
+  run(400)
+  local hidden = fake.vehicle(0x7777, {x = 1033, y = 2082, z = 30})
+  fake.natives["ENTITY::IS_ENTITY_A_VEHICLE"] = function(e) return e.kind == "vehicle" end
+  W.probeEnt = function(a, b)
+    if math.abs(a.x - 1030) < 1 and math.abs(a.y - 2080) < 1 then return hidden end
+  end
+  for _ = 1, 10 do plugin() run(500) end
+  local a, b = tostring(hidden):match("(%x+):(%x+)")
+  ok(fxHas("delete " .. a .. " " .. b), "deleted while the player was still 800 m away")
+  W.probeEnt = nil
+end)
+
+test("VIP transfer: the banner when jobs start in a Volatus says VIP, not air ambulance", function()
+  setup()
+  fake.files["vip_helipads.txt"] = VIPPADS
+  fake.reload()
+  plugin()
+  run(400)
+  inCar(0x7301, {x = 1000, y = 2090, z = 30})
+  fake.press("N")
+  run(400)
+  ok(shown("VIP TRANSFERS ON"), "VIP TRANSFERS ON")
+  ok(not shown("AIR AMBULANCE JOBS ON"), "not the air ambulance banner")
 end)

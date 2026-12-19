@@ -37,6 +37,9 @@ these areas is not finished until its tests are green and nothing here was remov
 | 28 | A job started in a Volatus is a VIP transfer between two VIP helipads, with no paramedics; a Swift never gets one | VIP transfer: honking in a Volatus gives a VIP job between two VIP helipads, with no paramedics |
 | 29 | The VIP boards, is flown to the other VIP pad and is paid, with no police stars | VIP transfer: the VIP boards at the pad, is flown to the other pad and walks off; no stars, paid |
 | 30 | A blocked VIP pad moves the job to another VIP pad, never a hospital pad | VIP transfer: the VIP pad of the job is blocked: the job moves to another VIP pad |
+| 31 | The jobs banner in a Volatus says VIP transfers | VIP transfer: the banner when jobs start in a Volatus says VIP, not air ambulance |
+| 32 | The passenger of a transfer waits on the pad before the helicopter lands | waiting passenger: the VIP is on the pad before the helicopter lands, held still until the ground is there, then boards |
+| 33 | A vehicle on the pad is found by the probes from far out | pad rule: a helicopter that has just loaded in on the pad is found by the probes from 800 m out, not only from 350 m |
 
 ## When something is reported again
 

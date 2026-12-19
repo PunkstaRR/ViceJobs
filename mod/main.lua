@@ -3158,7 +3158,8 @@ end
 -- point may be off-centre), any other vehicle within 25 m, at roof height. ST holds the timers; V is the player's own.
 function Heli.sweepPad(t, v, here, now, st)
   if now < (st.sweepAt or 0) then return end
-  st.sweepAt = now + 1000
+  local dHere = dist2(here, t)
+  st.sweepAt = now + (dHere < 1000 and 400 or 1000)   -- looked at four times a second once the pad is within a kilometre
   local pilot = me()
   local pv = pilot and vehicleOf(pilot)
   local seen, near = 0, nil
@@ -3185,10 +3186,14 @@ function Heli.sweepPad(t, v, here, now, st)
     end
   end
   -- Probes straight down over the pad (vehicles and props), for what the game's nearby list does not name.
-  if dist2(here, t) < 350 and not Heli.noProbe then
+  -- Far away (350-900 m) only the middle of the pad is probed (a parked helicopter is hit there), and a vehicle that has just
+  -- loaded in is removed before it is close enough to be seen to vanish; within 350 m the whole pad every second.
+  local full = dHere < 350 and now >= (st.fullAt or 0)
+  if dHere < 900 and not Heli.noProbe then
+    if full then st.fullAt = now + 1000 end
     local top = (t.z or here.z) + 14
     local pts = {{0, 0}}
-    for _, r in ipairs({7, 14, 21}) do
+    for _, r in ipairs(full and {7, 14, 21} or {7}) do
       for k = 0, 7 do pts[#pts + 1] = {math.cos(k * math.pi / 4) * r, math.sin(k * math.pi / 4) * r} end
     end
     local found = {}
@@ -3219,7 +3224,7 @@ function Heli.sweepPad(t, v, here, now, st)
     end
   end
   st.onPad = onPad
-  st.probed = dist2(here, t) < 350 and not Heli.noProbe
+  st.probed = dHere < 900 and not Heli.noProbe
   st.sweptAt = now
   -- Deletion that did not work (the game keeps its own vehicles): out of sight, without collision, under the pad.
   for i = #(st.recheck or {}), 1, -1 do
@@ -3340,6 +3345,7 @@ function Heli.divert(j, t, here, now)
       j.estDrop = Heli.est(bd)
       if j.limitAt then j.limitAt = j.limitAt + math.max(0, j.estDrop - before) * 1000 end
     else
+      Heli.dropWaiting(j)
       j.pickup = best
       j.landRadius = math.max(best.radius, 20)
       j.estPickup = Heli.est(bd)
@@ -3373,6 +3379,7 @@ function Heli.divert(j, t, here, now)
       end
     end
     if not best then vh.log("ViceJobs: pad " .. tostring(t.name) .. " is blocked and there is no other pickup") return end
+    Heli.dropWaiting(j)
     j.pickup, j.hospital = best, j.dest
     j.landRadius = math.max(best.radius, 20)
     j.estPickup = Heli.est(bd)
@@ -3434,7 +3441,7 @@ function Heli.padWatch(now, p, v)
   local active = (duty and duty.kind == "heli") or now < (Heli.watchUntil or 0)
   if not active then return end
   local here = posOf(v)
-  local best, bd = nil, 700
+  local best, bd = nil, 900
   for _, list in ipairs({Heli.defaults, Heli.pads, Heli.vipDefaults, Heli.vipPads}) do
     for _, q in ipairs(list) do
       local d = dist2(q, here)
@@ -3506,6 +3513,48 @@ function Heli.isVipVehicle(v)
   if not v then return false end
   local name = vh.model_name(vh.model_key(v))
   return name ~= nil and name:lower() == "volatus"
+end
+
+-- The passenger of a transfer (VIP, doctor, ICU patient) is on the pad before the helicopter is: made from 300 m, held in
+-- place until the ground is surely loaded (Heli.unfreezeWaiting), standing on the near side of the pad.
+function Heli.waiting(j, here, now, d)
+  if j.ped or j.virtual or not j.sideSpawn or d > 300 or now < (j.waitNext or 0) then return end
+  if not (j.event == "vip" or j.event == "doctor" or j.event == "transfer") or not fxReady() then return end
+  if (j.waitTries or 0) >= 6 then return end   -- it comes out beside the helicopter after landing, as before
+  j.waitNext = now + 2500
+  j.waitTries = (j.waitTries or 0) + 1
+  local pad = j.pickup
+  local dx, dy = here.x - pad.x, here.y - pad.y
+  local n = math.sqrt(dx * dx + dy * dy)
+  if n < 1 then dx, dy, n = 0, 1, 1 end
+  local at = vec(pad.x + dx / n * 9, pad.y + dy / n * 9, (pad.z or here.z) + 0.3)
+  local ped
+  if j.doctor then
+    ped = Heli.doctorPed(j, at, here)
+  else
+    ped = acquirePed(at, 0.0, here)
+    if ped then Scene.limp(ped) end
+  end
+  if not ped then vh.log(string.format("ViceJobs: waiting passenger: no ped created (try %d)", j.waitTries)) return end
+  j.ped, j.sideSpawn, j.waitFrozen = ped, false, true
+  try("TASK::TASK_STAND_STILL", ped, 600000)
+  try("ENTITY::FREEZE_ENTITY_POSITION", ped, true)   -- no ground under it yet, perhaps: it stays where it was put
+  vh.log(string.format("ViceJobs: the passenger waits at %s (%.1f %.1f %.1f), %.0f m away", tostring(pad.name), at.x, at.y, at.z, d))
+end
+
+function Heli.unfreezeWaiting(j)
+  if not j.waitFrozen then return end
+  j.waitFrozen = nil
+  if j.ped and exists(j.ped) then try("ENTITY::FREEZE_ENTITY_POSITION", j.ped, false) end
+end
+
+-- The pickup pad of the job changed: whoever waited at the old one is sent away, a new one is made at the new pad.
+function Heli.dropWaiting(j)
+  if j.ped and j.phase == "to_pickup" and j.sideSpawn == false then
+    Heli.unfreezeWaiting(j)
+    if exists(j.ped) then wanderOff(j.ped) end
+    j.ped, j.sideSpawn, j.waitTries, j.waitNext = nil, true, 0, nil
+  end
 end
 
 function Heli.vipTransfer(j, p)
@@ -3685,6 +3734,8 @@ function Heli.update(j, p, v, now, here)
   Heli.padSweep(j, v, here, now)
   if j.phase == "to_pickup" then
     local d = dist2(here, j.pickup)
+    Heli.waiting(j, here, now, d)
+    if j.waitFrozen and (d < 100 or Heli.landed(v)) then Heli.unfreezeWaiting(j) end
     if not j.sited and not j.staged and d < 650 then Heli.siteCheck(j, v, now, here, d) end   -- room to land? (before anything is spawned)
     if j.sited and d < (j.pickup.z and 450 or 220) and not j.staged then Heli.stage(j, v, here) end   -- a spot without a known ground height: only from close up, over the same ground
     Heli.settle(j, here, now)
@@ -4195,7 +4246,7 @@ end
 local function startDuty(kind, v, now)
   duty = {kind = kind, veh = v, since = now}
   nextCallIn(now, true)
-  show("info", ({amb = L"AMBULANCE JOBS ON", heli = L"AIR AMBULANCE JOBS ON", tow = L"TOW TRUCK JOBS ON", truck = L"TRUCK JOBS ON"})[kind] or L"TAXI JOBS ON", L"Wait for a call from dispatch.",
+  show("info", ({amb = L"AMBULANCE JOBS ON", heli = Heli.isVipVehicle(v) and L"VIP TRANSFERS ON" or L"AIR AMBULANCE JOBS ON", tow = L"TOW TRUCK JOBS ON", truck = L"TRUCK JOBS ON"})[kind] or L"TAXI JOBS ON", L"Wait for a call from dispatch.",
     kind == "heli" and L"Hold the landing gear button for 3 s to stop." or L"Hold the horn for 3 s to stop.", 6000)
   sound("start")
   if build then build() end
@@ -4561,7 +4612,7 @@ end
 local function indexOf(t, v) for i, x in ipairs(t) do if x == v then return i end end return 1 end
 
 local function statusLines()
-  if not job and duty then return string.format(L"On duty: %s, waiting", kindName(duty.kind)) end
+  if not job and duty then return string.format(L"On duty: %s, waiting", (duty.kind == "heli" and Heli.isVipVehicle(duty.veh)) and L"VIP transfer" or kindName(duty.kind)) end
   if not job then return L"Free: honk in a job vehicle" end
   local tow = job.kind == "tow"
   if job.kind == "truck" then return kindName("truck") .. ": " .. Truck.phaseText(job) end
