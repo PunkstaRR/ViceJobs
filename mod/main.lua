@@ -3159,7 +3159,7 @@ end
 function Heli.sweepPad(t, v, here, now, st)
   if now < (st.sweepAt or 0) then return end
   local dHere = dist2(here, t)
-  st.sweepAt = now + (dHere < 1000 and 400 or 1000)   -- looked at four times a second once the pad is within a kilometre
+  st.sweepAt = now + (dHere < 1500 and 400 or 1000)   -- looked at 2-3 times a second once the pad is within 1.5 km
   local pilot = me()
   local pv = pilot and vehicleOf(pilot)
   local seen, near = 0, nil
@@ -3186,10 +3186,10 @@ function Heli.sweepPad(t, v, here, now, st)
     end
   end
   -- Probes straight down over the pad (vehicles and props), for what the game's nearby list does not name.
-  -- Far away (350-900 m) only the middle of the pad is probed (a parked helicopter is hit there), and a vehicle that has just
-  -- loaded in is removed before it is close enough to be seen to vanish; within 350 m the whole pad every second.
-  local full = dHere < 350 and now >= (st.fullAt or 0)
-  if dHere < 900 and not Heli.noProbe then
+  -- Far away (525-1350 m) only the middle of the pad is probed (a parked helicopter is hit there), and a vehicle that has just
+  -- loaded in is removed before it is close enough to be seen to vanish; within 525 m the whole pad every second.
+  local full = dHere < 525 and now >= (st.fullAt or 0)
+  if dHere < 1350 and not Heli.noProbe then
     if full then st.fullAt = now + 1000 end
     local top = (t.z or here.z) + 14
     local pts = {{0, 0}}
@@ -3224,7 +3224,7 @@ function Heli.sweepPad(t, v, here, now, st)
     end
   end
   st.onPad = onPad
-  st.probed = dHere < 900 and not Heli.noProbe
+  st.probed = dHere < 1350 and not Heli.noProbe
   st.sweptAt = now
   -- Deletion that did not work (the game keeps its own vehicles): out of sight, without collision, under the pad.
   for i = #(st.recheck or {}), 1, -1 do
@@ -3441,7 +3441,7 @@ function Heli.padWatch(now, p, v)
   local active = (duty and duty.kind == "heli") or now < (Heli.watchUntil or 0)
   if not active then return end
   local here = posOf(v)
-  local best, bd = nil, 900
+  local best, bd = nil, 1350
   for _, list in ipairs({Heli.defaults, Heli.pads, Heli.vipDefaults, Heli.vipPads}) do
     for _, q in ipairs(list) do
       local d = dist2(q, here)
@@ -3515,10 +3515,10 @@ function Heli.isVipVehicle(v)
   return name ~= nil and name:lower() == "volatus"
 end
 
--- The passenger of a transfer (VIP, doctor, ICU patient) is on the pad before the helicopter is: made from 300 m, held in
+-- The passenger of a transfer (VIP, doctor, ICU patient) is on the pad before the helicopter is: made from 450 m, held in
 -- place until the ground is surely loaded (Heli.unfreezeWaiting), standing on the near side of the pad.
 function Heli.waiting(j, here, now, d)
-  if j.ped or j.virtual or not j.sideSpawn or d > 300 or now < (j.waitNext or 0) then return end
+  if j.ped or j.virtual or not j.sideSpawn or d > 450 or now < (j.waitNext or 0) then return end
   if not (j.event == "vip" or j.event == "doctor" or j.event == "transfer") or not fxReady() then return end
   if (j.waitTries or 0) >= 6 then return end   -- it comes out beside the helicopter after landing, as before
   j.waitNext = now + 2500

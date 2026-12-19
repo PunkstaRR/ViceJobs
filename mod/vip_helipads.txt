@@ -21,3 +21,16 @@
 -626.3 -927.1 147.2|VIP helipad 20
 -797.1 -1120.0 161.3|VIP helipad 21
 -751.8 -989.0 163.1|VIP helipad 22
+-2501.5 -129.5 4.9|VIP helipad 23
+-5231.5 -1836.9 3.5|VIP helipad 24
+-5866.6 -2433.6 3.3|VIP helipad 25
+-3238.5 -3362.0 7.1|VIP helipad 26
+-2037.5 -5152.9 4.8|VIP helipad 27
+-4511.8 -6796.0 2.5|VIP helipad 28
+-1480.9 -3360.6 7.4|VIP helipad 29
+-1263.9 -2650.3 3.5|VIP helipad 30
+-1318.9 -2487.2 3.6|VIP helipad 31
+-1359.4 -2170.4 97.2|VIP helipad 32
+-1354.8 -2092.4 97.2|VIP helipad 33
+-1133.8 -2048.9 94.7|VIP helipad 34
+-1158.8 -1976.7 93.7|VIP helipad 35

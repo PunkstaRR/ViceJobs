@@ -3110,16 +3110,17 @@ test("VIP transfers: vip_helipads.txt ships and loads, and the page is linked fr
   ok(table.concat(fake.labels("ViceJobs"), "|"):find("VIP transfers", 1, true), "link on the main page")
 end)
 
-test("VIP transfers: the 22 captured VIP helipads ship in vip_helipads.txt", function()
+test("VIP transfers: the captured VIP helipads ship in vip_helipads.txt", function()
   local f = assert(io.open("mod/vip_helipads.txt"))
   local text = f:read("a") f:close()
   setup()
   fake.files["vip_helipads.txt"] = text
   fake.reload()
   local list = fake.env.VICEJOBS.heli.vipDefaults
-  eq(#list, 22, "22 pads")
+  eq(#list, 35, "35 pads")
   eq(list[1].name, "VIP helipad 1", "named as captured")
-  ok(math.abs(list[22].x - -751.8) < 0.01 and math.abs(list[22].z - 163.1) < 0.01, "last pad's position")
+  ok(math.abs(list[22].x - -751.8) < 0.01 and math.abs(list[22].z - 163.1) < 0.01, "pad 22's position")
+  ok(math.abs(list[35].x - -1158.8) < 0.01 and math.abs(list[35].z - 93.7) < 0.01, "last pad's position")
   for i = 1, #list do for j = i + 1, #list do
     ok(math.abs(list[i].x - list[j].x) + math.abs(list[i].y - list[j].y) > 5, "pads " .. i .. " and " .. j .. " are apart")
   end end
@@ -3303,9 +3304,9 @@ test("waiting passenger: the VIP is on the pad before the helicopter lands, held
   local j = callIn()
   ok(j and j.vip, "a VIP job")
   ok(j.ped == nil, "nobody yet: the pad is far away")
-  drive(v, {x = j.pickup.x + 250, y = j.pickup.y, z = (j.pickup.z or 30) + 60})
+  drive(v, {x = j.pickup.x + 440, y = j.pickup.y, z = (j.pickup.z or 30) + 60})
   for _ = 1, 4 do plugin() run(1000) end
-  ok(j.ped ~= nil and not j.virtual, "the VIP waits on the pad while the helicopter is still 250 m away")
+  ok(j.ped ~= nil and not j.virtual, "the VIP waits on the pad while the helicopter is still 440 m away")
   ok(j.waitFrozen == true and j.ped.frozen == true, "held in place")
   eq(j.phase, "to_pickup", "not landed yet")
   drive(v, {x = j.pickup.x + 60, y = j.pickup.y, z = (j.pickup.z or 30) + 30})
@@ -3317,13 +3318,13 @@ test("waiting passenger: the VIP is on the pad before the helicopter lands, held
   eq(j.phase, "to_drop", "the same VIP boarded: " .. tostring(j.phase))
 end)
 
-test("pad rule: a helicopter that has just loaded in on the pad is found by the probes from 800 m out, not only from 350 m", function()
+test("pad rule: a helicopter that has just loaded in on the pad is found by the probes from 1200 m out, not only from 525 m", function()
   local PADS = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n"
   setup({pads = PADS})
   plugin()
   run(400)
   terrain({})
-  local v = inCar(SWIFT, {x = 1030, y = 2080 + 800, z = 60})
+  local v = inCar(SWIFT, {x = 1030, y = 2080 + 1200, z = 60})
   fake.press("N")
   run(400)
   local hidden = fake.vehicle(0x7777, {x = 1033, y = 2082, z = 30})
@@ -3333,7 +3334,7 @@ test("pad rule: a helicopter that has just loaded in on the pad is found by the 
   end
   for _ = 1, 10 do plugin() run(500) end
   local a, b = tostring(hidden):match("(%x+):(%x+)")
-  ok(fxHas("delete " .. a .. " " .. b), "deleted while the player was still 800 m away")
+  ok(fxHas("delete " .. a .. " " .. b), "deleted while the player was still 1200 m away")
   W.probeEnt = nil
 end)
 

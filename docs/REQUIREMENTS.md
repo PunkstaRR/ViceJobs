@@ -30,7 +30,7 @@ these areas is not finished until its tests are green and nothing here was remov
 | 21 | Traffic near the scene is held | air ambulance: traffic near the scene is held |
 | 22 | Hospital staff wait on the pad and hand over | air ambulance: the hospital staff wait on the pad |
 | 23 | VIP transfers page: Save helipad here, Remove last saved helipad and Export helipads capture VIP helipads in their own list, never used by hospital jobs | VIP transfers: Save helipad here keeps the pad in its own list, survives a restart, and hospital jobs never use it |
-| 24 | The 22 captured VIP helipads ship in vip_helipads.txt | VIP transfers: the 22 captured VIP helipads ship in vip_helipads.txt |
+| 24 | The captured VIP helipads ship in vip_helipads.txt | VIP transfers: the captured VIP helipads ship in vip_helipads.txt |
 | 25 | A VIP mission never raises police stars | VIP transfers: a VIP job is on the list of jobs the police ignore (no stars on a mission) |
 | 26 | VIP transfers > Spawn on a helipad: a Volatus on a VIP pad, with the same strict pad rule as the air ambulance teleport | VIP transfers: Spawn on a helipad never uses an occupied VIP pad, and says so when none is known |
 | 27 | A teleport sweeps the pad for 3 seconds before the helicopter is made | pad rule: the teleport sweeps the pad for 3 seconds before the helicopter appears |
@@ -39,7 +39,7 @@ these areas is not finished until its tests are green and nothing here was remov
 | 30 | A blocked VIP pad moves the job to another VIP pad, never a hospital pad | VIP transfer: the VIP pad of the job is blocked: the job moves to another VIP pad |
 | 31 | The jobs banner in a Volatus says VIP transfers | VIP transfer: the banner when jobs start in a Volatus says VIP, not air ambulance |
 | 32 | The passenger of a transfer waits on the pad before the helicopter lands | waiting passenger: the VIP is on the pad before the helicopter lands, held still until the ground is there, then boards |
-| 33 | A vehicle on the pad is found by the probes from far out | pad rule: a helicopter that has just loaded in on the pad is found by the probes from 800 m out, not only from 350 m |
+| 33 | A vehicle on the pad is found by the probes from far out | pad rule: a helicopter that has just loaded in on the pad is found by the probes from 1200 m out, not only from 525 m |
 
 ## When something is reported again
 
