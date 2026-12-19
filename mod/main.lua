@@ -2414,7 +2414,7 @@ function Heli.siteCheck(j, v, now, here, d)
   end
   try("STREAMING::REQUEST_COLLISION_AT_COORD", vec(at.x, at.y, at.z or here.z))
   if try("ENTITY::HAS_COLLISION_LOADED_AROUND_POSITION", vec(at.x, at.y, at.z or here.z)) == false then
-    if now - s.t0 < 9000 and d > 250 then return false end   -- not loaded yet: wait, a while
+    if now - s.t0 < (d > 500 and 20000 or 9000) and d > 250 then return false end   -- not loaded yet: wait, a while
     j.sited = true
     vh.log("ViceJobs: air ambulance: the ground at the scene did not load in time; the scene is not checked")
     return true
@@ -2960,8 +2960,9 @@ function Heli.meetStaffWhy(j, why)   -- say once per reason why nobody waits yet
   vh.log("ViceJobs: air ambulance staff: not spawned: " .. why)
 end
 
+Heli.staffReach = 450
 function Heli.meetStaff(j, v, here, force)
-  if (j.staff and #j.staff > 0) or j.noStaff or j.vip then return end
+  if (j.staff and #j.staff > 0) or j.noStaff then return end
   local now = vh.ticks()
   if now < (j.staffNext or 0) then return end
   if not fxReady() then Heli.meetStaffWhy(j, "the Bank plugin is not running") return end
@@ -2971,7 +2972,7 @@ function Heli.meetStaff(j, v, here, force)
   if type(h) ~= "number" then h = math.max(0, here.z - (dest.z or here.z)) end   -- no height from the game: height above the pad
   local up = padZ and (here.z - padZ) or h
   local centre = force and here or dest
-  if not force and (dist2(here, dest) > 60 or up > 40) then
+  if not force and dist2(here, dest) > Heli.staffReach then   -- made from 450 m out, standing (Heli.keepStaff puts one back that fell)
     Heli.meetStaffWhy(j, string.format("waiting: %.0f m from the pad, %.0f m up", dist2(here, dest), up))
     return
   end
@@ -2983,12 +2984,16 @@ function Heli.meetStaff(j, v, here, force)
   local gz = padZ or (here.z - h)
   local meet = vec(centre.x + dx * 9, centre.y + dy * 9, gz + 0.3)
   local staff, tried = {}, {}
-  for i = 1, 2 do
+  for i = 1, (j.vip and 1 or 2) do
     local ped
     local nurses, medics = shuffle({table.unpack(DATA.staffNurses)}), shuffle({table.unpack(DATA.staffMedics)})
     local names = {}
-    for _, list in ipairs(math.random() < 0.25 and {medics, nurses} or {nurses, medics}) do   -- nurses preferred
-      for _, nm in ipairs(list) do names[#names + 1] = nm end
+    if j.vip then   -- a VIP is met by a host in smart clothes, one on the pad
+      names = shuffle({table.unpack(DATA.vipPeds)})
+    else
+      for _, list in ipairs(math.random() < 0.25 and {medics, nurses} or {nurses, medics}) do   -- nurses preferred
+        for _, nm in ipairs(list) do names[#names + 1] = nm end
+      end
     end
     for _, nm in ipairs(names) do
       local key = vh.find_model(nm)
@@ -3009,9 +3014,28 @@ function Heli.meetStaff(j, v, here, force)
     if j.staffTries >= 8 then j.noStaff = true end
     return
   end
-  j.staff, j.meet = staff, meet
+  j.staff, j.meet, j.staffAt = staff, meet, {x = meet.x, y = meet.y, z = meet.z}
   vh.log(string.format("ViceJobs: air ambulance: %d hospital staff waiting at %.1f %.1f %.1f (pad height %s, %.0f m up)", #staff,
     meet.x, meet.y, meet.z, tostring(padZ), up))
+end
+
+-- Staff made early may stand on ground that has not loaded: one that has fallen is put back and held until the helicopter is near.
+function Heli.keepStaff(j, d)
+  if not j.staff or not j.staffAt then return end
+  for _, e in ipairs(j.staff) do
+    if exists(e) then
+      local q = posOf(e)
+      if q.z < j.staffAt.z - 3 then
+        try("ENTITY::SET_ENTITY_COORDS", e, j.staffAt, false, false, false, false, -1.0)
+        try("ENTITY::FREEZE_ENTITY_POSITION", e, true)
+        j.staffHeld = true
+        vh.log("ViceJobs: a waiting staff member fell through the unloaded ground: put back and held")
+      elseif j.staffHeld and d < 150 then
+        try("ENTITY::FREEZE_ENTITY_POSITION", e, false)
+      end
+    end
+  end
+  if j.staffHeld and d < 150 then j.staffHeld = nil end
 end
 
 -- After landing: the paramedics get out, walk the patient to the staff, hand over, and climb back in. Then the pay.
@@ -3051,6 +3075,11 @@ function Heli.dropoff(j, now)
       h.handed = now
       local ent = nearestHospital(j.dest)
       local to = vec(ent.x, ent.y, ent.z or j.meet.z)
+      if j.vip then   -- no hospital: the VIP and the host walk 20 m further from the pad
+        local cx, cy = j.meet.x - j.dest.x, j.meet.y - j.dest.y
+        local n = math.max(1, math.sqrt(cx * cx + cy * cy))
+        to = vec(j.meet.x + cx / n * 20, j.meet.y + cy / n * 20, j.meet.z)
+      end
       local patient = j.ped and alive(j.ped) and not j.virtual and j.ped or nil
       if patient then   -- the patient walks to the entrance, a nurse on each side
         try("TASK::TASK_GO_TO_COORD_ANY_MEANS", patient, to, 1.0, nil, false, 0, -1.0)
@@ -3066,7 +3095,8 @@ function Heli.dropoff(j, now)
           leaving[#leaving + 1] = {ped = e, veh = v, seat = 9, t0 = now, step = 0, to = to, walking = now}
         end
       end
-      show("info", j.doctor and L"Doctor handed over" or L"Patient handed over", L"The hospital staff take over.", nil, 4000)
+      if j.vip then show("info", L"VIP greeted", L"Their host takes over.", nil, 4000)
+      else show("info", j.doctor and L"Doctor handed over" or L"Patient handed over", L"The hospital staff take over.", nil, 4000) end
     end
   end
   if h.handed and not h.back and now - h.handed > 4000 then
@@ -3597,7 +3627,7 @@ function Heli.vipTransfer(j, p)
           j.event, j.vip, j.doctor = "vip", true, true
           j.payMult = DATA.vipPay
           j.staged, j.sideSpawn = true, true   -- the VIP walks out beside the helicopter
-          j.medics, j.noStaff = {}, true
+          j.medics = {}
           j.call = "VIP transfer: " .. a.name .. " to " .. b.name
           vh.log(string.format("ViceJobs: VIP transfer %s -> %s, %.1f km", a.name, b.name, leg / 1000))
           return true
@@ -3752,8 +3782,8 @@ function Heli.update(j, p, v, now, here)
     Heli.waiting(j, here, now, d)
     Heli.keepWaiting(j, d)
     if j.waitFrozen and Heli.landed(v) then Heli.unfreezeWaiting(j) end
-    if not j.sited and not j.staged and d < 650 then Heli.siteCheck(j, v, now, here, d) end   -- room to land? (before anything is spawned)
-    if j.sited and d < (j.pickup.z and 450 or 220) and not j.staged then Heli.stage(j, v, here) end   -- a spot without a known ground height: only from close up, over the same ground
+    if not j.sited and not j.staged and d < 975 then Heli.siteCheck(j, v, now, here, d) end   -- room to land? (before anything is spawned)
+    if j.sited and d < (j.pickup.z and 675 or 330) and not j.staged then Heli.stage(j, v, here) end   -- a spot without a known ground height: only from close up, over the same ground
     Heli.settle(j, here, now)
     if j.stagedAt and j.emv and not j.emvChecked and now - j.stagedAt > 3000 then   -- are the scene vehicles still there?
       j.emvChecked = true
@@ -3798,6 +3828,7 @@ function Heli.update(j, p, v, now, here)
     end
     if j.limitAt and now > j.limitAt then fail(j.vip and L"The VIP did not arrive in time." or L"The doctor did not arrive in time.", now) return end
     Heli.meetStaff(j, v, here, false)
+    Heli.keepStaff(j, dist2(here, j.dest))
     if j.ped and not j.virtual and not seatedIn(j.ped, v, j.seat) then
       j.outOfSeat = j.outOfSeat or now
       if now - j.outOfSeat > 3000 then fail(j.vip and L"The VIP left the helicopter!" or L"The patient fell out of the helicopter!", now) return end

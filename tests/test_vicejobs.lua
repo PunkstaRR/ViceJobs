@@ -1956,7 +1956,7 @@ test("air ambulance: paramedics fly with you, treat the patient at the scene and
   for _, m in ipairs(j.medics) do ok(W.seats[v][m.seat] ~= m.ped, "the paramedics got out at the hospital") end
 end)
 
-test("air ambulance: the hospital staff only appear within 60 m of the pad, and say why not in the log", function()
+test("air ambulance: the hospital staff appear from 450 m out and say why not in the log before that", function()
   setup({pads = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n-6870 -120 10|Capri helipad\n"})
   plugin()
   run(1200)
@@ -1972,15 +1972,15 @@ test("air ambulance: the hospital staff only appear within 60 m of the pad, and 
   plugin()
   local V = fake.env.VICEJOBS
   W.height[v] = 12
-  v.pos = {x = j.dest.x + 90, y = j.dest.y, z = j.dest.z + 12}
+  v.pos = {x = j.dest.x + 520, y = j.dest.y, z = j.dest.z + 12}
   run(2500)
-  ok(j.staff == nil, "90 m from the pad: nobody yet")
+  ok(j.staff == nil, "520 m from the pad: nobody yet")
   local why
-  for _, l in ipairs(fake.logs) do if l:find("staff: not spawned: waiting: 9", 1, true) then why = true end end
+  for _, l in ipairs(fake.logs) do if l:find("staff: not spawned: waiting: 5", 1, true) then why = true end end
   ok(why, "the log says why")
-  v.pos = {x = j.dest.x + 50, y = j.dest.y, z = j.dest.z + 12}
+  v.pos = {x = j.dest.x + 440, y = j.dest.y, z = j.dest.z + 12}
   run(1500)
-  ok(j.staff and #j.staff == 2, "50 m from the pad: the staff are out")
+  ok(j.staff and #j.staff == 2, "440 m from the pad: the staff are out")
 end)
 
 test("air ambulance: landing 55 m from the patient, the paramedics get time to walk there, treat and come back", function()
@@ -3389,4 +3389,71 @@ test("VIP transfer: the two helipads of a transfer are at least one mile apart",
     local k = {kind = "heli", veh = inCar(0x7301, {x = 0, y = 0, z = 5})}
     if V.heli.start(k, {x = 0, y = 0, z = 5}) then ok(math.sqrt((k.pickup.x - k.dest.x) ^ 2 + (k.pickup.y - k.dest.y) ^ 2) >= 1609, "a mile or more") end
   end
+end)
+
+test("air ambulance: an accident scene is set up from 675 m out (and the room check starts earlier), not before", function()
+  setup()
+  plugin()
+  run(1200)
+  terrain({})
+  local v = inCar(HELI)
+  W.height[v] = 60
+  local j = callIn()
+  j.pickup.z = j.pickup.z or 0.0
+  drive(v, {x = j.pickup.x + 760, y = j.pickup.y, z = 65})
+  for _ = 1, 4 do plugin() run(1000) end
+  ok(not j.staged, "760 m away: nothing is set up yet")
+  for _ = 1, 4 do   -- (a scene that fails the room check is replaced by another: go on towards the new one)
+    drive(v, {x = j.pickup.x + 640, y = j.pickup.y, z = 65})
+    for _ = 1, 4 do plugin() run(1000) end
+    if j.staged then break end
+  end
+  ok(j.staged, "640 m away: the scene is set up")
+end)
+
+test("VIP transfer: a host waits on the destination pad from 450 m out, and greets the VIP; no hospital staff", function()
+  setup()
+  fake.files["vip_helipads.txt"] = VIPPADS
+  fake.reload()
+  plugin()
+  run(400)
+  local v = inCar(0x7301, {x = 1000, y = 2090, z = 30})
+  W.height[v] = 60
+  local j = callIn()
+  W.height[v] = 0
+  drive(v, {x = j.pickup.x + 3, y = j.pickup.y, z = j.pickup.z or 30})
+  plugin() run(1500) plugin() run(8000)
+  for _ = 1, 8 do plugin() run(4000) end
+  eq(j.phase, "to_drop", "the VIP is aboard")
+  W.height[v] = 60
+  v.pos = {x = j.dest.x + 600, y = j.dest.y, z = (j.dest.z or 30) + 40}
+  run(3000)
+  ok(j.staff == nil, "600 m away: nobody yet")
+  v.pos = {x = j.dest.x + 440, y = j.dest.y, z = (j.dest.z or 30) + 40}
+  run(3000)
+  ok(j.staff and #j.staff == 1, "440 m away: one host on the pad")
+  drive(v, {x = j.dest.x + 5, y = j.dest.y, z = (j.dest.z or 30) + 40})
+  plugin() run(600)
+  W.height[v] = 0
+  for _ = 1, 20 do plugin() run(3000) end
+  ok(shown("VIP greeted"), "the VIP was greeted")
+  ok(job() == nil and stats().failed == 0 and stats().earned > 0, "paid")
+end)
+
+test("air ambulance: a staff member made early who falls through unloaded ground is put back", function()
+  setup({pads = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n"})
+  plugin()
+  run(1200)
+  local v = inCar(HELI)
+  W.height[v] = 60
+  local j = callIn()
+  j.phase = "to_drop"
+  j.loadDamage, j.limitAt, j.ped, j.virtual = 0, nil, nil, true
+  j.dest = {x = 1030, y = 2080, z = 30, name = "St. Vitus helipad", area = "", radius = 20, pad = true, hname = "St. Vitus", harea = ""}
+  v.pos = {x = 1030 + 400, y = 2080, z = 70}
+  run(3000)
+  ok(j.staff and #j.staff >= 1, "staff are out")
+  j.staff[1].pos = {x = j.staff[1].pos.x, y = j.staff[1].pos.y, z = -20}
+  run(2000)
+  ok(j.staff[1].pos.z > 25, "put back on the pad")
 end)

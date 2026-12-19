@@ -41,6 +41,9 @@ these areas is not finished until its tests are green and nothing here was remov
 | 32 | The passenger of a transfer waits on the pad before the helicopter lands | waiting passenger: the VIP is on the pad from 450 m, standing (not frozen), and boards when the helicopter lands |
 | 33 | A vehicle on the pad is found by the probes from far out | pad rule: a helicopter that has just loaded in on the pad is found by the probes from 1200 m out, not only from 525 m |
 | 34 | A VIP transfer is at least one mile from pickup pad to drop pad | VIP transfer: the two helipads of a transfer are at least one mile apart |
+| 35 | Accident scenes are set up from 675 m out | air ambulance: an accident scene is set up from 675 m out (and the room check starts earlier), not before |
+| 36 | Hospital staff and the VIP host wait on the drop pad from 450 m out | air ambulance: the hospital staff appear from 450 m out and say why not in the log before that |
+| 37 | A VIP is greeted by a host on the destination pad | VIP transfer: a host waits on the destination pad from 450 m out, and greets the VIP; no hospital staff |
 
 ## When something is reported again
 
