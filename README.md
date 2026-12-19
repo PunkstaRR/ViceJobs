@@ -39,10 +39,9 @@ ViceJobs is a mod for GTA VI (Xbox Series build **1.0.2.1**) running under **VOD
 
 **Air ambulance (helicopter, experimental)**
 
-- Spawn a helicopter (Air ambulance page > Spawn helicopter) or use your own, and press the horn button (in a helicopter it is the landing gear button: there is no horn). Dispatch sends you to a scene anywhere on the map (the range can be narrowed in the menu): a highway, a farm, a quarry or a landing zone you saved. An ambulance and police are already there, with the wrecks on a road call. You fly the whole way.
+- Spawn a helicopter (Air ambulance page > Spawn helicopter) or use your own, and press the horn button (in a helicopter it is the landing gear button: there is no horn). Dispatch sends you to a scene anywhere on the map: a highway, a farm, a quarry or a landing zone you saved. An ambulance and police are already there, with the wrecks on a road call. You fly the whole way.
 - Land near the scene (hovering does not count). The patient comes out beside the helicopter and climbs in. Land on the helipad of the nearest hospital (or at its entrance when none is known).
 - Pay is $150-600 by distance, speed and care, x1.5 if the patient arrives at 100 %, nothing at 35 % damage.
-- **Helipad report (to the log)** on the Air ambulance page writes what the game says is on the nearest pad.
 - You land on a helipad when one is known (`helipads.txt`; helipads and landing zones saved by an older version still load,). Otherwise you land at the hospital entrance. Any helicopter parked on the pad you are about to land on is removed (needs the Bank plugin).
 - Paramedics fly with you (with the plugin), treat the patient at the scene and ride back. On a road call the police close the road until you leave. Some calls are critical, hospital transfers or doctor transfers.
 - **Doctor transfer and Teleport to a helipad:** Air ambulance > Teleport to a helipad puts you in a Swift on a random hospital helipad. A doctor transfer has you collect a specialist surgeon from one helipad and fly them to another hospital for an operation, before the time limit; Call type on the same page can force one kind of call.

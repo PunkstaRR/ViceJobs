@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.7.4 (unreleased, needs testing in game)
+## 0.7.4.1 (unreleased, needs testing in game)
+
+- **Features locked.** The Air ambulance page now holds only Spawn helicopter, Teleport to a helipad, Call type and Colour (plus the pay line). Removed from the menu: Scene from/up to, Pay multiplier, Helipad landing radius, Helipad report and Use this car as police car. The values keep their defaults (scenes anywhere on the map, 20 m landing radius, x1 pay); a PAD REPORT is still written to the log when a pad is given up on.
 
 - **New job: air ambulance (helicopter).** Honk in a helicopter: dispatch sends you to a scene up to 6 miles away (highways and open ground included, unlike the ground ambulance). You fly. Land within 45 m of the scene (under 2.5 m above the ground and nearly still; hovering does not count), the patient comes out beside the helicopter and climbs in, then land at the nearest hospital or at a helipad you saved. Pay $150-600 by distance, speed and care, x1.5 for a patient delivered at 100%, nothing at 35 % damage. Police ignore you during the job.
 - **Air ambulance text:** in a helicopter the same start button (N / L3) is called "raise landing gear" in the notices; the other jobs still say horn.

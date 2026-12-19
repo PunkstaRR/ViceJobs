@@ -1739,12 +1739,8 @@ test("air ambulance: landing zones and helipads from an older save still load; t
   fake.reload()
   eq(#fake.env.VICEJOBS.heli.zones, 1, "zone from the save file")
   eq(#fake.env.VICEJOBS.heli.pads, 1, "helipad from the save file")
-  local cop = inCar(POLICE)
-  fake.select("ViceJobs: air ambulance", "Use this car as police car")
-  ok(fake.files["save.txt"]:find("police_model=", 1, true) and fake.files["save.txt"]:find("heli_zone=", 1, true), "both kept in the save file")
   fake.reload()
   eq(#fake.env.VICEJOBS.heli.zones, 1, "zone after a reload")
-  ok(fake.env.VICEJOBS.heli.police[POLICE], "police model after a reload")
 end)
 
 test("air ambulance: land on the helipad: built-in pads, saved pads, the hospital entrance only when no pad is near", function()
@@ -2207,12 +2203,6 @@ test("air ambulance: the hospital staff wait on the pad; the paramedics walk the
   ok(k and k.medics and #k.medics == 2 and k.medics[1].ped == med[1].ped, "same paramedics on the next job")
 end)
 
-test("air ambulance: the helipad landing radius is a setting and survives a restart", function()
-  setup()
-  fake.select("ViceJobs: air ambulance", "Helipad landing radius", 2)
-  eq(fake.env.VICEJOBS.heli.padRadius, 30, "30 m")
-  ok(fake.files["save.txt"]:find("heli_pad_radius=30", 1, true), "saved")
-end)
 
 
 
@@ -2459,16 +2449,17 @@ test("air ambulance: the destination varies between the helipads, never the same
   eq(V.heli.drop({x = 10, y = 10, z = 5}).name, "A pad", "without vary it is the nearest, as before")
 end)
 
-test("air ambulance: the set-up menu entries are gone, the useful ones stay", function()
+test("0.7.4.1: the Air ambulance page holds only the core items", function()
   setup()
-  local labels = table.concat(fake.labels("ViceJobs: air ambulance"), " | ")
-  for _, gone in ipairs({"Identify", "Compare", "Part explorer", "Replace plain paint", "Helicopter model", "Look (", "Use this look",
-      "Save this helicopter as", "Export saved colours", "Use this helicopter", "Save landing zone here", "Save helipad here", "Export helipads", "Remove last saved helipad"}) do
-    ok(not labels:find(gone, 1, true), gone .. " is gone: " .. labels)
+  local labels = fake.labels("ViceJobs: air ambulance")
+  local want = {["Spawn helicopter"] = true, ["Teleport to a helipad"] = true, ["Call type"] = true, ["Colour"] = true}
+  for _, l in ipairs(labels) do
+    local name = l:gsub(":.*$", "")
+    local core = false
+    for k in pairs(want) do if name:find(k, 1, true) == 1 then core = true want[k] = nil end end
+    ok(core or name:find("^Pay %$") or name:find("^%s*$"), "unexpected entry on the page: " .. l)
   end
-  for _, kept in ipairs({"Spawn helicopter", "Colour", "Helipad landing radius", "Use this car as police car"}) do
-    ok(labels:find(kept, 1, true), kept .. " stays")
-  end
+  ok(next(want) == nil, "a core entry is missing")
 end)
 
 test("air ambulance: helicopters parked on the destination pad are removed, nothing else is", function()
@@ -2925,15 +2916,6 @@ test("pad rule: the teleport never puts you on an occupied pad", function()
   end
 end)
 
-test("pad rule: Helipad report writes what the game says about the nearest pad", function()
-  setup({pads = "1030 2080 30|St. Vitus helipad\n"})
-  plugin()
-  fake.enter(nil)
-  fake.select("ViceJobs: air ambulance", "Helipad report (to the log)")
-  local got = false
-  for _, l in ipairs(fake.logs) do if l:find("PAD REPORT IS_POSITION_OCCUPIED by radius", 1, true) then got = true end end
-  ok(got, "the report is in the log")
-end)
 
 
 test("scene check: when every scene vehicle is gone three seconds after staging, the scene is set up again once", function()

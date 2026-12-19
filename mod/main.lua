@@ -13,7 +13,7 @@
 -- Pay goes to the BuckMe account or the character's cash through the ViceJobsBank.asi plugin (bank_*.txt files in the
 -- mod folder): the Lua API cannot reach money in the game.
 
-local VERSION = "0.7.4"
+local VERSION = "0.7.4.1"
 
 -- Translations: lang_<code>.txt (line: English text TAB translation). L"..." returns the text in the player's language.
 local LANG = {code = "en", t = {}}
@@ -4860,8 +4860,6 @@ build = function()
   UI.amb:info(string.format(L"Own hospital drop-offs: %d", own))
 
   UI.heli:clear()
-  range(UI.heli, L"Scene from", L"Scene up to", DATA.taxiOpt.heli, "heliMin", "heliMax")
-  mult(UI.heli, "heliMult")
   UI.heli:action(L"Spawn helicopter", UI.spawnHeli)
   UI.heli:action(L"Teleport to a helipad", UI.teleportHeli)
   UI.heli:choice(L"Call type", {L"Any", L"Accident", L"Critical accident", L"ICU transfer", L"Doctor transfer"}, S.heliCall,
@@ -4870,11 +4868,6 @@ build = function()
   for i, c in ipairs(DATA.heliColours) do cols[i + 1] = c.label end
   cols[#cols + 1] = L"Game's own (random)"
   UI.heli:choice(L"Colour", cols, Heli.colourPick + 1, function(i) Heli.colourPick = i - 1 save() build() end)
-  local radii, ri = {}, 1
-  for i, r in ipairs(DATA.padRadii) do radii[i] = r .. " m" if r == Heli.padRadius then ri = i end end
-  UI.heli:choice(L"Helipad landing radius", radii, ri, function(i) Heli.padRadius = DATA.padRadii[i] save() build() end)
-  UI.heli:action(L"Helipad report (to the log)", UI.padReport)
-  UI.heli:action(L"Use this car as police car", UI.markPolice)
   UI.heli:info(string.format(L"Pay $%d-%d, x%g at 100%% condition", round(Heli.PAY.base * S.heliMult),
     round(Heli.PAY.max * Heli.PAY.bonus * S.heliMult), Heli.PAY.bonus))
 

@@ -26,7 +26,7 @@ these areas is not finished until its tests are green and nothing here was remov
 | 17 | Missions cover the whole map by default | air ambulance: helicopter missions default to the whole map |
 | 18 | Banner text fits its box | air ambulance: call texts fit the banner |
 | 19 | The Swift keeps its livery and colour | air ambulance: Spawn helicopter gives only the Swift |
-| 20 | The helipad list comes from helipads.txt only (no save/export menu) | air ambulance: the set-up menu entries are gone |
+| 20 | The Air ambulance page holds only Spawn helicopter, Teleport to a helipad, Call type and Colour; the helipad list comes from helipads.txt only | 0.7.4.1: the Air ambulance page holds only the core items |
 | 21 | Traffic near the scene is held | air ambulance: traffic near the scene is held |
 | 22 | Hospital staff wait on the pad and hand over | air ambulance: the hospital staff wait on the pad |
 
@@ -34,5 +34,5 @@ these areas is not finished until its tests are green and nothing here was remov
 
 1. Add the missing case to the test for that row (or a new row) and make the test fail first.
 2. Fix it. Run `texlua tools/test.lua`, `texlua tools/fuzz.lua 4` and `texlua tools/check_requirements.lua`.
-3. In game, the log lines to send back start with `ViceJobs:`; for pads use Air ambulance > Helipad report (to the log)
+3. In game, the log lines to send back start with `ViceJobs:`; for pads the `ViceJobs: pad` lines (the report is written automatically when a pad is given up on)
    while standing near the pad, for the bag use Bag preview and the `ViceJobs: BAG` line.
