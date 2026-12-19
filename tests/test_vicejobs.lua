@@ -63,6 +63,7 @@ local function setup(opts)
   fake.models[HELI] = {name = "maverick", kind = "vehicle"}
   fake.models[SKYHAWK] = {name = "skyhawk", kind = "vehicle"}
   fake.models[SWIFT] = {name = "swift", kind = "vehicle"}
+  fake.models[0x7301] = {name = "volatus", kind = "vehicle"}
   fake.models[POLICE] = {name = "somecop", kind = "vehicle"}   -- a model the player marks as police
   fake.models[LOWLINE] = {name = "lowline", kind = "vehicle"}   -- the police car: this model + a preset
   for i, k in ipairs(PEDS) do fake.models[k] = {name = "ped" .. i, kind = "ped"} end
@@ -3126,4 +3127,51 @@ test("VIP transfers: a VIP job is on the list of jobs the police ignore (no star
   local f = assert(io.open("mod/main.lua"))
   local text = f:read("a") f:close()
   ok(text:find('job.kind == "vip"', 1, true), "updatePolice covers the vip kind")
+end)
+
+test("VIP transfers: Spawn on a helipad puts the player in a Volatus on a VIP pad, never a hospital pad", function()
+  setup({pads = "1030 2080 30|St. Vitus helipad\n"})
+  fake.files["vip_helipads.txt"] = "# test\n100.0 200.0 50.0|VIP A\n-300.0 500.0 80.0|VIP B\n"
+  fake.reload()
+  local H = fake.env.VICEJOBS.heli
+  local seen = {}
+  for i = 1, 6 do
+    fake.enter(nil)
+    local before = #fake.spawned
+    fake.select("ViceJobs: VIP transfers", "Spawn on a helipad")
+    ok(H.tp ~= nil and H.tp.vip, "waiting for the ground")
+    run(600)
+    eq(H.tp, nil, "done")
+    eq(#fake.spawned, before + 1, "one helicopter was made")
+    ok(fake.player_vehicle and fake.player_vehicle.model == 0x7301, "the player sits in the Volatus")
+    ok(H.lastTp == "VIP A" or H.lastTp == "VIP B", "a VIP pad: " .. tostring(H.lastTp))
+    seen[H.lastTp] = true
+  end
+  ok(seen["VIP A"] and seen["VIP B"], "both pads come up")
+end)
+
+test("VIP transfers: Spawn on a helipad never uses an occupied VIP pad, and says so when none is known", function()
+  setup()
+  fake.files["vip_helipads.txt"] = "# test\n100.0 200.0 50.0|VIP A\n-300.0 500.0 80.0|VIP B\n"
+  fake.reload()
+  local parked = fake.vehicle(0x7777, {x = 103, y = 202, z = 50})
+  nearbyList({parked})
+  fake.natives["ENTITY::SET_ENTITY_COORDS"] = function(e, v) if e and e ~= parked then e.pos = {x = v.x, y = v.y, z = v.z} end end
+  local H = fake.env.VICEJOBS.heli
+  for round = 1, 5 do
+    H.blocked = {}
+    fake.enter(nil)
+    fake.select("ViceJobs: VIP transfers", "Spawn on a helipad")
+    for _ = 1, 40 do if H.tp == nil then break end run(1000) end
+    eq(H.tp, nil, "done (round " .. round .. ")")
+    eq(H.lastTp, "VIP B", "on the free pad (round " .. round .. ")")
+    ok(fake.player_vehicle and fake.player_vehicle.model == 0x7301, "in the Volatus")
+  end
+  setup()
+  fake.files["vip_helipads.txt"] = "# none\n"
+  fake.reload()
+  fake.enter(nil)
+  local before = #fake.spawned
+  fake.select("ViceJobs: VIP transfers", "Spawn on a helipad")
+  eq(#fake.spawned, before, "no VIP helipads: nothing happens")
 end)

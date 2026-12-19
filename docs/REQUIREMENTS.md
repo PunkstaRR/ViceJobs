@@ -32,6 +32,7 @@ these areas is not finished until its tests are green and nothing here was remov
 | 23 | VIP transfers page: Save helipad here, Remove last saved helipad and Export helipads capture VIP helipads in their own list, never used by hospital jobs | VIP transfers: Save helipad here keeps the pad in its own list, survives a restart, and hospital jobs never use it |
 | 24 | The 22 captured VIP helipads ship in vip_helipads.txt | VIP transfers: the 22 captured VIP helipads ship in vip_helipads.txt |
 | 25 | A VIP mission never raises police stars | VIP transfers: a VIP job is on the list of jobs the police ignore (no stars on a mission) |
+| 26 | VIP transfers > Spawn on a helipad: a Volatus on a VIP pad, with the same strict pad rule as the air ambulance teleport | VIP transfers: Spawn on a helipad never uses an occupied VIP pad, and says so when none is known |
 
 ## When something is reported again
 

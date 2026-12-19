@@ -3138,7 +3138,7 @@ function Heli.guard(v, now)
   local at = posOf(v)
   local _, hd = nearestHospital(at)
   if hd < 350 then return true end
-  for _, list in ipairs({Heli.defaults, Heli.pads}) do
+  for _, list in ipairs({Heli.defaults, Heli.pads, Heli.vipDefaults, Heli.vipPads}) do
     for _, q in ipairs(list) do if dist2(q, at) < 250 then return true end end
   end
   return false
@@ -3399,7 +3399,7 @@ function Heli.padWatch(now, p, v)
   if not active then return end
   local here = posOf(v)
   local best, bd = nil, 700
-  for _, list in ipairs({Heli.defaults, Heli.pads}) do
+  for _, list in ipairs({Heli.defaults, Heli.pads, Heli.vipDefaults, Heli.vipPads}) do
     for _, q in ipairs(list) do
       local d = dist2(q, here)
       if d < bd then best, bd = q, d end
@@ -4549,14 +4549,19 @@ function UI.lookChoice(page, what)
 end
 
 -- A Swift at AT with its livery and one of the colours from heli_colours.txt; the player in the pilot's seat.
-function UI.makeHeli(p, at, heading)
+function UI.makeHeli(p, at, heading, model)
   local look = Heli.chosenLook()
+  if model then look = {name = model, ids = {}, plain = true} end   -- e.g. the Volatus of the VIP transfers: the game's own paint
   local key = vh.find_model(look.name)
-  if not key then say(L"[ViceJobs] This game has no Swift model.") return nil end
+  if not key then say(string.format(L"[ViceJobs] This game has no %s model.", look.name)) return nil end
   local v = vh.spawn_vehicle(key, at, heading)
   if not v then say(L"[ViceJobs] The game did not create the vehicle (details in ViceHook.log).") return nil end
   try("VEHICLE::SET_VEHICLE_ON_GROUND_PROPERLY", v, false, 0, false)
   try("PED::SET_PED_INTO_VEHICLE", p, v, -1)
+  if look.plain then
+    vh.log("ViceJobs: spawned helicopter " .. look.name .. ", the game's own colour")
+    return v
+  end
   -- the colour's whole parts list first, the livery's own parts on top of it
   local colour, ckey = Heli.colourList(look.name)
   local ids = look.ids
@@ -4584,9 +4589,9 @@ end
 -- on it. The ground there is not loaded yet: the player is held in place until it is (Heli.tpStep), helicopters
 -- already on the pad are removed.
 -- A usable pad for the teleport: not blocked, not EXCLUDE, not the last one used (unless it is the only one).
-function Heli.tpChoose(exclude)
+function Heli.tpChoose(exclude, vip)
   local pads = {}
-  for _, list in ipairs({Heli.defaults, Heli.pads}) do
+  for _, list in ipairs(vip and {Heli.vipDefaults, Heli.vipPads} or {Heli.defaults, Heli.pads}) do
     for i, q in ipairs(list) do
       local c = {x = q.x, y = q.y, z = q.z, name = q.name or ("Helipad " .. i)}
       if Heli.padOk(c) and c.name ~= exclude then pads[#pads + 1] = c end
@@ -4597,17 +4602,19 @@ function Heli.tpChoose(exclude)
   return pick(choice)
 end
 
-function UI.teleportHeli()
+function UI.teleportHeli(vip)
   local p = me()
   if not p then return end
-  local q = Heli.tpChoose()
-  if not q then say(L"[ViceJobs] No usable helipad is known (none in helipads.txt, or all are blocked just now).") return end
+  vip = vip == true
+  local q = Heli.tpChoose(nil, vip)
+  if not q then say(vip and L"[ViceJobs] No usable VIP helipad is known (none saved, or all are blocked just now)."
+    or L"[ViceJobs] No usable helipad is known (none in helipads.txt, or all are blocked just now).") return end
   Heli.lastTp = q.name
   local v = vehicleOf(p)
   if v then try("TASK::CLEAR_PED_TASKS_IMMEDIATELY", p, false, false) end
   try("ENTITY::SET_ENTITY_COORDS", p, vec(q.x, q.y, q.z + 1.0), false, false, false, false, -1.0)
   try("ENTITY::FREEZE_ENTITY_POSITION", p, true)
-  Heli.tp = {pad = q, t0 = vh.ticks()}
+  Heli.tp = {pad = q, t0 = vh.ticks(), vip = vip}
   say(string.format(L"[ViceJobs] Teleporting to %s ...", q.name))
   vh.log(string.format("ViceJobs: teleport to helipad %s at %.1f %.1f %.1f", q.name, q.x, q.y, q.z))
 end
@@ -4630,7 +4637,7 @@ function Heli.tpStep(now)
   if busy or blocked then
     Heli.blocked[q.name] = now + 1200000
     t.moves = (t.moves or 0) + 1
-    local nq = t.moves <= 3 and Heli.tpChoose(q.name) or nil
+    local nq = t.moves <= 3 and Heli.tpChoose(q.name, t.vip) or nil
     if not nq then
       Heli.tp = nil
       try("ENTITY::FREEZE_ENTITY_POSITION", p, false)
@@ -4648,8 +4655,9 @@ function Heli.tpStep(now)
   Heli.tp = nil
   try("ENTITY::FREEZE_ENTITY_POSITION", p, false)
   local heading = math.random() * 2 * math.pi
-  local v = UI.makeHeli(p, vec(q.x, q.y, q.z + 0.8), heading)
-  if v then say(string.format(L"[ViceJobs] You are in a helicopter on %s. Take off and raise the landing gear for a job.", q.name)) end
+  local v = UI.makeHeli(p, vec(q.x, q.y, q.z + 0.8), heading, t.vip and "volatus" or nil)
+  if v then say(t.vip and string.format(L"[ViceJobs] You are in a Volatus on %s.", q.name)
+    or string.format(L"[ViceJobs] You are in a helicopter on %s. Take off and raise the landing gear for a job.", q.name)) end
 end
 
 -- Helipad report (Air ambulance page): what is on the nearest pad and what the game says about it, in the log.
@@ -4934,6 +4942,7 @@ build = function()
     round(Heli.PAY.max * Heli.PAY.bonus * S.heliMult), Heli.PAY.bonus))
 
   UI.vip:clear()
+  UI.vip:action(L"Spawn on a helipad", function() UI.teleportHeli(true) end)
   UI.vip:action(L"Save helipad here", UI.saveVipPad)
   UI.vip:action(L"Remove last saved helipad", UI.removeLastVipPad)
   UI.vip:action(L"Export helipads", UI.exportVipPads)
