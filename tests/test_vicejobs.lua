@@ -3117,10 +3117,14 @@ test("VIP transfers: the captured VIP helipads ship in vip_helipads.txt", functi
   fake.files["vip_helipads.txt"] = text
   fake.reload()
   local list = fake.env.VICEJOBS.heli.vipDefaults
-  eq(#list, 35, "35 pads")
-  eq(list[1].name, "VIP helipad 1", "named as captured")
+  eq(#list, 47, "47 pads")
+  eq(list[1].name, "Sundown Private Airfield (VIP 1)", "named after the nearest place")
+  eq(list[2].name, "VIP helipad 2", "no place within 100 m: numbered")
   ok(math.abs(list[22].x - -751.8) < 0.01 and math.abs(list[22].z - 163.1) < 0.01, "pad 22's position")
-  ok(math.abs(list[35].x - -1158.8) < 0.01 and math.abs(list[35].z - 93.7) < 0.01, "last pad's position")
+  ok(math.abs(list[35].x - -1158.8) < 0.01 and math.abs(list[35].z - 93.7) < 0.01, "pad 35's position")
+  ok(math.abs(list[47].x - -6527.3) < 0.01 and math.abs(list[47].z - 2.9) < 0.01, "last pad's position")
+  local seen = {}
+  for _, q in ipairs(list) do ok(not seen[q.name], "names are unique: " .. q.name) seen[q.name] = true end
   for i = 1, #list do for j = i + 1, #list do
     ok(math.abs(list[i].x - list[j].x) + math.abs(list[i].y - list[j].y) > 5, "pads " .. i .. " and " .. j .. " are apart")
   end end
@@ -3206,7 +3210,7 @@ test("VIP transfer: honking in a Volatus gives a VIP job between two VIP helipad
   W.height[v] = 60
   local j = callIn()
   ok(j and j.vip and j.event == "vip" and j.kind == "heli", "a VIP transfer")
-  ok(j.call:find("^VIP transfer: VIP "), "the call says so: " .. tostring(j.call))
+  ok(j.call:find("^VIP transfer: ") and j.call:find(" to "), "the call says so: " .. tostring(j.call))
   ok(j.pickup.name:find("^VIP") and j.dest.name:find("^VIP") and j.pickup.name ~= j.dest.name, "from one VIP pad to another")
   eq(#(j.medics or {}), 0, "no paramedics on board")
   ok(shown("DISPATCH → VIP TRANSFER"), "the dispatch banner says VIP")
@@ -3366,4 +3370,23 @@ test("VIP transfer: the banner when jobs start in a Volatus says VIP, not air am
   run(400)
   ok(shown("VIP TRANSFERS ON"), "VIP TRANSFERS ON")
   ok(not shown("AIR AMBULANCE JOBS ON"), "not the air ambulance banner")
+end)
+
+test("VIP transfer: the two helipads of a transfer are at least one mile apart", function()
+  setup()
+  fake.files["vip_helipads.txt"] = "# test\n0.0 0.0 30.0|Pad A\n1500.0 0.0 30.0|Pad B\n"   -- 1500 m: 0.93 miles
+  fake.reload()
+  local V = fake.env.VICEJOBS
+  local v = inCar(0x7301, {x = 0, y = 0, z = 5})
+  ok(not V.heli.start({kind = "heli", veh = v}, {x = 0, y = 0, z = 5}), "0.93 miles: no job")
+  fake.files["vip_helipads.txt"] = "# test\n0.0 0.0 30.0|Pad A\n1700.0 0.0 30.0|Pad B\n"   -- 1.06 miles
+  fake.reload()
+  V = fake.env.VICEJOBS
+  v = inCar(0x7301, {x = 0, y = 0, z = 5})
+  local j = {kind = "heli", veh = v}
+  ok(V.heli.start(j, {x = 0, y = 0, z = 5}) and j.vip, "1.06 miles: a job")
+  for _ = 1, 20 do
+    local k = {kind = "heli", veh = inCar(0x7301, {x = 0, y = 0, z = 5})}
+    if V.heli.start(k, {x = 0, y = 0, z = 5}) then ok(math.sqrt((k.pickup.x - k.dest.x) ^ 2 + (k.pickup.y - k.dest.y) ^ 2) >= 1609, "a mile or more") end
+  end
 end)

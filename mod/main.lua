@@ -3508,7 +3508,7 @@ DATA.vipPeds = {"a_m_x_aa_wealthyoldmoney_mixed_mixed_high_00", "a_f_x_aa_wealth
   "a_m_x_aa_wealthymansion_casual_mixed_mid_00", "a_f_x_aa_wealthymansion_casual_mixed_mid_00",
   "a_f_x_aa_cellericaexecutive_mixed_mixed_mid_00"}
 DATA.vipPay = 2.0        -- pay multiplier of a VIP transfer (on the air ambulance formula)
-DATA.vipMinLeg = 600     -- m between the two helipads of a transfer
+DATA.vipMinLeg = MILE    -- at least one mile between the two helipads of a transfer
 function Heli.isVipVehicle(v)
   if not v then return false end
   local name = vh.model_name(vh.model_key(v))

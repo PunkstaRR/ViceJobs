@@ -40,6 +40,7 @@ these areas is not finished until its tests are green and nothing here was remov
 | 31 | The jobs banner in a Volatus says VIP transfers | VIP transfer: the banner when jobs start in a Volatus says VIP, not air ambulance |
 | 32 | The passenger of a transfer waits on the pad before the helicopter lands | waiting passenger: the VIP is on the pad from 450 m, standing (not frozen), and boards when the helicopter lands |
 | 33 | A vehicle on the pad is found by the probes from far out | pad rule: a helicopter that has just loaded in on the pad is found by the probes from 1200 m out, not only from 525 m |
+| 34 | A VIP transfer is at least one mile from pickup pad to drop pad | VIP transfer: the two helipads of a transfer are at least one mile apart |
 
 ## When something is reported again
 
