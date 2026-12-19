@@ -13,10 +13,9 @@ these areas is not finished until its tests are green and nothing here was remov
 | 5 | A scene in a building is replaced | air ambulance: a scene inside a building is replaced |
 | 6 | Crew are paramedics; EMT 1 opens the door, EMT 2 shuts it and sits in front, never the pilot's seat | air ambulance: the crew are always paramedics |
 | 7 | At a transfer the crew get out to meet the patient or nurse | air ambulance: an ICU transfer: the crew get out |
-| 8 | Donor transfer: nurse with a bag boards at one pad and is handed over at another | air ambulance: donor transfer: a nurse |
-| 9 | The bag position is tuned in the menu, saved, applied at once | bag: the position is tuned in the menu |
-| 10 | The bag is not visible sticking out of the helicopter | bag: the position is tuned in the menu (stowed part) |
-| 10b | The bag hangs upright at her hip, sized from the model, not floating | bag: by default it hangs upright at her right hip |
+| 8 | Doctor transfer: a surgeon boards at one pad and is handed over at another; no bag | air ambulance: doctor transfer: a surgeon boards |
+| 9 | A doctor transfer carries a doctor (never called a nurse), with no prop | air ambulance: a doctor transfer carries a doctor |
+| 10 | The mod needs ViceHook 0.20.0 or newer (manifest, README, installer) | release: the mod needs ViceHook 0.20.0 |
 | 11 | Drop-off is always a hospital helipad when pads are known, varied, never the same twice | air ambulance: the destination varies between the helipads |
 | 12 | No vehicle on a pad: the game's parked-vehicle density and generators are off near pads | pad rule: a pad the game says is occupied is cleared |
 | 12b | Pads are prepared when the mission is accepted, before heading there | pad rule: a pad is prepared when the mission is accepted |

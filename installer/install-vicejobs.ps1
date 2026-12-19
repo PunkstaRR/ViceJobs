@@ -1,4 +1,4 @@
-# ViceJobs installer (Lua mod for ViceMenu / ViceHook 0.9.0+). Run "Install ViceJobs.bat" (double-click) or:
+# ViceJobs installer (Lua mod for ViceMenu / ViceHook 0.20.0+). Run "Install ViceJobs.bat" (double-click) or:
 #   powershell -ExecutionPolicy Bypass -File install-vicejobs.ps1 [mods_folder ...] [-Zip vicejobs-X.Y.Z.zip]
 #                                                                 [-Plugin ViceJobsBank.asi]
 #
@@ -151,13 +151,13 @@ foreach ($t in $targets.Keys) {
 
 if ($noMenu.Count -gt 0) {
     Say ''
-    Say 'mods folders without ViceMenu.asi (install ViceHook 0.9.0+ first: https://github.com/0x000NULL/vicehook/releases):'
+    Say 'mods folders without ViceMenu.asi (install ViceHook 0.20.0+ first: https://github.com/0x000NULL/vicehook/releases):'
     $noMenu | ForEach-Object { Say "  $_" }
 }
 Say ''
 if ($ok -eq 0) {
     Say 'ViceJobs was not installed: no mods folder with ViceMenu.asi found.'
-    Say '1. Install ViceHook 0.9.0 or newer (its install.bat copies ViceHook.dll and ViceMenu.asi into the mods folder).'
+    Say '1. Install ViceHook 0.20.0 or newer (its install.bat copies ViceHook.dll and ViceMenu.asi into the mods folder).'
     Say '2. Run this installer again, or drag the mods folder (next to vodka.exe) onto "Install ViceJobs.bat".'
     exit 1
 }

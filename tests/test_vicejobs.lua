@@ -68,7 +68,6 @@ local function setup(opts)
   for i, k in ipairs(PEDS) do fake.models[k] = {name = "ped" .. i, kind = "ped"} end
   fake.models[0x7201] = {name = "s_m_x_aa_emt_00", kind = "ped"}
   fake.models[0x7202] = {name = "s_f_x_aa_emt_00", kind = "ped"}
-  fake.models[0x7301] = {name = "prop_am_con_bag_player_heist_01a", kind = "object"}
   fake.models[0x7203] = {name = "s_m_x_aa_medicalstaff_00", kind = "ped"}   -- nurses
   fake.models[0x7204] = {name = "s_f_x_aa_medicalstaff_00", kind = "ped"}
   fake.models[0x4987C27AFC041E6D] = {name = "ambulance2", kind = "vehicle"}
@@ -2030,28 +2029,28 @@ test("air ambulance: transfers and organ runs between hospitals; critical calls 
   ok(j.call:find("ICU transfer", 1, true), "call text: " .. j.call)
   ok(j.hospital.name ~= j.pickup.hname and j.dest.hname ~= j.pickup.hname, "to another hospital")
   ok(dist and true or true, "")
-  setup({mix = {organ = 1}, pads = PADS})
+  setup({mix = {doctor = 1}, pads = PADS})
   plugin()
   run(400)
   v = inCar(HELI, {x = 1000, y = 2090, z = 5})
   j = callIn()
-  ok(j and j.event == "organ" and j.donor and not j.virtual, "a donor transfer: " .. tostring(j and j.event))
-  ok(j.call:find("Donor transfer", 1, true), "call text: " .. j.call)
+  ok(j and j.event == "doctor" and j.doctor and not j.virtual, "a doctor transfer: " .. tostring(j and j.event))
+  ok(j.call:find("Doctor transfer", 1, true), "call text: " .. j.call)
   setup({mix = {critical = 1}, pads = PADS})
   v = inCar(HELI)
   j = callIn()
   ok(j and j.rush and j.call:find("CRITICAL", 1, true) and j.payMult == 1.4, "a critical call")
 end)
 
-test("air ambulance: donor transfer: a nurse with a cool box boards at the pad and is handed over at the other hospital", function()
+test("air ambulance: doctor transfer: a surgeon boards at the pad and is handed over at the other hospital", function()
   local PADS = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n-6870 -120 10|Capri helipad\n"
-  setup({mix = {organ = 1}, pads = PADS})
+  setup({mix = {doctor = 1}, pads = PADS})
   plugin()
   run(400)
   local v = inCar(HELI, {x = 1000, y = 2090, z = 30})
   W.height[v] = 60
   local j = callIn()
-  ok(j and j.donor and j.event == "organ", "a donor transfer")
+  ok(j and j.doctor and j.event == "doctor", "a doctor transfer")
   ok(j.pickup.pad and j.dest.pad, "from one helipad to another")
   ok(j.pickup.hname ~= j.dest.hname, "to another hospital")
   W.height[v] = 0
@@ -2060,12 +2059,12 @@ test("air ambulance: donor transfer: a nurse with a cool box boards at the pad a
   run(1500)
   plugin()
   run(8000)
-  ok(j.ped and not j.virtual, "the nurse is there")
-  ok(#fake.called("ENTITY::ATTACH_ENTITY_TO_ENTITY") >= 1 and j.box, "with a cool box in her hand")
+  ok(j.ped and not j.virtual, "the doctor is there")
+  ok(not j.box and #fake.called("ENTITY::ATTACH_ENTITY_TO_ENTITY") == 0, "and no bag in the hand")
   ok(fake.called("TASK::TASK_LEAVE_VEHICLE")[1], "the paramedics got out to meet the nurse")
   for _ = 1, 8 do plugin() run(4000) end
   eq(j.phase, "to_drop", "the nurse is aboard: " .. tostring(j.phase))
-  ok(j.limitAt ~= nil and shown("Cool box on board"), "the clock starts, and the player is told")
+  ok(j.limitAt ~= nil and shown("Doctor on board"), "the clock starts, and the player is told")
   -- fly to the other hospital and land
   W.height[v] = 60
   drive(v, {x = j.dest.x + 5, y = j.dest.y, z = (j.dest.z or 30) + 40})
@@ -2073,11 +2072,11 @@ test("air ambulance: donor transfer: a nurse with a cool box boards at the pad a
   run(600)
   W.height[v] = 0
   for _ = 1, 20 do plugin() run(3000) end
-  ok(shown("Cool box handed over"), "handed over to the hospital team")
+  ok(shown("Doctor handed over"), "handed over to the hospital team")
   ok(job() == nil and stats().failed == 0 and stats().earned > 0, "paid")
 end)
 
-test("air ambulance: the call type menu forces donor transfers", function()
+test("air ambulance: the call type menu forces doctor transfers", function()
   local PADS = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n-6870 -120 10|Capri helipad\n"
   setup({pads = PADS})
   local V = fake.env.VICEJOBS
@@ -2086,9 +2085,9 @@ test("air ambulance: the call type menu forces donor transfers", function()
   for _ = 1, 10 do
     local v = inCar(HELI, {x = 1000, y = 2090, z = 5})
     local j = {kind = "heli", veh = v}
-    if V.heli.start(j, {x = 1000, y = 2090, z = 5}) and j.event == "organ" then n = n + 1 end
+    if V.heli.start(j, {x = 1000, y = 2090, z = 5}) and j.event == "doctor" then n = n + 1 end
   end
-  eq(n, 10, "every call is a donor transfer")
+  eq(n, 10, "every call is a doctor transfer")
 end)
 
 test("air ambulance: helicopter missions default to the whole map; an old range is replaced once", function()
@@ -2103,7 +2102,7 @@ test("air ambulance: helicopter missions default to the whole map; an old range 
 end)
 
 test("air ambulance: mission mix: all four kinds come up", function()
-  setup({mix = {scene = 1, critical = 1, transfer = 1, organ = 1}, pads = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n-6870 -120 10|Capri helipad\n"})
+  setup({mix = {scene = 1, critical = 1, transfer = 1, doctor = 1}, pads = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n-6870 -120 10|Capri helipad\n"})
   local seen = {}
   for i = 1, 40 do
     local v = inCar(HELI, {x = 1000, y = 2090, z = 5})
@@ -2111,7 +2110,7 @@ test("air ambulance: mission mix: all four kinds come up", function()
     local V = fake.env.VICEJOBS
     if V.heli.start(j, {x = 1000, y = 2090, z = 5}) then seen[(j.rush and "critical") or j.event or "scene"] = true end
   end
-  ok(seen.transfer and seen.organ and seen.critical, "variety: " .. table.concat((function() local t = {} for k in pairs(seen) do t[#t + 1] = k end return t end)(), ","))
+  ok(seen.transfer and seen.doctor and seen.critical, "variety: " .. table.concat((function() local t = {} for k in pairs(seen) do t[#t + 1] = k end return t end)(), ","))
 end)
 
 test("air ambulance: call texts fit the banner, and say fly, not drive", function()
@@ -2140,7 +2139,7 @@ test("air ambulance: no scenes at hospitals; transfers and organ runs only betwe
     end
   end
   -- no pads: a transfer is not offered
-  setup({mix = {transfer = 1, organ = 1}})
+  setup({mix = {transfer = 1, doctor = 1}})
   V = fake.env.VICEJOBS
   ok(not V.heli.clear({x = -1100, y = 1100, z = 5}), "150 m from the Vice City Hospital: not a scene")
   ok(not V.heli.clear({x = 1026, y = 2078, z = 5}), "at St. Vitus: not a scene")
@@ -2148,7 +2147,7 @@ test("air ambulance: no scenes at hospitals; transfers and organ runs only betwe
   local v = inCar(HELI, {x = 1000, y = 2090, z = 5})
   for i = 1, 10 do
     local j = {kind = "heli", veh = v}
-    if V.heli.start(j, {x = 1000, y = 2090, z = 5}) then ok(j.event ~= "transfer" and j.event ~= "organ", "no pads, no hospital run") end
+    if V.heli.start(j, {x = 1000, y = 2090, z = 5}) then ok(j.event ~= "transfer" and j.event ~= "doctor", "no pads, no hospital run") end
   end
 end)
 
@@ -2797,27 +2796,6 @@ test("air ambulance: model keys: MurmurHash3 of the name, as the game's own", fu
   eq(H.modelKey("player_story000_00"), 0x6B13B6B43F959856, "the player")
 end)
 
-test("air ambulance: the donor nurse's prop is found by its key when ViceHook's lists do not name it, and is put back in her hand", function()
-  setup({mix = {organ = 1}, pads = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n"})
-  plugin()
-  run(400)
-  local H = fake.env.VICEJOBS.heli
-  fake.models[0x7301] = nil
-  fake.models[H.modelKey("prop_am_con_bag_player_heist_01a")] = {name = "unlisted", kind = "object"}
-  local attached = true
-  fake.natives["ENTITY::IS_ENTITY_ATTACHED_TO_ENTITY"] = function() return attached end
-  local v = inCar(HELI, {x = 1000, y = 2090, z = 30})
-  W.height[v] = 60
-  local j = callIn()
-  W.height[v] = 0
-  drive(v, {x = j.pickup.x + 3, y = j.pickup.y, z = j.pickup.z or 30})
-  for _ = 1, 3 do plugin() run(1500) end
-  ok(j.box ~= nil, "a prop was created through its key")
-  local n = #fake.called("ENTITY::ATTACH_ENTITY_TO_ENTITY")
-  attached = false   -- the game let go of it
-  for _ = 1, 4 do plugin() run(1000) end
-  ok(#fake.called("ENTITY::ATTACH_ENTITY_TO_ENTITY") > n, "attached again")
-end)
 
 test("air ambulance: a vehicle the nearby list does not name is found over the pad by probes and removed", function()
   local PADS = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n"
@@ -2911,13 +2889,13 @@ end)
 
 test("pad rule: a job on its way to a pad that cannot be cleared is diverted to another pad", function()
   local PADS = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n-6870 -120 10|Capri helipad\n"
-  setup({mix = {organ = 1}, pads = PADS})
+  setup({mix = {doctor = 1}, pads = PADS})
   plugin()
   run(400)
   local v = inCar(HELI, {x = 1000, y = 2090, z = 60})
   W.height[v] = 60
   local j = callIn()
-  ok(j and j.event == "organ", "a donor transfer")
+  ok(j and j.event == "doctor", "a doctor transfer")
   local parked = fake.vehicle(0x7777, {x = 1033, y = 2082, z = 30})
   nearbyList({parked, v})
   fake.natives["ENTITY::SET_ENTITY_COORDS"] = function(e, v) if e and e ~= parked then e.pos = {x = v.x, y = v.y, z = v.z} end end   -- the game will not move it
@@ -2957,41 +2935,6 @@ test("pad rule: Helipad report writes what the game says about the nearest pad",
   ok(got, "the report is in the log")
 end)
 
-test("bag: the position is tuned in the menu, saved, applied at once, and the bag is stowed while she sits in the helicopter", function()
-  setup({pads = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n"})
-  plugin()
-  run(400)
-  fake.natives["PED::GET_PED_BONE_INDEX"] = function(ped, id) return id end
-  fake.enter(nil)
-  fake.select("ViceJobs: air ambulance", "Bag preview (a nurse with the bag)")
-  local H = fake.env.VICEJOBS.heli
-  ok(H.preview and H.preview.box and H.preview.ped, "a nurse with a bag")
-  local n = #fake.called("ENTITY::ATTACH_ENTITY_TO_ENTITY")
-  fake.select("ViceJobs: air ambulance", "Bag position: right (m)")
-  fake.select("ViceJobs: air ambulance", "Bag position: hangs from")
-  local calls = fake.called("ENTITY::ATTACH_ENTITY_TO_ENTITY")
-  ok(#calls >= n + 2, "each change attaches the bag again")
-  local last = calls[#calls]
-  eq(last.args[3], 24818, "the back bone")
-  ok(math.abs(last.args[4].x - 0.35) < 1e-6, "0.35 m to the right: " .. tostring(last.args[4].x))
-  ok(fake.files["save.txt"]:find("heli_bag2=2 0.35 ", 1, true), "saved: " .. (fake.files["save.txt"]:match("heli_bag2=[^\n]*") or "nothing"))
-  -- stowed in the helicopter, shown when she is out
-  local pj = H.preview
-  local heli = fake.vehicle(HELI, {x = 0, y = 0, z = 0})
-  local inside = true
-  fake.natives["PED::GET_VEHICLE_PED_IS_USING"] = function(p) if p == pj.ped and inside then return heli end return nil end
-  local before = #fake.called("ENTITY::SET_ENTITY_VISIBLE")
-  H.boxKeep(pj, 100000)
-  local vis = fake.called("ENTITY::SET_ENTITY_VISIBLE")
-  eq(vis[#vis].args[2], false, "hidden inside the helicopter")
-  inside = false
-  H.boxKeep(pj, 200000)
-  vis = fake.called("ENTITY::SET_ENTITY_VISIBLE")
-  eq(vis[#vis].args[2], true, "shown again outside")
-  fake.reload()
-  eq(fake.env.VICEJOBS.heli.bag.bone, 2, "the bag position is loaded again")
-  eq(fake.env.VICEJOBS.heli.bag.px, 0.35, "with its offset")
-end)
 
 test("scene check: when every scene vehicle is gone three seconds after staging, the scene is set up again once", function()
   setup()
@@ -3026,37 +2969,17 @@ test("pad rule: the teleport does not even choose a blocked pad", function()
   end
 end)
 
-test("bag: by default it hangs upright at her right hip, turned by the size of the model, with its own centre allowed for", function()
-  setup({pads = "1030 2080 30|St. Vitus helipad\n"})
-  plugin()
-  run(400)
-  terrain({})
-  fake.natives["MISC::GET_MODEL_DIMENSIONS"] = function(model, a, b)
-    a.vec = {x = -0.4, y = -0.15, z = 0.0}
-    b.vec = {x = 0.4, y = 0.15, z = 0.36}
-  end
-  fake.enter(nil)
-  fake.select("ViceJobs: air ambulance", "Bag preview (a nurse with the bag)")
-  local c = fake.called("ENTITY::ATTACH_ENTITY_TO_ENTITY")
-  local a = c[#c].args
-  eq(a[3], 0, "to the body itself")
-  ok(math.abs(a[4].x - 0.30) < 1e-6 and math.abs(a[4].y - -0.05) < 1e-6, "at her right hip: " .. a[4].x .. " " .. a[4].y)
-  ok(math.abs(a[4].z - (-0.10 - 0.18)) < 1e-6, "its own centre height allowed for: " .. a[4].z)
-  eq(a[5].z, 90.0, "long side along her body")
-  eq(a[6], true, "soft pinning")
-  eq(a[8], false, "no collision")
-end)
 
 test("pad rule: a pad is prepared when the mission is accepted, before the player heads there, and guarded from afar", function()
   local PADS = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n-6870 -120 10|Capri helipad\n"
-  setup({mix = {organ = 1}, pads = PADS})
+  setup({mix = {doctor = 1}, pads = PADS})
   plugin()
   run(400)
   local v = inCar(HELI, {x = 5000, y = 5000, z = 60})
   W.height[v] = 60
   local before = #fake.called("VEHICLE::SET_ALL_VEHICLE_GENERATORS_ACTIVE_IN_AREA")
   local j = callIn()
-  ok(j and j.event == "organ", "a donor transfer")
+  ok(j and j.event == "doctor", "a doctor transfer")
   plugin() run(600)
   ok(#fake.called("VEHICLE::SET_ALL_VEHICLE_GENERATORS_ACTIVE_IN_AREA") > before, "the spawn points around the pads are off at acceptance")
   ok(#fake.called("MISC::CLEAR_AREA") >= 1, "and the area is cleared")
@@ -3097,23 +3020,10 @@ test("pad rule: a pad is not given up on while you are still too far for the lis
   ok(H.blocked["St. Vitus helipad"], "100 m out and it still cannot be cleared: blocked")
 end)
 
-test("bag: the model is a menu choice, kept in the save, and the chosen one is tried first", function()
-  setup({pads = "1030 2080 30|St. Vitus helipad\n"})
-  plugin()
-  run(400)
-  local H = fake.env.VICEJOBS.heli
-  eq(H.bagList()[1], "prop_am_con_bag_player_heist_01a", "the red heist bag by default")
-  fake.select("ViceJobs: air ambulance", "Bag model")
-  eq(H.bagModel, 2, "next model")
-  eq(H.bagList()[1], "prop_am_con_bag_player_duffle_tools_01a", "tried first")
-  ok(fake.files["save.txt"]:find("heli_bagmodel=2", 1, true), "saved")
-  fake.reload()
-  eq(fake.env.VICEJOBS.heli.bagModel, 2, "and loaded again")
-end)
 
 test("pad rule: without vh.buffer (no vehicle list) the game's own occupied check and area clear are used, and the user is told", function()
   local PADS = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n"
-  setup({mix = {organ = 1}, pads = PADS})
+  setup({mix = {doctor = 1}, pads = PADS})
   ok(fake.env.vh.buffer == nil, "this fake has no vh.buffer")
   local line = false
   for _, l in ipairs(fake.logs) do if l:find("vh.buffer false", 1, true) then line = true end end
@@ -3125,7 +3035,7 @@ test("pad rule: without vh.buffer (no vehicle list) the game's own occupied chec
   local v = inCar(HELI, {x = 1030, y = 2080 + 300, z = 60})
   W.height[v] = 60
   local j = callIn()
-  ok(j and j.event == "organ", "a donor transfer")
+  ok(j and j.event == "doctor", "a doctor transfer")
   ok(shown("no vh.buffer"), "the player is told once")
   j.phase = "to_drop"
   j.dest = {x = 1030, y = 2080, z = 30, name = "St. Vitus helipad", area = "", radius = 20, pad = true, hname = "St. Vitus", harea = ""}
@@ -3135,4 +3045,38 @@ test("pad rule: without vh.buffer (no vehicle list) the game's own occupied chec
   for _, c in ipairs(fake.called("MISC::CLEAR_AREA")) do flags[c.args[3]] = true end
   ok(flags[0] and flags[-1] and flags[1], "area clears with different flags were tried")
   ok(j.dest.name ~= "St. Vitus helipad", "still occupied: diverted to " .. tostring(j.dest.name))
+end)
+
+test("release: the mod needs ViceHook 0.20.0 or newer (manifest and README)", function()
+  local f = assert(io.open("mod/manifest.ini", "rb"))
+  local m = f:read("a") f:close()
+  ok(m:find("min_vicehook = 0.20.0", 1, true), "manifest min_vicehook")
+  ok(m:find("min_api = 2", 1, true), "manifest min_api")
+  local r = assert(io.open("README.md", "rb"))
+  local text = r:read("a") r:close()
+  ok(text:find("0.20.0 or newer", 1, true), "README requirements")
+end)
+
+test("air ambulance: a doctor transfer carries a doctor, called a surgeon, and no bag or prop", function()
+  local PADS = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n-6870 -120 10|Capri helipad\n"
+  setup({mix = {doctor = 1}, pads = PADS})
+  plugin()
+  run(400)
+  local v = inCar(HELI, {x = 1000, y = 2090, z = 30})
+  W.height[v] = 60
+  local j = callIn()
+  ok(j and j.event == "doctor" and j.doctor, "a doctor transfer")
+  ok(j.call:find("Doctor transfer: a surgeon", 1, true), "call text: " .. j.call)
+  ok(not j.call:lower():find("nurse", 1, true) and not j.call:lower():find("cool box", 1, true), "no nurse, no cool box")
+  W.height[v] = 0
+  drive(v, {x = j.pickup.x + 3, y = j.pickup.y, z = j.pickup.z or 30})
+  plugin() run(1500) plugin() run(6000)
+  ok(j.ped, "the doctor is there")
+  eq(#fake.called("ENTITY::ATTACH_ENTITY_TO_ENTITY"), 0, "nothing is attached to anybody")
+  eq(j.box, nil, "no prop")
+end)
+
+test("save: lines from the removed bag settings in an older save are ignored", function()
+  setup({save = "heli_bag2=2 0.35 -0.05 -0.1 0 0 0\nheli_bagmodel=3\nheli_call=5\n"})
+  eq(fake.env.VICEJOBS.settings.heliCall, 5, "the rest of the save loads")
 end)
