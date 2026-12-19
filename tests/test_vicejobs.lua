@@ -3106,3 +3106,24 @@ test("VIP transfers: vip_helipads.txt ships and loads, and the page is linked fr
   eq(#fake.env.VICEJOBS.heli.vipDefaults, 1, "one shipped VIP helipad")
   ok(table.concat(fake.labels("ViceJobs"), "|"):find("VIP transfers", 1, true), "link on the main page")
 end)
+
+test("VIP transfers: the 22 captured VIP helipads ship in vip_helipads.txt", function()
+  local f = assert(io.open("mod/vip_helipads.txt"))
+  local text = f:read("a") f:close()
+  setup()
+  fake.files["vip_helipads.txt"] = text
+  fake.reload()
+  local list = fake.env.VICEJOBS.heli.vipDefaults
+  eq(#list, 22, "22 pads")
+  eq(list[1].name, "VIP helipad 1", "named as captured")
+  ok(math.abs(list[22].x - -751.8) < 0.01 and math.abs(list[22].z - 163.1) < 0.01, "last pad's position")
+  for i = 1, #list do for j = i + 1, #list do
+    ok(math.abs(list[i].x - list[j].x) + math.abs(list[i].y - list[j].y) > 5, "pads " .. i .. " and " .. j .. " are apart")
+  end end
+end)
+
+test("VIP transfers: a VIP job is on the list of jobs the police ignore (no stars on a mission)", function()
+  local f = assert(io.open("mod/main.lua"))
+  local text = f:read("a") f:close()
+  ok(text:find('job.kind == "vip"', 1, true), "updatePolice covers the vip kind")
+end)

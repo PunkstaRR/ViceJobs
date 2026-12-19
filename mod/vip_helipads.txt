@@ -1,1 +1,23 @@
-# ViceJobs: VIP helipads, a line each: x y z|name  (read from the game by hand; see the VIP transfers menu)
+# ViceJobs: VIP helipads, a line each: x y z|name  (read from the game by hand; Save helipad here on the VIP transfers page)
+-852.7 4432.4 20.6|VIP helipad 1
+-1056.7 5272.8 36.6|VIP helipad 2
+767.1 2362.4 6.3|VIP helipad 3
+928.3 423.7 2.9|VIP helipad 4
+238.0 -244.3 95.9|VIP helipad 5
+625.9 2365.3 4.4|VIP helipad 6
+466.2 2240.8 4.2|VIP helipad 7
+-513.3 562.9 184.6|VIP helipad 8
+-902.6 295.8 50.8|VIP helipad 9
+-743.8 283.3 57.4|VIP helipad 10
+-909.6 63.7 159.0|VIP helipad 11
+-886.8 -134.0 101.8|VIP helipad 12
+-744.4 -166.3 58.5|VIP helipad 13
+-475.0 -164.6 93.9|VIP helipad 14
+-471.5 -239.0 147.5|VIP helipad 15
+-800.9 -429.1 161.9|VIP helipad 16
+-399.5 -511.3 152.8|VIP helipad 17
+-507.3 -794.1 166.6|VIP helipad 18
+-482.8 -855.8 186.9|VIP helipad 19
+-626.3 -927.1 147.2|VIP helipad 20
+-797.1 -1120.0 161.3|VIP helipad 21
+-751.8 -989.0 163.1|VIP helipad 22

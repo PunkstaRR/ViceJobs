@@ -4201,7 +4201,7 @@ end
 -- An ambulance on a job drives "with sirens": the police ignore it (like "Police ignore you" in ViceMenu).
 local function updatePolice(p)
   local v = vehicleOf(p)
-  local on = (job ~= nil and (job.kind == "amb" or job.kind == "tow" or job.kind == "heli")) or (v and jobVehicleKind(v) == "amb")   -- always in an ambulance
+  local on = (job ~= nil and (job.kind == "amb" or job.kind == "tow" or job.kind == "heli" or job.kind == "vip")) or (v and jobVehicleKind(v) == "amb")   -- always in an ambulance
   local guard = not on and Heli.guard(v, vh.ticks())
   if guard ~= (Heli.guarding or false) then
     Heli.guarding = guard

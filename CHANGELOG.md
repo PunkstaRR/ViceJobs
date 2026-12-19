@@ -3,6 +3,8 @@
 ## 0.7.4.2 (in progress, needs testing in game)
 
 - **New page: VIP transfers** (ViceMenu > Lua mods > ViceJobs > VIP transfers), first step towards VIP transfer jobs. It lets you capture helipads for them: **Save helipad here** (where you stand, 15 m apart at least), **Remove last saved helipad** and **Export helipads** (lines for `vip_helipads.txt`, written to ViceHook.log and `vip_helipads_export.txt`). VIP helipads are kept in their own list (`vippad=` in the save, `vip_helipads.txt` shipped, empty for now), so hospital jobs never land on them. No VIP missions yet.
+- **22 VIP helipads shipped** in `vip_helipads.txt` (the list you captured; named "VIP helipad 1" to "VIP helipad 22" until we name the buildings).
+- **No police stars on a VIP mission:** the "vip" job kind is on the same police-ignore list as the ambulance, tow and air ambulance jobs (no wanted level, police and everyone ignore the player), ready for when the missions land.
 
 ## 0.7.4.1 (unreleased, needs testing in game)
 
