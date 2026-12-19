@@ -3293,7 +3293,7 @@ test("VIP transfer: the VIP pad of the job is blocked: the job moves to another 
   ok(j.dest.name:find("^VIP") and j.dest.name ~= old, "another VIP pad: " .. j.dest.name .. " instead of " .. old)
 end)
 
-test("waiting passenger: the VIP is on the pad before the helicopter lands, held still until the ground is there, then boards", function()
+test("waiting passenger: the VIP is on the pad from 450 m, standing (not frozen), and boards when the helicopter lands", function()
   setup()
   fake.files["vip_helipads.txt"] = VIPPADS
   fake.reload()
@@ -3307,15 +3307,32 @@ test("waiting passenger: the VIP is on the pad before the helicopter lands, held
   drive(v, {x = j.pickup.x + 440, y = j.pickup.y, z = (j.pickup.z or 30) + 60})
   for _ = 1, 4 do plugin() run(1000) end
   ok(j.ped ~= nil and not j.virtual, "the VIP waits on the pad while the helicopter is still 440 m away")
-  ok(j.waitFrozen == true and j.ped.frozen == true, "held in place")
+  ok(not j.waitFrozen and j.ped.frozen ~= true, "standing, not held in place")
   eq(j.phase, "to_pickup", "not landed yet")
-  drive(v, {x = j.pickup.x + 60, y = j.pickup.y, z = (j.pickup.z or 30) + 30})
-  for _ = 1, 3 do plugin() run(1000) end
-  ok(not j.waitFrozen and j.ped.frozen ~= true, "released when the helicopter is close")
   W.height[v] = 0
   drive(v, {x = j.pickup.x + 3, y = j.pickup.y, z = j.pickup.z or 30})
   for _ = 1, 14 do plugin() run(3000) end
   eq(j.phase, "to_drop", "the same VIP boarded: " .. tostring(j.phase))
+end)
+
+test("waiting passenger: one that fell through unloaded ground is put back on the pad and released when the helicopter is near", function()
+  setup()
+  fake.files["vip_helipads.txt"] = VIPPADS
+  fake.reload()
+  plugin()
+  run(400)
+  local v = inCar(0x7301, {x = 6000, y = 6000, z = 400})
+  W.height[v] = 60
+  local j = callIn()
+  drive(v, {x = j.pickup.x + 400, y = j.pickup.y, z = (j.pickup.z or 30) + 60})
+  for _ = 1, 4 do plugin() run(1000) end
+  ok(j.ped ~= nil, "waiting")
+  j.ped.pos = {x = j.ped.pos.x, y = j.ped.pos.y, z = (j.pickup.z or 30) - 40}   -- it fell
+  for _ = 1, 3 do plugin() run(1000) end
+  ok(j.waitFrozen == true and j.ped.pos.z > (j.pickup.z or 30) - 2, "put back on the pad and held")
+  drive(v, {x = j.pickup.x + 100, y = j.pickup.y, z = (j.pickup.z or 30) + 30})
+  for _ = 1, 3 do plugin() run(1000) end
+  ok(not j.waitFrozen and j.ped.frozen ~= true, "released when the helicopter is near")
 end)
 
 test("pad rule: a helicopter that has just loaded in on the pad is found by the probes from 1200 m out, not only from 525 m", function()

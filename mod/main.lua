@@ -3515,8 +3515,8 @@ function Heli.isVipVehicle(v)
   return name ~= nil and name:lower() == "volatus"
 end
 
--- The passenger of a transfer (VIP, doctor, ICU patient) is on the pad before the helicopter is: made from 450 m, held in
--- place until the ground is surely loaded (Heli.unfreezeWaiting), standing on the near side of the pad.
+-- The passenger of a transfer (VIP, doctor, ICU patient) is on the pad before the helicopter is: made from 450 m, standing
+-- (Heli.keepWaiting puts one back that fell), on the near side of the pad.
 function Heli.waiting(j, here, now, d)
   if j.ped or j.virtual or not j.sideSpawn or d > 450 or now < (j.waitNext or 0) then return end
   if not (j.event == "vip" or j.event == "doctor" or j.event == "transfer") or not fxReady() then return end
@@ -3536,16 +3536,31 @@ function Heli.waiting(j, here, now, d)
     if ped then Scene.limp(ped) end
   end
   if not ped then vh.log(string.format("ViceJobs: waiting passenger: no ped created (try %d)", j.waitTries)) return end
-  j.ped, j.sideSpawn, j.waitFrozen = ped, false, true
+  j.ped, j.sideSpawn, j.waitAt = ped, false, at
   try("TASK::TASK_STAND_STILL", ped, 600000)
-  try("ENTITY::FREEZE_ENTITY_POSITION", ped, true)   -- no ground under it yet, perhaps: it stays where it was put
+  try("STREAMING::REQUEST_COLLISION_AT_COORD", vec(pad.x, pad.y, pad.z or here.z))
   vh.log(string.format("ViceJobs: the passenger waits at %s (%.1f %.1f %.1f), %.0f m away", tostring(pad.name), at.x, at.y, at.z, d))
 end
 
+-- Not held in place (a ped that is frozen and then let go is seen to move): it stands from the moment it is made. If the
+-- ground was not there after all and it has fallen, it is put back on the pad and held until the helicopter is near.
+function Heli.keepWaiting(j, d)
+  if not j.waitAt or not j.ped or not exists(j.ped) then return end
+  local q = posOf(j.ped)
+  if q.z < j.waitAt.z - 3 and not j.waitFrozen then
+    j.waitFrozen = true
+    try("ENTITY::SET_ENTITY_COORDS", j.ped, j.waitAt, false, false, false, false, -1.0)
+    try("ENTITY::FREEZE_ENTITY_POSITION", j.ped, true)
+    vh.log("ViceJobs: the waiting passenger fell through the unloaded ground: put back on the pad and held there")
+  elseif j.waitFrozen and d < 150 then
+    j.waitFrozen = nil
+    try("ENTITY::FREEZE_ENTITY_POSITION", j.ped, false)
+  end
+end
+
 function Heli.unfreezeWaiting(j)
-  if not j.waitFrozen then return end
+  if j.waitFrozen and j.ped and exists(j.ped) then try("ENTITY::FREEZE_ENTITY_POSITION", j.ped, false) end
   j.waitFrozen = nil
-  if j.ped and exists(j.ped) then try("ENTITY::FREEZE_ENTITY_POSITION", j.ped, false) end
 end
 
 -- The pickup pad of the job changed: whoever waited at the old one is sent away, a new one is made at the new pad.
@@ -3735,7 +3750,8 @@ function Heli.update(j, p, v, now, here)
   if j.phase == "to_pickup" then
     local d = dist2(here, j.pickup)
     Heli.waiting(j, here, now, d)
-    if j.waitFrozen and (d < 100 or Heli.landed(v)) then Heli.unfreezeWaiting(j) end
+    Heli.keepWaiting(j, d)
+    if j.waitFrozen and Heli.landed(v) then Heli.unfreezeWaiting(j) end
     if not j.sited and not j.staged and d < 650 then Heli.siteCheck(j, v, now, here, d) end   -- room to land? (before anything is spawned)
     if j.sited and d < (j.pickup.z and 450 or 220) and not j.staged then Heli.stage(j, v, here) end   -- a spot without a known ground height: only from close up, over the same ground
     Heli.settle(j, here, now)
