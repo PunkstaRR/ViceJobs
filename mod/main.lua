@@ -1518,7 +1518,11 @@ local function startJob(kind, v, now)
     j.estPickup, j.estDrop = est(scene.d), est(hd)
     j.straight = scene.d + hd
   elseif kind == "heli" then
-    if not Heli.start(j, p) then show("status", L"Dispatch: no air calls in this area", L"Fly closer to a city.", nil, 5000) return false end
+    if not Heli.start(j, p) then
+      if j.vipJob then show("status", L"Dispatch: no VIP transfers", L"Save at least two VIP helipads (VIP transfers menu).", nil, 6000)
+      else show("status", L"Dispatch: no air calls in this area", L"Fly closer to a city.", nil, 5000) end
+      return false
+    end
   elseif kind == "truck" then
     if not Truck.start(j, p) then show("status", L"Dispatch: no freight in this area", L"Head to an industrial area.", nil, 5000) return false end
   elseif kind == "tow" then
@@ -1545,7 +1549,7 @@ local function startJob(kind, v, now)
   if kind == "heli" then Heli.crewUp(j, v) end
   routeTo(j.pickup, p.z)
   sound("radio")
-  show("radio", ({amb = L"DISPATCH → AMBULANCE", heli = L"DISPATCH → AIR AMBULANCE", tow = L"DISPATCH → TOW TRUCK", truck = L"DISPATCH → TRUCK"})[kind] or L"DISPATCH → TAXI", L(j.call) .. ".", L"Location: " .. describe(j.pickup) ..
+  show("radio", ({amb = L"DISPATCH → AMBULANCE", heli = j.vip and L"DISPATCH → VIP TRANSFER" or L"DISPATCH → AIR AMBULANCE", tow = L"DISPATCH → TOW TRUCK", truck = L"DISPATCH → TRUCK"})[kind] or L"DISPATCH → TAXI", L(j.call) .. ".", L"Location: " .. describe(j.pickup) ..
     " (" .. distText(j.pickup.d) .. ")", 9000)
   if build then build() end
   return true
@@ -1647,7 +1651,8 @@ local function boarded(j, now)
   else
     j.deadline = nil
     j.decayAfter = now + (j.estDrop * 1.6 + 30) * 1000
-    show("info", L"Patient on board", string.format(j.kind == "heli" and L"Fly to: %s. Patient condition: 100%%" or L"Drive to: %s. Patient condition: 100%%", j.dest.name), nil, 5000)
+    if j.vip then show("info", L"VIP on board", string.format(L"Fly to: %s", j.dest.name), nil, 5000)
+    else show("info", L"Patient on board", string.format(j.kind == "heli" and L"Fly to: %s. Patient condition: 100%%" or L"Drive to: %s. Patient condition: 100%%", j.dest.name), nil, 5000) end
   end
   routeTo(j.dest, z)
   if build then build() end
@@ -1797,13 +1802,14 @@ local function complete(j, now)
   if j.kind == "heli" then
     local pay, parts = Heli.pay(j, now)
     if pay > 0 then
-      show("done", L"JOB COMPLETE", "+" .. money(pay), parts.bonus and (j.doctor and L"Flawless flight: the doctor arrived unharmed" or L"Flawless flight: patient delivered at 100%") or
+      show("done", L"JOB COMPLETE", "+" .. money(pay), j.vip and (parts.bonus and L"Flawless flight: the VIP arrived unruffled" or string.format(L"VIP delivered (comfort %d%%)", round(j.condition))) or
+        parts.bonus and (j.doctor and L"Flawless flight: the doctor arrived unharmed" or L"Flawless flight: patient delivered at 100%") or
         (j.doctor and string.format(L"Doctor handed over (condition %d%%)", round(j.condition)) or
         string.format(L"Patient handed over (condition %d%%)", round(j.condition))), 7000)
       sound("done")
-      finish(true, L"Air ambulance: " .. j.dest.name, pay, now)
+      finish(true, (j.vip and L"VIP transfer: " or L"Air ambulance: ") .. j.dest.name, pay, now)
     else
-      show("fail", L"PATIENT DELIVERED", L"No pay", string.format(L"helicopter badly damaged (%d%%)", round(j.damage * 100)), 6000)
+      show("fail", j.vip and L"VIP DELIVERED" or L"PATIENT DELIVERED", L"No pay", string.format(L"helicopter badly damaged (%d%%)", round(j.damage * 100)), 6000)
       sound("fail")
       finish(true, L"Delivered, helicopter damaged", 0, now)
     end
@@ -2471,6 +2477,7 @@ end
 -- Scenes: landing zones the player saved (4), highways learned while driving (3), open yards (2), then any road
 -- point or place (1) as before. A helicopter needs room, so open ground comes first.
 function Heli.start(j, p, only)
+  if Heli.isVipVehicle(j.veh) then j.vipJob = true return Heli.vipTransfer(j, p) end   -- the Volatus flies VIPs, the Swift flies patients
   local total = 0
   for _, k in ipairs({"scene", "critical", "transfer", "doctor"}) do total = total + (Heli.mix[k] or 0) end
   local roll, kind = math.random() * total, "scene"
@@ -2656,6 +2663,7 @@ end
 
 -- ---- paramedics: they fly with you, go out to the patient and come back with them -------------------------------
 function Heli.crewUp(j, v)
+  if j.vip then j.medics = {} return end   -- a VIP flies without paramedics
   if j.medics or not fxReady() then return end   -- without the plugin nothing spawned could be removed again
   j.medics = {}
   local keep = Heli.crewKeep
@@ -2953,7 +2961,7 @@ function Heli.meetStaffWhy(j, why)   -- say once per reason why nobody waits yet
 end
 
 function Heli.meetStaff(j, v, here, force)
-  if (j.staff and #j.staff > 0) or j.noStaff then return end
+  if (j.staff and #j.staff > 0) or j.noStaff or j.vip then return end
   local now = vh.ticks()
   if now < (j.staffNext or 0) then return end
   if not fxReady() then Heli.meetStaffWhy(j, "the Bank plugin is not running") return end
@@ -3303,7 +3311,7 @@ end
 -- During a job: the pad you are flying to (a drop-off, or the pickup of a transfer).
 function Heli.padSweep(j, v, here, now)
   if not j.armed then j.armed = true Heli.arm(j) end
-  local t = (j.phase == "to_drop" and j.dest) or (j.phase == "to_pickup" and (j.event == "transfer" or j.event == "doctor") and j.pickup) or nil
+  local t = (j.phase == "to_drop" and j.dest) or (j.phase == "to_pickup" and (j.event == "transfer" or j.event == "doctor" or j.event == "vip") and j.pickup) or nil
   if not t or not t.pad then return end
   if Heli.padGuard(t, v, here, now, j) == true then Heli.divert(j, t, here, now) end
 end
@@ -3313,6 +3321,34 @@ function Heli.divert(j, t, here, now)
   j.diverts = j.diverts or {}
   if j.diverts[t.name or ""] then return end
   j.diverts[t.name or ""] = true
+  if j.vip then   -- another VIP helipad, never a hospital one
+    local best, bd = nil, math.huge
+    local keep = j.phase == "to_drop" and j.pickup or j.dest
+    for _, list in ipairs({Heli.vipDefaults, Heli.vipPads}) do
+      for i, q in ipairs(list) do
+        local nm = q.name or ("VIP helipad " .. i)
+        local d = dist2(q, here)
+        if nm ~= t.name and nm ~= (keep and keep.name) and Heli.padOk({name = nm}, now) and dist2(q, keep) >= DATA.vipMinLeg and d < bd then
+          best, bd = {x = q.x, y = q.y, z = q.z, name = nm, area = "", radius = Heli.padRadius, pad = true, hname = nm, harea = "", d = d}, d
+        end
+      end
+    end
+    if not best then vh.log("ViceJobs: pad " .. tostring(t.name) .. " is blocked and there is no other VIP helipad") return end
+    if j.phase == "to_drop" then
+      local before = j.estDrop or 0
+      j.dest, j.hospital = best, best
+      j.estDrop = Heli.est(bd)
+      if j.limitAt then j.limitAt = j.limitAt + math.max(0, j.estDrop - before) * 1000 end
+    else
+      j.pickup = best
+      j.landRadius = math.max(best.radius, 20)
+      j.estPickup = Heli.est(bd)
+    end
+    routeTo(best, here.z)
+    show("radio", L"DISPATCH → NEW HELIPAD", string.format(L"%s is occupied: go to %s", t.name or "the pad", best.name), nil, 7000)
+    vh.log(string.format("ViceJobs: pad %s is blocked: the VIP helipad is now %s", tostring(t.name), best.name))
+    return
+  end
   if j.phase == "to_drop" then
     local nd, d = Heli.drop(here, false)
     if not nd or nd.name == t.name then vh.log("ViceJobs: pad " .. tostring(t.name) .. " is blocked and there is no other drop-off") return end
@@ -3459,11 +3495,61 @@ function Heli.transfer(j, p, kind)
   return false
 end
 
+-- VIP transfers: the Volatus. A VIP waits on one VIP helipad and is flown to another, against the clock. It rides on the
+-- doctor transfer (one passenger, a time limit, a pad at each end) without the paramedics and the hospital staff.
+DATA.vipPeds = {"a_m_x_aa_wealthyoldmoney_mixed_mixed_high_00", "a_f_x_aa_wealthyoldmoney_mixed_mixed_high_00",
+  "a_m_x_aa_wealthymansion_casual_mixed_mid_00", "a_f_x_aa_wealthymansion_casual_mixed_mid_00",
+  "a_f_x_aa_cellericaexecutive_mixed_mixed_mid_00"}
+DATA.vipPay = 2.0        -- pay multiplier of a VIP transfer (on the air ambulance formula)
+DATA.vipMinLeg = 600     -- m between the two helipads of a transfer
+function Heli.isVipVehicle(v)
+  if not v then return false end
+  local name = vh.model_name(vh.model_key(v))
+  return name ~= nil and name:lower() == "volatus"
+end
+
+function Heli.vipTransfer(j, p)
+  local sites = {}
+  for _, list in ipairs({Heli.vipDefaults, Heli.vipPads}) do
+    for i, q in ipairs(list) do
+      local name = q.name or ("VIP helipad " .. i)
+      if Heli.padOk({name = name}) then
+        sites[#sites + 1] = {x = q.x, y = q.y, z = q.z, name = name, area = "", radius = Heli.padRadius, pad = true, hname = name, harea = ""}
+      end
+    end
+  end
+  if #sites < 2 then vh.log(string.format("ViceJobs: VIP transfer: %d usable VIP helipads (two are needed)", #sites)) return false end
+  for _, a in ipairs(shuffle(sites)) do
+    local d = dist2(a, p)
+    if d <= Heli.maxDist then
+      for _, b in ipairs(shuffle({table.unpack(sites)})) do
+        local leg = dist2(a, b)
+        if b.name ~= a.name and leg >= DATA.vipMinLeg and leg <= Heli.maxDist then
+          a.d = d
+          j.pickup, j.hospital, j.dest = a, b, b
+          j.landRadius = math.max(a.radius, 20)
+          j.estPickup, j.estDrop = Heli.est(d), Heli.est(leg)
+          j.straight = d + leg
+          j.event, j.vip, j.doctor = "vip", true, true
+          j.payMult = DATA.vipPay
+          j.staged, j.sideSpawn = true, true   -- the VIP walks out beside the helicopter
+          j.medics, j.noStaff = {}, true
+          j.call = "VIP transfer: " .. a.name .. " to " .. b.name
+          vh.log(string.format("ViceJobs: VIP transfer %s -> %s, %.1f km", a.name, b.name, leg / 1000))
+          return true
+        end
+      end
+    end
+  end
+  vh.log("ViceJobs: VIP transfer: no two VIP helipads that are far enough apart")
+  return false
+end
+
 -- The doctor of a doctor transfer: a specialist surgeon, one of the doctor models, who waits at the pad.
 DATA.doctorPeds = {"s_m_x_aa_labresearcher_00", "s_m_x_aa_medicalstaff_00", "s_f_x_aa_medicalstaff_00"}
 function Heli.doctorPed(j, at, here)
   local keys = {}
-  for _, n in ipairs(DATA.doctorPeds) do
+  for _, n in ipairs(j.vip and DATA.vipPeds or DATA.doctorPeds) do
     local k = vh.find_model(n)
     if k then keys[#keys + 1] = k end
   end
@@ -3591,7 +3677,7 @@ end
 
 function Heli.update(j, p, v, now, here)
   if j.deadline and now > j.deadline and j.phase == "to_pickup" then
-    fail(L"Too late: another air ambulance took the patient.", now)
+    fail(j.vip and L"Too late: the VIP took another helicopter." or L"Too late: another air ambulance took the patient.", now)
     return
   end
   Heli.relight(j, now)
@@ -3641,18 +3727,18 @@ function Heli.update(j, p, v, now, here)
     end
     if j.doctor and not j.limitAt then   -- the doctor is on board: the clock starts
       j.limitAt = now + (j.estDrop * 1.5 + 60) * 1000
-      show("info", L"Doctor on board", string.format(L"Deliver to %s in %d minutes", j.dest.name, math.ceil((j.limitAt - now) / 60000)), nil, 6000)
+      show("info", j.vip and L"VIP on board" or L"Doctor on board", string.format(L"Deliver to %s in %d minutes", j.dest.name, math.ceil((j.limitAt - now) / 60000)), nil, 6000)
     end
-    if j.limitAt and now > j.limitAt then fail(L"The doctor did not arrive in time.", now) return end
+    if j.limitAt and now > j.limitAt then fail(j.vip and L"The VIP did not arrive in time." or L"The doctor did not arrive in time.", now) return end
     Heli.meetStaff(j, v, here, false)
     if j.ped and not j.virtual and not seatedIn(j.ped, v, j.seat) then
       j.outOfSeat = j.outOfSeat or now
-      if now - j.outOfSeat > 3000 then fail(L"The patient fell out of the helicopter!", now) return end
+      if now - j.outOfSeat > 3000 then fail(j.vip and L"The VIP left the helicopter!" or L"The patient fell out of the helicopter!", now) return end
     else
       j.outOfSeat = nil
     end
     updateCondition(j, now)
-    if j.condition <= 0 then fail(j.doctor and L"The doctor was hurt and could not operate." or L"The patient died in transport.", now) return end
+    if j.condition <= 0 then fail(j.vip and L"The VIP has had enough of the flight and cancelled." or j.doctor and L"The doctor was hurt and could not operate." or L"The patient died in transport.", now) return end
     if dist2(here, j.dest) <= j.dest.radius and Heli.landed(v) then arrive(j, now) return end
   end
 end
@@ -4484,6 +4570,10 @@ local function statusLines()
     boarding = L"getting in",
     to_drop = tow and L"towing to the impound lot" or (job.kind == "heli" and L"flying to the hospital" or (job.kind == "amb" and L"driving to the hospital" or L"driving to the destination")),
     dropoff = L"passenger getting out"})[job.phase] or job.phase
+  if job.vip then
+    phase = ({to_pickup = L"flying to the VIP", boarding = L"VIP getting in", to_drop = L"flying the VIP", dropoff = L"VIP getting out"})[job.phase] or phase
+    return L"VIP transfer" .. ": " .. phase
+  end
   return kindName(job.kind) .. ": " .. phase
 end
 

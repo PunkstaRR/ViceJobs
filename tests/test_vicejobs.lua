@@ -71,6 +71,8 @@ local function setup(opts)
   fake.models[0x7202] = {name = "s_f_x_aa_emt_00", kind = "ped"}
   fake.models[0x7203] = {name = "s_m_x_aa_medicalstaff_00", kind = "ped"}   -- nurses
   fake.models[0x7204] = {name = "s_f_x_aa_medicalstaff_00", kind = "ped"}
+  fake.models[0x7205] = {name = "a_m_x_aa_wealthyoldmoney_mixed_mixed_high_00", kind = "ped"}   -- the VIPs
+  fake.models[0x7206] = {name = "a_f_x_aa_wealthymansion_casual_mixed_mid_00", kind = "ped"}
   fake.models[0x4987C27AFC041E6D] = {name = "ambulance2", kind = "vehicle"}
   local N = fake.natives
   local function seats(v) W.seats[v] = W.seats[v] or {} return W.seats[v] end
@@ -3188,4 +3190,104 @@ test("pad rule: the teleport sweeps the pad for 3 seconds before the helicopter 
   run(4000)
   eq(H.tp, nil, "done")
   eq(#fake.spawned, before + 1, "the helicopter appears after the sweep")
+end)
+
+-- ---- 0.7.4.2: the VIP transfer job ---------------------------------------------------------------------------------
+local VIPPADS = "# test\n1000.0 2090.0 30.0|VIP A\n-1100.0 950.0 20.0|VIP B\n-3000.0 100.0 40.0|VIP C\n"
+
+test("VIP transfer: honking in a Volatus gives a VIP job between two VIP helipads, with no paramedics", function()
+  setup()
+  fake.files["vip_helipads.txt"] = VIPPADS
+  fake.reload()
+  plugin()
+  run(400)
+  local v = inCar(0x7301, {x = 1000, y = 2090, z = 30})
+  W.height[v] = 60
+  local j = callIn()
+  ok(j and j.vip and j.event == "vip" and j.kind == "heli", "a VIP transfer")
+  ok(j.call:find("^VIP transfer: VIP "), "the call says so: " .. tostring(j.call))
+  ok(j.pickup.name:find("^VIP") and j.dest.name:find("^VIP") and j.pickup.name ~= j.dest.name, "from one VIP pad to another")
+  eq(#(j.medics or {}), 0, "no paramedics on board")
+  ok(shown("DISPATCH → VIP TRANSFER"), "the dispatch banner says VIP")
+end)
+
+test("VIP transfer: a Swift never gets a VIP job, and a hospital pad is never a VIP pad", function()
+  local PADS = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n-6870 -120 10|Capri helipad\n"
+  setup({pads = PADS})
+  fake.files["vip_helipads.txt"] = VIPPADS
+  fake.reload()
+  local V = fake.env.VICEJOBS
+  for _ = 1, 15 do
+    local v = inCar(SWIFT, {x = 1000, y = 2090, z = 5})
+    local j = {kind = "heli", veh = v}
+    if V.heli.start(j, {x = 1000, y = 2090, z = 5}) then ok(not j.vip and not (j.pickup.name or ""):find("^VIP"), "a Swift job is a hospital job") end
+  end
+  for _ = 1, 15 do
+    local v = inCar(0x7301, {x = 1000, y = 2090, z = 5})
+    local j = {kind = "heli", veh = v}
+    ok(V.heli.start(j, {x = 1000, y = 2090, z = 5}) and j.vip, "a Volatus job is a VIP job")
+    ok(not j.pickup.name:find("helipad$") and not j.dest.name:find("helipad$"), "never a hospital pad: " .. j.pickup.name .. " / " .. j.dest.name)
+  end
+end)
+
+test("VIP transfer: with fewer than two VIP helipads there is no job, and it says why", function()
+  setup()
+  fake.files["vip_helipads.txt"] = "# one\n1000.0 2090.0 30.0|VIP A\n"
+  fake.reload()
+  plugin()
+  run(400)
+  local v = inCar(0x7301, {x = 1000, y = 2090, z = 30})
+  W.height[v] = 60
+  ok(callIn() == nil, "no job")
+  ok(shown("no VIP transfers"), "the player is told")
+end)
+
+test("VIP transfer: the VIP boards at the pad, is flown to the other pad and walks off; no stars, paid", function()
+  setup()
+  fake.files["vip_helipads.txt"] = VIPPADS
+  fake.reload()
+  plugin()
+  run(400)
+  local v = inCar(0x7301, {x = 1000, y = 2090, z = 30})
+  W.height[v] = 60
+  local j = callIn()
+  ok(j and j.vip, "a VIP job")
+  W.height[v] = 0
+  drive(v, {x = j.pickup.x + 3, y = j.pickup.y, z = j.pickup.z or 30})
+  plugin()
+  run(1500)
+  plugin()
+  run(8000)
+  ok(j.ped and not j.virtual, "the VIP is there")
+  for _ = 1, 8 do plugin() run(4000) end
+  eq(j.phase, "to_drop", "the VIP is aboard: " .. tostring(j.phase))
+  ok(j.limitAt ~= nil and shown("VIP on board"), "the clock starts, and the player is told")
+  ok(W.policeIgnore == true, "the police ignore the player during the job (no stars)")
+  W.height[v] = 60
+  drive(v, {x = j.dest.x + 5, y = j.dest.y, z = (j.dest.z or 30) + 40})
+  plugin()
+  run(600)
+  W.height[v] = 0
+  for _ = 1, 20 do plugin() run(3000) end
+  ok(shown("VIP delivered") or shown("unruffled"), "delivered")
+  ok(job() == nil and stats().failed == 0 and stats().earned > 0, "paid")
+  ok(not shown("Doctor") and not shown("Patient"), "nothing about a doctor or a patient")
+end)
+
+test("VIP transfer: the VIP pad of the job is blocked: the job moves to another VIP pad", function()
+  setup()
+  fake.files["vip_helipads.txt"] = VIPPADS
+  fake.reload()
+  plugin()
+  run(400)
+  local v = inCar(0x7301, {x = 1000, y = 2090, z = 60})
+  W.height[v] = 60
+  local j = callIn()
+  ok(j and j.vip, "a VIP job")
+  j.phase = "to_drop"
+  j.loadDamage = 0
+  local old = j.dest.name
+  local H = fake.env.VICEJOBS.heli
+  H.divert(j, j.dest, {x = j.dest.x, y = j.dest.y, z = 60}, fake.now)
+  ok(j.dest.name:find("^VIP") and j.dest.name ~= old, "another VIP pad: " .. j.dest.name .. " instead of " .. old)
 end)

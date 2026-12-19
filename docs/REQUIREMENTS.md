@@ -34,6 +34,9 @@ these areas is not finished until its tests are green and nothing here was remov
 | 25 | A VIP mission never raises police stars | VIP transfers: a VIP job is on the list of jobs the police ignore (no stars on a mission) |
 | 26 | VIP transfers > Spawn on a helipad: a Volatus on a VIP pad, with the same strict pad rule as the air ambulance teleport | VIP transfers: Spawn on a helipad never uses an occupied VIP pad, and says so when none is known |
 | 27 | A teleport sweeps the pad for 3 seconds before the helicopter is made | pad rule: the teleport sweeps the pad for 3 seconds before the helicopter appears |
+| 28 | A job started in a Volatus is a VIP transfer between two VIP helipads, with no paramedics; a Swift never gets one | VIP transfer: honking in a Volatus gives a VIP job between two VIP helipads, with no paramedics |
+| 29 | The VIP boards, is flown to the other VIP pad and is paid, with no police stars | VIP transfer: the VIP boards at the pad, is flown to the other pad and walks off; no stars, paid |
+| 30 | A blocked VIP pad moves the job to another VIP pad, never a hospital pad | VIP transfer: the VIP pad of the job is blocked: the job moves to another VIP pad |
 
 ## When something is reported again
 
