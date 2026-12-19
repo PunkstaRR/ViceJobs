@@ -3079,6 +3079,10 @@ end
 -- are close). VEHICLE::GET_CLOSEST_VEHICLE is NOT used: it crashes this game build (0xC0000005). The array pointer the game
 -- hands back is read with vh.mem_read, which gives nil instead of crashing; without vh.buffer / vh.mem_read (ViceHook
 -- before 0.12) there is no hold, only thinner traffic.
+-- The vehicle list, the shape tests, the bag size and the game's own delete all need vh.buffer and vh.mem_read (ViceHook
+-- 0.12 and newer). Without them the mod can only ask the game about a position and clear an area.
+function Heli.hasEnum() return vh.buffer ~= nil and vh.mem_read ~= nil end
+
 function Heli.nearby()
   if Heli.noNearby or not (vh.buffer and vh.mem_read) then return {} end
   local ped = me()
@@ -3150,7 +3154,7 @@ function Heli.sweepPad(t, v, here, now, st)
   local pilot = me()
   local pv = pilot and vehicleOf(pilot)
   local seen, near = 0, nil
-  st.listed = not Heli.noNearby
+  st.listed = not Heli.noNearby and Heli.hasEnum()
   local onPad = 0   -- vehicles seen on the pad in this pass (list or probes): the strict rule goes by this
   for _, e in ipairs(Heli.nearby()) do
     if e ~= v and e ~= pv and exists(e) and try("ENTITY::IS_ENTITY_A_VEHICLE", e) == true then
@@ -3227,7 +3231,8 @@ function Heli.sweepPad(t, v, here, now, st)
   end
   if now - (st.sweepLog or -99999) > 5000 and dist2(here, t) < 150 then   -- what the sweep sees, for the log
     st.sweepLog = now
-    vh.log(string.format("ViceJobs: pad sweep %s: %d vehicles listed, nearest to the pad: %s", tostring(t.name), seen, near and string.format("%s at %.0f m", near.name, near.d) or "none"))
+    vh.log(string.format("ViceJobs: pad sweep %s: %d vehicles listed%s, nearest to the pad: %s", tostring(t.name), seen,
+      Heli.hasEnum() and "" or " (this ViceMenu has no vh.buffer: no vehicle list, no probes)", near and string.format("%s at %.0f m", near.name, near.d) or "none"))
   end
 end
 
@@ -3277,9 +3282,12 @@ function Heli.padGuard(t, v, here, now, st)
   if d > 400 then return false end   -- too far for the list and the probes to reach it: nothing to try yet
   st.tries = (st.tries or 0) + 1
   if st.tries == 1 or st.tries % 5 == 0 then vh.log(string.format("ViceJobs: pad %s: still occupied (check %d, %.0f m away)", name, st.tries, d)) end
-  if st.tries == 3 and d > 80 then   -- the game's own area clear, only while the player is not in the way
-    try("MISC::CLEAR_AREA", vec(t.x, t.y, t.z or here.z), 40.0, 0)
-    vh.log("ViceJobs: pad " .. name .. ": CLEAR_AREA called")
+  if (st.tries == 3 or not Heli.hasEnum()) and d > 60 then   -- the game's own area clear, only while the player is not in the way
+    local flags = {0, -1, 1, 2, 4, 8}   -- what the flags select is not documented: every try uses another
+    st.areaTry = (st.areaTry or 0) + 1
+    local f = flags[(st.areaTry - 1) % #flags + 1]
+    try("MISC::CLEAR_AREA", vec(t.x, t.y, t.z or here.z), 40.0, f)
+    vh.log(string.format("ViceJobs: pad %s: CLEAR_AREA called (flags %d)", name, f))
   end
   if st.tries >= 6 then
     if not Heli.blocked[name] then
@@ -3369,6 +3377,10 @@ end
 -- around them are switched off at once (that works at any distance), and from now on the pad is guarded from afar, so
 -- the moment its area streams in anything on it is removed (Heli.padGuard).
 function Heli.arm(j)
+  if not Heli.hasEnum() and not Heli.warned then
+    Heli.warned = true
+    say(L"[ViceJobs] This ViceMenu has no vh.buffer: parked helicopters cannot be found or removed, only an area clear is tried. Update ViceHook (0.12 or newer).")
+  end
   for _, t in ipairs({j.pickup, j.dest}) do
     if t and t.pad then
       local z = t.z or 0
@@ -5336,6 +5348,13 @@ local function init()
         elseif list[3] then list[3][key] = name end
       end
     end
+  end
+  do   -- what this ViceMenu offers, for the log (a missing vh.buffer switches the list, the probes and the delete off)
+    local names = {}
+    for k in pairs(vh) do names[#names + 1] = tostring(k) end
+    table.sort(names)
+    vh.log(string.format("ViceJobs: ViceHook %s, Lua api %s, vh.buffer %s, vh.mem_read %s", tostring(vh.version()), tostring(vh.api), tostring(vh.buffer ~= nil), tostring(vh.mem_read ~= nil)))
+    vh.log("ViceJobs: vh has: " .. table.concat(names, " "))
   end
   build()
   vh.on_frame(function()

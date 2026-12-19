@@ -3110,3 +3110,29 @@ test("bag: the model is a menu choice, kept in the save, and the chosen one is t
   fake.reload()
   eq(fake.env.VICEJOBS.heli.bagModel, 2, "and loaded again")
 end)
+
+test("pad rule: without vh.buffer (no vehicle list) the game's own occupied check and area clear are used, and the user is told", function()
+  local PADS = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n"
+  setup({mix = {organ = 1}, pads = PADS})
+  ok(fake.env.vh.buffer == nil, "this fake has no vh.buffer")
+  local line = false
+  for _, l in ipairs(fake.logs) do if l:find("vh.buffer false", 1, true) then line = true end end
+  ok(line, "the log says what this ViceMenu offers")
+  plugin()
+  run(400)
+  local H = fake.env.VICEJOBS.heli
+  fake.natives["MISC::IS_POSITION_OCCUPIED"] = function(pos) return pos.x > 1000 and pos.x < 1100 end
+  local v = inCar(HELI, {x = 1030, y = 2080 + 300, z = 60})
+  W.height[v] = 60
+  local j = callIn()
+  ok(j and j.event == "organ", "a donor transfer")
+  ok(shown("no vh.buffer"), "the player is told once")
+  j.phase = "to_drop"
+  j.dest = {x = 1030, y = 2080, z = 30, name = "St. Vitus helipad", area = "", radius = 20, pad = true, hname = "St. Vitus", harea = ""}
+  j.limitAt, j.loadDamage = nil, 0
+  for _ = 1, 14 do plugin() run(1000) end
+  local flags = {}
+  for _, c in ipairs(fake.called("MISC::CLEAR_AREA")) do flags[c.args[3]] = true end
+  ok(flags[0] and flags[-1] and flags[1], "area clears with different flags were tried")
+  ok(j.dest.name ~= "St. Vitus helipad", "still occupied: diverted to " .. tostring(j.dest.name))
+end)
