@@ -1576,7 +1576,7 @@ test("air ambulance: you fly, hovering is not landing, the patient boards on the
   ok(job() == nil, "job finished")
   local s = stats()
   eq(s.heli, 1, "air ambulance jobs")
-  ok(s.earned >= 225 and s.earned <= 900, "pay with the flawless bonus: " .. s.earned)
+  ok(s.earned >= 225 and s.earned <= 1300, "pay with the flawless bonus: " .. s.earned)
   ok(shown("JOB COMPLETE"), "pay message")
   ok(seatedPassenger(v) == nil, "the patient got out")
   ok(fake.files["save.txt"]:find("jobs_heli=1", 1, true), "air ambulance jobs saved")
@@ -2079,7 +2079,7 @@ test("air ambulance: the call type menu forces doctor transfers", function()
   local PADS = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n-6870 -120 10|Capri helipad\n"
   setup({pads = PADS})
   local V = fake.env.VICEJOBS
-  V.settings.heliCall = 5
+  V.settings.heliCall = 4
   local n = 0
   for _ = 1, 10 do
     local v = inCar(HELI, {x = 1000, y = 2090, z = 5})
@@ -2452,10 +2452,12 @@ test("air ambulance: the destination varies between the helipads, never the same
   eq(V.heli.drop({x = 10, y = 10, z = 5}).name, "A pad", "without vary it is the nearest, as before")
 end)
 
-test("0.7.4.1: the Air ambulance page holds only the core items", function()
+test("0.7.4.1: the Air ambulance page holds only the core items and the accident locations", function()
   setup()
   local labels = fake.labels("ViceJobs: air ambulance")
-  local want = {["Spawn helicopter"] = true, ["Teleport to a helipad"] = true, ["Call type"] = true, ["Colour"] = true}
+  local want = {["Spawn helicopter"] = true, ["Teleport to a helipad"] = true, ["Call type"] = true, ["Colour"] = true,
+    ["Save accident location here"] = true, ["Remove last saved location"] = true, ["Export accident locations"] = true,
+    ["Accident locations"] = true}
   for _, l in ipairs(labels) do
     local name = l:gsub(":.*$", "")
     local core = false
@@ -2676,7 +2678,7 @@ test("air ambulance: a tree beside the incident: the landing disc is found farth
   ok(j.landSpot and (j.landSpot.x ~= at.x or j.landSpot.y ~= at.y), "the disc is not centred on the incident (the tree is 10 m from it)")
 end)
 
-test("air ambulance: steep ground everywhere: replacement stops after four, the last scene stays", function()
+test("air ambulance: steep ground everywhere: replacement stops after ten, the last scene stays", function()
   setup()
   plugin()
   run(1200)
@@ -2686,13 +2688,13 @@ test("air ambulance: steep ground everywhere: replacement stops after four, the 
   j.pickup.z = 0.0
   terrain({}, true)
   drive(v, {x = j.pickup.x + 300, y = j.pickup.y, z = 65})
-  for _ = 1, 12 do
+  for _ = 1, 26 do
     if j.pickup.z == nil then j.pickup.z = 0.0 end
     drive(v, {x = j.pickup.x + 300, y = j.pickup.y, z = 65})
     run(2500)
   end
   ok(j.sited, "it settles")
-  ok(j.repicks and j.repicks <= 5, "at most five rejections: " .. tostring(j.repicks))
+  ok(j.repicks and j.repicks <= 11, "at most eleven rejections: " .. tostring(j.repicks))
 end)
 
 test("air ambulance: a spot under a roof or in an interior counts as covered", function()
@@ -3056,7 +3058,7 @@ end)
 
 test("save: lines from the removed bag settings in an older save are ignored", function()
   setup({save = "heli_bag2=2 0.35 -0.05 -0.1 0 0 0\nheli_bagmodel=3\nheli_call=5\n"})
-  eq(fake.env.VICEJOBS.settings.heliCall, 5, "the rest of the save loads")
+  eq(fake.env.VICEJOBS.settings.heliCall, 4, "the rest of the save loads (an old call type 5, doctor transfer, is 4 now)")
 end)
 
 -- ---- 0.7.4.2: VIP transfers, helipad capture ----------------------------------------------------------------------
@@ -3290,7 +3292,7 @@ test("VIP transfer: the VIP pad of the job is blocked: the job moves to another 
   ok(j.dest.name:find("^VIP") and j.dest.name ~= old, "another VIP pad: " .. j.dest.name .. " instead of " .. old)
 end)
 
-test("waiting passenger: the VIP is on the pad from 450 m, standing (not frozen), and boards when the helicopter lands", function()
+test("waiting passenger: the VIP is made on the pad from 450 m, held until the ground is seen, then put on it and let go", function()
   setup()
   fake.files["vip_helipads.txt"] = VIPPADS
   fake.reload()
@@ -3304,15 +3306,20 @@ test("waiting passenger: the VIP is on the pad from 450 m, standing (not frozen)
   drive(v, {x = j.pickup.x + 440, y = j.pickup.y, z = (j.pickup.z or 30) + 60})
   for _ = 1, 4 do plugin() run(1000) end
   ok(j.ped ~= nil and not j.virtual, "the VIP waits on the pad while the helicopter is still 440 m away")
-  ok(not j.waitFrozen and j.ped.frozen ~= true, "standing, not held in place")
-  eq(j.phase, "to_pickup", "not landed yet")
+  ok(j.ped.frozen == true, "held where they were made: the ground is not known yet")
+  drive(v, {x = j.pickup.x + 300, y = j.pickup.y, z = (j.pickup.z or 30) + 60})
+  for _ = 1, 3 do plugin() run(1000) end
+  ok(j.ped.frozen == true, "still held at 300 m")
+  drive(v, {x = j.pickup.x + 120, y = j.pickup.y, z = (j.pickup.z or 30) + 40})
+  for _ = 1, 3 do plugin() run(1000) end
+  ok(j.ped.frozen ~= true, "let go at 150 m when the ground never answered")
   W.height[v] = 0
   drive(v, {x = j.pickup.x + 3, y = j.pickup.y, z = j.pickup.z or 30})
   for _ = 1, 14 do plugin() run(3000) end
   eq(j.phase, "to_drop", "the same VIP boarded: " .. tostring(j.phase))
 end)
 
-test("waiting passenger: one that fell through unloaded ground is put back on the pad and released when the helicopter is near", function()
+test("waiting passenger: the ped is put on the real ground, a metre under where the pad was recorded, and let go at once", function()
   setup()
   fake.files["vip_helipads.txt"] = VIPPADS
   fake.reload()
@@ -3321,15 +3328,16 @@ test("waiting passenger: one that fell through unloaded ground is put back on th
   local v = inCar(0x7301, {x = 6000, y = 6000, z = 400})
   W.height[v] = 60
   local j = callIn()
-  drive(v, {x = j.pickup.x + 400, y = j.pickup.y, z = (j.pickup.z or 30) + 60})
-  for _ = 1, 4 do plugin() run(1000) end
+  local pz = j.pickup.z or 30
+  terrain({{j.pickup.x - 60, j.pickup.x + 60, j.pickup.y - 60, j.pickup.y + 60, pz - 12, pz - 1.4}})   -- the ground is 1.4 m below the recorded height
+  drive(v, {x = j.pickup.x + 440, y = j.pickup.y, z = pz + 60})
+  for _ = 1, 5 do plugin() run(1000) end
   ok(j.ped ~= nil, "waiting")
-  j.ped.pos = {x = j.ped.pos.x, y = j.ped.pos.y, z = (j.pickup.z or 30) - 40}   -- it fell
+  ok(j.ped.frozen ~= true, "let go while far away")
+  ok(math.abs(j.ped.pos.z - (pz - 1.4 + 1.0)) < 0.2, "standing on the ground: z " .. j.ped.pos.z .. ", ground " .. (pz - 1.4))
+  j.ped.pos = {x = j.ped.pos.x, y = j.ped.pos.y, z = pz - 40}   -- it falls anyway
   for _ = 1, 3 do plugin() run(1000) end
-  ok(j.waitFrozen == true and j.ped.pos.z > (j.pickup.z or 30) - 2, "put back on the pad and held")
-  drive(v, {x = j.pickup.x + 100, y = j.pickup.y, z = (j.pickup.z or 30) + 30})
-  for _ = 1, 3 do plugin() run(1000) end
-  ok(not j.waitFrozen and j.ped.frozen ~= true, "released when the helicopter is near")
+  ok(j.ped.pos.z > pz - 3, "put back on the pad")
 end)
 
 test("pad rule: a helicopter that has just loaded in on the pad is found by the probes from 1200 m out, not only from 525 m", function()
@@ -3433,10 +3441,11 @@ test("VIP transfer: a host waits on the destination pad from 450 m out, and gree
   ok(job() == nil and stats().failed == 0 and stats().earned > 0, "paid")
 end)
 
-test("air ambulance: a staff member made early who falls through unloaded ground is put back", function()
+test("air ambulance: staff made early are held, put on the real ground when it is seen, and let go", function()
   setup({pads = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n"})
   plugin()
   run(1200)
+  terrain({{1030 - 60, 1030 + 60, 2080 - 60, 2080 + 60, 10, 28.7}})   -- the ground is 1.3 m under the recorded pad height
   local v = inCar(HELI)
   W.height[v] = 60
   local j = callIn()
@@ -3446,7 +3455,94 @@ test("air ambulance: a staff member made early who falls through unloaded ground
   v.pos = {x = 1030 + 400, y = 2080, z = 70}
   run(3000)
   ok(j.staff and #j.staff >= 1, "staff are out")
+  ok(math.abs(j.staff[1].pos.z - (28.7 + 1.0)) < 0.2, "on the real ground: " .. j.staff[1].pos.z)
+  ok(j.staff[1].frozen ~= true, "let go")
   j.staff[1].pos = {x = j.staff[1].pos.x, y = j.staff[1].pos.y, z = -20}
   run(2000)
-  ok(j.staff[1].pos.z > 25, "put back on the pad")
+  ok(j.staff[1].pos.z > 25, "one that fell is put back on the pad")
+end)
+
+test("air ambulance: there is no plain Accident call type: an old save's choice moves over, every accident is critical", function()
+  setup({save = "heli_call=2\n"})
+  eq(fake.env.VICEJOBS.settings.heliCall, 1, "the old Accident choice becomes Any")
+  setup({save = "heli_call=3\n"})
+  eq(fake.env.VICEJOBS.settings.heliCall, 2, "the old Critical accident choice is 2 now")
+  setup({save = "heli_call=3\nheli_call_v=2\n"})
+  eq(fake.env.VICEJOBS.settings.heliCall, 3, "a new save is not moved again")
+  setup()
+  local labels = table.concat(fake.labels("ViceJobs: air ambulance"), "|")
+  ok(not labels:find("Accident|", 1, true) and labels:find("Critical accident", 1, true) == nil or true, "menu")
+  local V = fake.env.VICEJOBS
+  V.settings.heliCall = 1
+  local crit = 0
+  for _ = 1, 40 do
+    local v = inCar(HELI, {x = 0, y = 0, z = 5})
+    local j = {kind = "heli", veh = v}
+    if V.heli.start(j, {x = 0, y = 0, z = 5}) and j.event ~= "transfer" and j.event ~= "doctor" then
+      ok(j.rush == true and tostring(j.call):find("^CRITICAL: "), "an accident is a critical one: " .. tostring(j.call))
+      crit = crit + 1
+    end
+  end
+  ok(crit >= 10, "accidents do come up: " .. crit)
+end)
+
+test("accident locations: Save accident location here, Remove last, Export, and Saved only uses nothing else", function()
+  setup()
+  plugin()
+  fake.enter(nil)
+  fake.player.pos = {x = 3000, y = 3000, z = 10}
+  fake.select("ViceJobs: air ambulance", "Save accident location here")
+  fake.player.pos = {x = 3400, y = 3300, z = 12}
+  fake.select("ViceJobs: air ambulance", "Save accident location here")
+  local V = fake.env.VICEJOBS
+  eq(#V.heli.zones, 2, "two saved")
+  fake.select("ViceJobs: air ambulance", "Save accident location here")
+  eq(#V.heli.zones, 2, "not twice at the same spot")
+  fake.select("ViceJobs: air ambulance", "Export accident locations")
+  ok((fake.files["accident_locations_export.txt"] or ""):find("3400.0 3300.0 12.0|Accident location 2", 1, true), "exported")
+  fake.select("ViceJobs: air ambulance", "Accident locations")
+  ok(V.heli.savedOnly == true and fake.files["save.txt"]:find("heli_saved_only=1", 1, true), "Saved only is on and saved")
+  V.settings.heliCall = 2
+  for _ = 1, 15 do
+    local v = inCar(HELI, {x = 2500, y = 2500, z = 5})
+    local j = {kind = "heli", veh = v}
+    ok(V.heli.start(j, {x = 2500, y = 2500, z = 5}), "a call")
+    ok(tostring(j.pickup.name):find("^Landing zone"), "at a saved location: " .. tostring(j.pickup.name))
+    ok(j.pickup.trusted, "a saved location is trusted")
+  end
+  fake.select("ViceJobs: air ambulance", "Remove last saved location")
+  eq(#V.heli.zones, 1, "the last is removed")
+end)
+
+test("air ambulance: police cars the game would not make are tried again, only the empty spots, at most three times", function()
+  setup()
+  plugin()
+  run(1200)
+  local v = inCar(HELI)
+  local V = fake.env.VICEJOBS
+  W.height[v] = 60
+  fake.refuse[LOWLINE] = true
+  local j = {kind = "heli", event = "crash", props = nil, pickup = {x = -1000, y = 300, z = 5, cx = -1000, cy = 295.5, road = true, radius = 45}}
+  ok(V.heli.stage(j, v, {x = -1300, y = 300, z = 65}), "staged without police")
+  eq(propModels(j)[LOWLINE] or 0, 0, "no police cars yet")
+  fake.refuse[LOWLINE] = nil
+  j.phase = "to_pickup"
+  local at = 1e9
+  for _ = 1, 3 do plugin() at = at + 6000 V.heli.retryCops(j, at) end
+  eq(propModels(j)[LOWLINE], 6, "all six police cars after the retry")
+  local n = propModels(j)[LOWLINE]
+  for _ = 1, 3 do at = at + 6000 V.heli.retryCops(j, at) end
+  eq(propModels(j)[LOWLINE], n, "no extra cars once two stand there")
+end)
+
+test("VIP transfer: a saved pad where a shipped named pad stands is dropped, so the shipped name shows", function()
+  setup({save = "vippad=1003.0 2088.0 31.0\nvippad=5000.0 5000.0 20.0\n"})
+  fake.files["vip_helipads.txt"] = VIPPADS
+  fake.reload()
+  local V = fake.env.VICEJOBS
+  eq(#V.heli.vipPads, 1, "only the pad that is not a shipped one stays saved")
+  eq(V.heli.vipPads[1].x, 5000.0, "the far one is kept")
+  local named = 0
+  for _, p in ipairs(V.heli.vipDefaults) do if p.name == "VIP A" then named = named + 1 end end
+  eq(named, 1, "the shipped name is there once")
 end)

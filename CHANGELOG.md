@@ -2,6 +2,15 @@
 
 ## 0.7.4.2 (needs testing in game)
 
+Changes after the last test round:
+
+- **VIP names.** Pads you had saved in game on the same spot as a shipped pad (within 15 m) were hiding its name; they are dropped on load now, so `Place (VIP n)` shows.
+- **Passengers and staff no longer drop 3 ft.** The recorded pad height is about a metre above the real ground. Passengers (VIP, doctor, patient) and hospital staff are held when made, the ground under them is measured, they are put 1 m above it and let go. One that still falls is put back.
+- **No plain Accident call type.** Every accident is a critical accident (x1.4, patient loses condition sooner). Mix: 65 % critical, 15 % ICU, 20 % doctor. Call type: Any / Critical accident / ICU transfer / Doctor transfer (an old save's choice is moved over).
+- **Scenes away from buildings.** Required clear ground is 40 m (was 25 m) and up to 10 replacements (was 4).
+- **Fixed accident locations.** Air ambulance page: **Save accident location here**, **Remove last saved location**, **Export accident locations**, and **Accident locations: Anywhere / Saved only**. Saved places are trusted (no room check). Fly or stand where you want calls, save, switch to Saved only.
+- **Police cars** the game would not make are tried again (three tries, 5 s apart), only into the empty spots; the log says how many stood there. If cars are still missing, send the `ViceJobs: air ambulance scene` lines.
+
 New: **VIP transfers** (the Volatus). Needs ViceHook 0.20.0 or newer, like 0.7.4.1.
 
 - **VIP transfer job.** Honk (raise the landing gear) in a **Volatus**: a VIP in smart clothes waits on one of the VIP helipads, boards, and is flown to another one at least a mile (1609 m) away before the time limit (1.5 x the estimated flight + 60 s). A host waits on the destination pad and the two walk away together. No paramedics or hospital staff. Pay is the air ambulance formula x2 (`DATA.vipPay`). The Swift and the other helicopters still fly air ambulance jobs; the Volatus never does. The police ignore you for the whole job (no stars). Banner "VIP TRANSFERS ON".

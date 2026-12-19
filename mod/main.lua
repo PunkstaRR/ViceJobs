@@ -80,7 +80,7 @@ local S = {
   ambMin = 0.2, ambMax = 1.6,     -- ambulance: the scene, miles away (~5 min driving at most by default)
   ambMult = 1,
   heliMin = 0.5, heliMax = 40,    -- air ambulance: the scene, miles away (40 = the whole map)
-  heliCall = 1,                   -- air ambulance: 1 any, 2 accident, 3 critical, 4 ICU transfer, 5 doctor transfer
+  heliCall = 1,                   -- air ambulance: 1 any, 2 critical accident, 3 ICU transfer, 4 doctor transfer
   heliMult = 1,
   towMin = 0.3, towMax = 5,       -- tow truck: the car, miles away
   towMult = 1,
@@ -185,7 +185,7 @@ DATA.heliLandRadius = 60   -- land within this many metres of a scene (the patie
 DATA.hospitalMax = 9000   -- dispatch takes no calls farther than this from every hospital (an ambulance)
 local Heli = {pads = {}, zones = {}, police = {}, defaults = {}, presets = {},
   padRadius = 20, padMargin = 1500, colourPick = 0, riders = {}, checks = {}, grace = 0,
-  mix = {scene = 45, critical = 20, transfer = 15, doctor = 20},
+  mix = {critical = 65, transfer = 15, doctor = 20},
   blocked = {}}   -- padMargin: a helipad up to this much (m) farther than the hospital entrance still wins   -- air ambulance jobs (functions below, after the tow truck code)
 Heli.calls = {   -- {text, scene event}: on a road the police and an ambulance are there already, with the wrecks
   road = {
@@ -414,6 +414,8 @@ local function save()
   out[#out + 1] = string.format("heli_opts=%g %g %g", S.heliMin, S.heliMax, S.heliMult)
   out[#out + 1] = "heli_range=2"   -- 2: the whole map is the default (an older save keeps its range only if it has this line)
   out[#out + 1] = "heli_call=" .. S.heliCall
+  out[#out + 1] = "heli_saved_only=" .. (Heli.savedOnly and "1" or "0")
+  out[#out + 1] = "heli_call_v=2"   -- (the call types were renumbered when the plain Accident was dropped)
   out[#out + 1] = string.format("looks=%d %d %d", S.look.amb, S.look.tow, S.look.taxi)
   out[#out + 1] = string.format("tow_opts=%g %g %g", S.towMin, S.towMax, S.towMult)
   out[#out + 1] = "armed=" .. S.armed
@@ -488,6 +490,11 @@ local function load()
     elseif k == "heli_call" then
       local n = math.tointeger(tonumber(v))
       if n and n >= 1 and n <= 5 then S.heliCall = n end
+      seen.heli_call = true
+    elseif k == "heli_call_v" then
+      seen.heli_call_v = true
+    elseif k == "heli_saved_only" then
+      Heli.savedOnly = v == "1"
     elseif k == "heli_colourpick" then
       local n = tonumber(v)
       if n and n >= 0 and n <= #DATA.heliColours + 1 then Heli.colourPick = math.floor(n) end
@@ -562,6 +569,10 @@ local function load()
       end
     elseif k == "hist" then history[#history + 1] = v
     else keep[#keep + 1] = line end
+  end
+  if seen.heli_call and not seen.heli_call_v then   -- an older save counted the plain Accident as call type 2
+    if S.heliCall == 2 then S.heliCall = 1 elseif S.heliCall > 2 then S.heliCall = S.heliCall - 1 end
+    if S.heliCall > 4 then S.heliCall = 4 end
   end
   if seen.heli_opts and not seen.heli_range then S.heliMin, S.heliMax = 0.5, 40 end   -- 0.7.4: air calls from the whole map
   -- A 0.1.0 save (no payouts): what you earned on the ViceJobs account goes to the game once (init queues a transfer).
@@ -2147,6 +2158,16 @@ function Heli.loadDefaults()
   end
 end
 
+-- A pad saved in game (an older capture, "VIP helipad n") that is also in the shipped list is the same pad: the shipped, named one wins.
+function Heli.dedupeVip()
+  for i = #Heli.vipPads, 1, -1 do
+    local q = Heli.vipPads[i]
+    for _, d in ipairs(Heli.vipDefaults) do
+      if dist2(q, d) < 15 and math.abs(q.z - d.z) < 10 then table.remove(Heli.vipPads, i) break end
+    end
+  end
+end
+
 -- vip_helipads.txt: the same format as helipads.txt.
 function Heli.loadVipDefaults()
   Heli.vipDefaults = {}
@@ -2157,6 +2178,7 @@ function Heli.loadVipDefaults()
         name = (name ~= "" and name) or "VIP helipad"}
     end
   end
+  Heli.dedupeVip()
 end
 
 -- Where a pad is: the hospital within 600 m names it.
@@ -2276,7 +2298,7 @@ end
 -- probed with the game's shape tests (down to find the ground and what is above it, sideways for obstacles). Where the
 -- tests give no answer at all (no ViceHook buffers, collision not loaded), the scene is accepted as it was.
 Heli.bad = {}
-Heli.DISC = 25          -- the clear radius a helicopter needs
+Heli.DISC = 40          -- the clear radius round the landing spot (the scene vehicles stand up to 46 m from the incident)
 Heli.ROOF = 3.5         -- more than this above the ground below it is a roof, a canopy or a bridge deck
 
 function Heli.isBad(t)
@@ -2422,7 +2444,7 @@ function Heli.repick(j, here, now, why)
   j.repicks = (j.repicks or 0) + 1
   vh.log(string.format("ViceJobs: air ambulance: scene at %.0f %.0f rejected: %s (%d)", at.x, at.y, why, j.repicks))
   local j2 = {}
-  if j.repicks > 4 or not Heli.start(j2, here, "scene") then
+  if j.repicks > 10 or not Heli.start(j2, here, "scene") then
     j.sited = true
     vh.log("ViceJobs: air ambulance: no other scene: this one stays")
     return true
@@ -2445,14 +2467,14 @@ end
 function Heli.start(j, p, only)
   if Heli.isVipVehicle(j.veh) then j.vipJob = true return Heli.vipTransfer(j, p) end   -- the Volatus flies VIPs, the Swift flies patients
   local total = 0
-  for _, k in ipairs({"scene", "critical", "transfer", "doctor"}) do total = total + (Heli.mix[k] or 0) end
-  local roll, kind = math.random() * total, "scene"
-  for _, k in ipairs({"scene", "critical", "transfer", "doctor"}) do
+  for _, k in ipairs({"critical", "transfer", "doctor"}) do total = total + (Heli.mix[k] or 0) end
+  local roll, kind = math.random() * total, "critical"
+  for _, k in ipairs({"critical", "transfer", "doctor"}) do
     roll = roll - (Heli.mix[k] or 0)
     if roll < 0 then kind = k break end
   end
-  if only then kind = only end
-  local forced = ({"scene", "critical", "transfer", "doctor"})[(S.heliCall or 1) - 1]
+  if only then kind = only == "scene" and "critical" or only end   -- every accident is a critical one
+  local forced = ({"critical", "transfer", "doctor"})[(S.heliCall or 1) - 1]
   if forced and not only then kind = forced end
   if (kind == "transfer" or kind == "doctor") and Heli.transfer(j, p, kind) then return true end
   local lo, hi = S.heliMin * MILE, S.heliMax * MILE
@@ -2467,11 +2489,13 @@ function Heli.start(j, p, only)
     for i, z in ipairs(Heli.zones) do zoneList[i] = {x = z.x, y = z.y, z = z.z, name = "Landing zone " .. i} end
     local cats = {{Heli.within(zoneList, p, r[1], r[2]), 4}, {highways, 3},
       {Heli.within(Heli.yards(), p, r[1], r[2]), 2}, {shuffle(rest), 1}}
+    if Heli.savedOnly and #zoneList > 0 then cats = {cats[1]} end   -- only the places the player saved
     for _, list in ipairs(Heli.order(cats)) do
       local scene = choose(list, {}, function(t)
         local _, hd = Heli.drop(t)
         local zone = t.name and tostring(t.name):find("^Landing zone")
-        return hd >= 500 and hd <= Heli.maxDist and (zone or Heli.clear(t)) and not Heli.isBad(t)
+        if zone then t.trusted = true end   -- the player chose it: not tested for room, not remembered as bad
+        return hd >= 500 and hd <= Heli.maxDist and (zone or Heli.clear(t)) and (zone or not Heli.isBad(t))
       end, 1)
       if scene then
         scene.d = dist2(scene, p)
@@ -2980,28 +3004,53 @@ function Heli.meetStaff(j, v, here, force)
     if j.staffTries >= 8 then j.noStaff = true end
     return
   end
-  j.staff, j.meet, j.staffAt = staff, meet, {x = meet.x, y = meet.y, z = meet.z}
+  j.staff, j.meet, j.staffAt, j.staffSt = staff, meet, {x = meet.x, y = meet.y, z = meet.z}, {}
+  for _, e in ipairs(staff) do try("ENTITY::FREEZE_ENTITY_POSITION", e, true) end   -- until Heli.stand has found the ground
   vh.log(string.format("ViceJobs: air ambulance: %d hospital staff waiting at %.1f %.1f %.1f (pad height %s, %.0f m up)", #staff,
     meet.x, meet.y, meet.z, tostring(padZ), up))
 end
 
--- Staff made early may stand on ground that has not loaded: one that has fallen is put back and held until the helicopter is near.
-function Heli.keepStaff(j, d)
-  if not j.staff or not j.staffAt then return end
-  for _, e in ipairs(j.staff) do
-    if exists(e) then
-      local q = posOf(e)
-      if q.z < j.staffAt.z - 3 then
-        try("ENTITY::SET_ENTITY_COORDS", e, j.staffAt, false, false, false, false, -1.0)
+-- Peds made on a pad before its ground has loaded are held where they were made, put on the real ground (a probe down
+-- through the pad) as soon as the game can see it, and let go: made a metre too high they would drop in front of you.
+-- ST is the state of the group, PEDS its members, SPOT where they were made. One that has fallen is put back.
+function Heli.stand(st, peds, spot, d)
+  local list = {}
+  for _, e in ipairs(peds) do if e and exists(e) then list[#list + 1] = e end end
+  if #list == 0 then return end
+  if st.done then
+    for _, e in ipairs(list) do
+      if posOf(e).z < spot.z - 3 then
+        try("ENTITY::SET_ENTITY_COORDS", e, spot, false, false, false, false, -1.0)
         try("ENTITY::FREEZE_ENTITY_POSITION", e, true)
-        j.staffHeld = true
-        vh.log("ViceJobs: a waiting staff member fell through the unloaded ground: put back and held")
-      elseif j.staffHeld and d < 150 then
-        try("ENTITY::FREEZE_ENTITY_POSITION", e, false)
+        st.done = false
+        vh.log("ViceJobs: a waiting ped fell through the unloaded ground: put back and held")
       end
     end
+    return
   end
-  if j.staffHeld and d < 150 then j.staffHeld = nil end
+  local g = Heli.ray(vec(spot.x, spot.y, spot.z + 8), vec(spot.x, spot.y, spot.z - 12), 1)
+  if type(g) == "number" or d < 150 then
+    for _, e in ipairs(list) do
+      if type(g) == "number" then
+        local q = posOf(e)
+        try("ENTITY::SET_ENTITY_COORDS", e, vec(q.x, q.y, g + 1.0), false, false, false, false, -1.0)
+      end
+      try("ENTITY::FREEZE_ENTITY_POSITION", e, false)
+    end
+    st.done = true
+    vh.log(type(g) == "number" and string.format("ViceJobs: waiting peds put on the ground (%.1f m below where they were made), %.0f m away", spot.z - g, d)
+      or "ViceJobs: the ground under the waiting peds never answered: they are let go")
+  end
+end
+
+function Heli.release(st, peds)   -- landed: whoever is still held is let go
+  if st.done then return end
+  st.done = true
+  for _, e in ipairs(peds) do if e and exists(e) then try("ENTITY::FREEZE_ENTITY_POSITION", e, false) end end
+end
+
+function Heli.keepStaff(j, d)
+  if j.staff and j.staffAt then Heli.stand(j.staffSt, j.staff, j.staffAt, d) end
 end
 
 -- After landing: the paramedics get out, walk the patient to the staff, hand over, and climb back in. Then the pay.
@@ -3512,7 +3561,7 @@ function Heli.isVipVehicle(v)
 end
 
 -- The passenger of a transfer (VIP, doctor, ICU patient) is on the pad before the helicopter is: made from 450 m, standing
--- (Heli.keepWaiting puts one back that fell), on the near side of the pad.
+-- (Heli.stand), on the near side of the pad.
 function Heli.waiting(j, here, now, d)
   if j.ped or j.virtual or not j.sideSpawn or d > 450 or now < (j.waitNext or 0) then return end
   if not (j.event == "vip" or j.event == "doctor" or j.event == "transfer") or not fxReady() then return end
@@ -3532,31 +3581,19 @@ function Heli.waiting(j, here, now, d)
     if ped then Scene.limp(ped) end
   end
   if not ped then vh.log(string.format("ViceJobs: waiting passenger: no ped created (try %d)", j.waitTries)) return end
-  j.ped, j.sideSpawn, j.waitAt = ped, false, at
+  j.ped, j.sideSpawn, j.waitAt, j.waitSt = ped, false, at, {}
   try("TASK::TASK_STAND_STILL", ped, 600000)
+  try("ENTITY::FREEZE_ENTITY_POSITION", ped, true)   -- until Heli.stand has found the ground
   try("STREAMING::REQUEST_COLLISION_AT_COORD", vec(pad.x, pad.y, pad.z or here.z))
   vh.log(string.format("ViceJobs: the passenger waits at %s (%.1f %.1f %.1f), %.0f m away", tostring(pad.name), at.x, at.y, at.z, d))
 end
 
--- Not held in place (a ped that is frozen and then let go is seen to move): it stands from the moment it is made. If the
--- ground was not there after all and it has fallen, it is put back on the pad and held until the helicopter is near.
 function Heli.keepWaiting(j, d)
-  if not j.waitAt or not j.ped or not exists(j.ped) then return end
-  local q = posOf(j.ped)
-  if q.z < j.waitAt.z - 3 and not j.waitFrozen then
-    j.waitFrozen = true
-    try("ENTITY::SET_ENTITY_COORDS", j.ped, j.waitAt, false, false, false, false, -1.0)
-    try("ENTITY::FREEZE_ENTITY_POSITION", j.ped, true)
-    vh.log("ViceJobs: the waiting passenger fell through the unloaded ground: put back on the pad and held there")
-  elseif j.waitFrozen and d < 150 then
-    j.waitFrozen = nil
-    try("ENTITY::FREEZE_ENTITY_POSITION", j.ped, false)
-  end
+  if j.waitAt and j.ped and j.waitSt then Heli.stand(j.waitSt, {j.ped}, j.waitAt, d) end
 end
 
 function Heli.unfreezeWaiting(j)
-  if j.waitFrozen and j.ped and exists(j.ped) then try("ENTITY::FREEZE_ENTITY_POSITION", j.ped, false) end
-  j.waitFrozen = nil
+  if j.waitSt and j.ped then Heli.release(j.waitSt, {j.ped}) end
 end
 
 -- The pickup pad of the job changed: whoever waited at the old one is sent away, a new one is made at the new pad.
@@ -3670,7 +3707,10 @@ function Heli.stage(j, v, here)
     end
     local cops = Heli.policeCars()
     officers = {}
-    if #cops > 0 then
+    j.copList = {}
+    local filled = {}   -- which police spots have a car; a retry fills only the empty ones
+    local function placeCops()
+     if #cops > 0 then
       local places = {{-30, 1.2, along - 0.15, true}, {16, 3.0, along + 3.3, true}}
       if at.road then   -- a pair on each approach, one lane each and staggered so they never touch: both lanes are shut
         places[#places + 1] = {-46, 0.6, along + 0.5, true}
@@ -3680,12 +3720,26 @@ function Heli.stage(j, v, here)
       end
       for i, w in ipairs(places) do
         local c = cops[(i - 1) % #cops + 1]
-        local e = put({c.key}, w[1], w[2], w[3])
+        local e = not filled[i] and put({c.key}, w[1], w[2], w[3])
         if e then
+          filled[i] = true
+          j.copList[#j.copList + 1] = e
           if c.preset then Heli.queuePreset(e, c.preset, vh.ticks() + 600) end
           if w[4] then officers[#officers + 1] = {w[1] + 1.5, w[2] - 2.6, w[3]} end   -- an officer beside it, on the verge side
         end
       end
+     end
+    end
+    placeCops()
+    -- police that did not come out are tried again later (Heli.retryCops), the roof and tree checks off
+    j.recop = function()
+      relaxed = true
+      officers = {}
+      local before = #j.copList
+      placeCops()
+      for _, e in ipairs(crew) do Heli.lights(e) end
+      for _, o in ipairs(officers) do Heli.crew(j, spot(o[1], o[2]), o[3] + math.pi) end
+      return #j.copList - before
     end
   end
   placeAll()
@@ -3721,6 +3775,20 @@ function Heli.stage(j, v, here)
   return true
 end
 
+-- A scene whose police cars did not all come out (a spot was refused, the game would not make the car): tried again, up to
+-- three times, every 5 s, until two police cars stand there. The log says what came of it.
+function Heli.retryCops(j, now)
+  if not (j.staged and j.recop and j.copList and j.stagedAt) or j.event == "doctor" or j.event == "transfer" or j.vip then return end
+  if now < (j.copNext or j.stagedAt + 4000) or (j.copTries or 0) >= 3 or not fxReady() then return end
+  local n = 0
+  for _, e in ipairs(j.copList) do if exists(e) then n = n + 1 end end
+  if n >= 2 or #Heli.policeCars() == 0 then j.copTries = 3 return end
+  j.copTries = (j.copTries or 0) + 1
+  j.copNext = now + 5000
+  local made = j.recop()
+  vh.log(string.format("ViceJobs: air ambulance scene: %d police cars stood there, tried again (%d): %d more", n, j.copTries, made or 0))
+end
+
 function Heli.pay(j, now)
   if j.damage >= Heli.PAY.heavy then return 0, nil end
   local elapsed = math.max(1, (now - j.t0 - j.waitMs) / 1000)
@@ -3747,7 +3815,8 @@ function Heli.update(j, p, v, now, here)
     local d = dist2(here, j.pickup)
     Heli.waiting(j, here, now, d)
     Heli.keepWaiting(j, d)
-    if j.waitFrozen and Heli.landed(v) then Heli.unfreezeWaiting(j) end
+    if j.waitSt and Heli.landed(v) then Heli.unfreezeWaiting(j) end
+    if j.pickup.trusted then j.sited = true end
     if not j.sited and not j.staged and d < 975 then Heli.siteCheck(j, v, now, here, d) end   -- room to land? (before anything is spawned)
     if j.sited and d < (j.pickup.z and 675 or 330) and not j.staged then Heli.stage(j, v, here) end   -- a spot without a known ground height: only from close up, over the same ground
     Heli.settle(j, here, now)
@@ -3762,6 +3831,7 @@ function Heli.update(j, p, v, now, here)
         Heli.stage(j, v, here)
       end
     end
+    Heli.retryCops(j, now)
     if d <= j.pickup.radius and Heli.landed(v) then
       if not j.staged then   -- landed before the scene was set up (the room check was still running): set it up now
         j.sited = true
@@ -3795,6 +3865,7 @@ function Heli.update(j, p, v, now, here)
     if j.limitAt and now > j.limitAt then fail(j.vip and L"The VIP did not arrive in time." or L"The doctor did not arrive in time.", now) return end
     Heli.meetStaff(j, v, here, false)
     Heli.keepStaff(j, dist2(here, j.dest))
+    if j.staffSt and Heli.landed(v) then Heli.release(j.staffSt, j.staff or {}) end
     if j.ped and not j.virtual and not seatedIn(j.ped, v, j.seat) then
       j.outOfSeat = j.outOfSeat or now
       if now - j.outOfSeat > 3000 then fail(j.vip and L"The VIP left the helicopter!" or L"The patient fell out of the helicopter!", now) return end
@@ -4818,6 +4889,38 @@ function Heli.tpStep(now)
     or string.format(L"[ViceJobs] You are in a helicopter on %s. Take off and raise the landing gear for a job.", q.name)) end
 end
 
+-- Accident locations (Air ambulance page): where the player stands becomes a place accidents can happen. With "Saved only"
+-- (and at least one saved) every accident is at one of them. Export gives the lines for the save file's heli_zone= entries.
+function UI.saveZone()
+  local p = me()
+  if not p then return end
+  local at = posOf(vehicleOf(p) or p)
+  for _, q in ipairs(Heli.zones) do
+    if dist2(q, at) < 25 then say(L"[ViceJobs] There is an accident location here already.") return end
+  end
+  Heli.zones[#Heli.zones + 1] = vec(at.x, at.y, at.z)
+  save()
+  if build then build() end
+  vh.log(string.format("ViceJobs: ACCIDENT LOCATION saved %.1f %.1f %.1f", at.x, at.y, at.z))
+  say(string.format(L"[ViceJobs] Accident location %d saved.", #Heli.zones))
+end
+
+function UI.removeLastZone()
+  local z = table.remove(Heli.zones)
+  if not z then say(L"[ViceJobs] No saved accident locations.") return end
+  save()
+  if build then build() end
+  say(L"[ViceJobs] Last accident location removed.")
+end
+
+function UI.exportZones()
+  local lines = {}
+  for i, q in ipairs(Heli.zones) do lines[#lines + 1] = string.format("%.1f %.1f %.1f|Accident location %d", q.x, q.y, q.z, i) end
+  for _, l in ipairs(lines) do vh.log("ViceJobs: ACCIDENT LOCATION " .. l) end
+  vh.write_file("accident_locations_export.txt", "# ViceJobs: saved accident locations\n" .. table.concat(lines, "\n") .. "\n")
+  say(string.format(L"[ViceJobs] %d accident locations written to ViceHook.log and accident_locations_export.txt.", #lines))
+end
+
 -- VIP transfers page: capture helipads where the player stands. They are saved in save.txt; Export gives the lines for
 -- vip_helipads.txt.
 function UI.saveVipPad()
@@ -5064,7 +5167,11 @@ build = function()
   UI.heli:clear()
   UI.heli:action(L"Spawn helicopter", UI.spawnHeli)
   UI.heli:action(L"Teleport to a helipad", UI.teleportHeli)
-  UI.heli:choice(L"Call type", {L"Any", L"Accident", L"Critical accident", L"ICU transfer", L"Doctor transfer"}, S.heliCall,
+  UI.heli:action(L"Save accident location here", UI.saveZone)
+  UI.heli:action(L"Remove last saved location", UI.removeLastZone)
+  UI.heli:action(L"Export accident locations", UI.exportZones)
+  UI.heli:choice(L"Accident locations", {L"Anywhere", L"Saved only"}, Heli.savedOnly and 2 or 1, function(i) Heli.savedOnly = i == 2 save() build() end)
+  UI.heli:choice(L"Call type", {L"Any", L"Critical accident", L"ICU transfer", L"Doctor transfer"}, S.heliCall,
     function(i) S.heliCall = i save() build() end)
   local cols = {L"Any colour"}
   for i, c in ipairs(DATA.heliColours) do cols[i + 1] = c.label end

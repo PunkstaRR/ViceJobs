@@ -26,7 +26,7 @@ these areas is not finished until its tests are green and nothing here was remov
 | 17 | Missions cover the whole map by default | air ambulance: helicopter missions default to the whole map |
 | 18 | Banner text fits its box | air ambulance: call texts fit the banner |
 | 19 | The Swift keeps its livery and colour | air ambulance: Spawn helicopter gives only the Swift |
-| 20 | The Air ambulance page holds only Spawn helicopter, Teleport to a helipad, Call type and Colour; the helipad list comes from helipads.txt only | 0.7.4.1: the Air ambulance page holds only the core items |
+| 20 | The Air ambulance page holds only Spawn helicopter, Teleport to a helipad, Call type, Colour and the accident-location entries; the helipad list comes from helipads.txt only | 0.7.4.1: the Air ambulance page holds only the core items and the accident locations |
 | 21 | Traffic near the scene is held | air ambulance: traffic near the scene is held |
 | 22 | Hospital staff wait on the pad and hand over | air ambulance: the hospital staff wait on the pad |
 | 23 | VIP transfers page: Save helipad here, Remove last saved helipad and Export helipads capture VIP helipads in their own list, never used by hospital jobs | VIP transfers: Save helipad here keeps the pad in its own list, survives a restart, and hospital jobs never use it |
@@ -38,7 +38,7 @@ these areas is not finished until its tests are green and nothing here was remov
 | 29 | The VIP boards, is flown to the other VIP pad and is paid, with no police stars | VIP transfer: the VIP boards at the pad, is flown to the other pad and walks off; no stars, paid |
 | 30 | A blocked VIP pad moves the job to another VIP pad, never a hospital pad | VIP transfer: the VIP pad of the job is blocked: the job moves to another VIP pad |
 | 31 | The jobs banner in a Volatus says VIP transfers | VIP transfer: the banner when jobs start in a Volatus says VIP, not air ambulance |
-| 32 | The passenger of a transfer waits on the pad before the helicopter lands | waiting passenger: the VIP is on the pad from 450 m, standing (not frozen), and boards when the helicopter lands |
+| 32 | The passenger of a transfer waits on the pad before the helicopter lands | waiting passenger: the VIP is made on the pad from 450 m, held until the ground is seen, then put on it and let go |
 | 33 | A vehicle on the pad is found by the probes from far out | pad rule: a helicopter that has just loaded in on the pad is found by the probes from 1200 m out, not only from 525 m |
 | 34 | A VIP transfer is at least one mile from pickup pad to drop pad | VIP transfer: the two helipads of a transfer are at least one mile apart |
 | 35 | Accident scenes are set up from 675 m out | air ambulance: an accident scene is set up from 675 m out (and the room check starts earlier), not before |
@@ -51,3 +51,9 @@ these areas is not finished until its tests are green and nothing here was remov
 2. Fix it. Run `texlua tools/test.lua`, `texlua tools/fuzz.lua 4` and `texlua tools/check_requirements.lua`.
 3. In game, the log lines to send back start with `ViceJobs:`; for pads the `ViceJobs: pad` lines (the report is written automatically when a pad is given up on)
    while standing near the pad, for the bag use Bag preview and the `ViceJobs: BAG` line.
+| 38 | There is no plain Accident call type: every accident is critical; an old save's call type moves to the new numbering | air ambulance: there is no plain Accident call type: an old save's choice moves over, every accident is critical |
+| 39 | Accident locations can be saved, removed, exported and used alone ("Saved only"); saved ones skip the room check | accident locations: Save accident location here, Remove last, Export, and Saved only uses nothing else |
+| 40 | A saved VIP pad where a shipped named pad stands is dropped, so the name shows | VIP transfer: a saved pad where a shipped named pad stands is dropped, so the shipped name shows |
+| 41 | A waiting VIP is put on the real ground (not the recorded pad height) and held until it is seen | waiting passenger: the ped is put on the real ground, a metre under where the pad was recorded, and let go at once |
+| 42 | Hospital staff are put on the real ground the same way | air ambulance: staff made early are held, put on the real ground when it is seen, and let go |
+| 43 | Police cars the game would not make are tried again, three times at most | air ambulance: police cars the game would not make are tried again, only the empty spots, at most three times |
