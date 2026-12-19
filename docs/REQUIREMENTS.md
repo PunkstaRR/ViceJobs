@@ -29,6 +29,7 @@ these areas is not finished until its tests are green and nothing here was remov
 | 20 | The Air ambulance page holds only Spawn helicopter, Teleport to a helipad, Call type and Colour; the helipad list comes from helipads.txt only | 0.7.4.1: the Air ambulance page holds only the core items |
 | 21 | Traffic near the scene is held | air ambulance: traffic near the scene is held |
 | 22 | Hospital staff wait on the pad and hand over | air ambulance: the hospital staff wait on the pad |
+| 23 | VIP transfers page: Save helipad here, Remove last saved helipad and Export helipads capture VIP helipads in their own list, never used by hospital jobs | VIP transfers: Save helipad here keeps the pad in its own list, survives a restart, and hospital jobs never use it |
 
 ## When something is reported again
 

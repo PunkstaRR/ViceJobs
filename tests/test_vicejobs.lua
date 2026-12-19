@@ -3062,3 +3062,47 @@ test("save: lines from the removed bag settings in an older save are ignored", f
   setup({save = "heli_bag2=2 0.35 -0.05 -0.1 0 0 0\nheli_bagmodel=3\nheli_call=5\n"})
   eq(fake.env.VICEJOBS.settings.heliCall, 5, "the rest of the save loads")
 end)
+
+-- ---- 0.7.4.2: VIP transfers, helipad capture ----------------------------------------------------------------------
+test("VIP transfers: Save helipad here keeps the pad in its own list, survives a restart, and hospital jobs never use it", function()
+  setup()
+  plugin()
+  local pos = {x = -300, y = 400, z = 90}
+  fake.enter(nil)
+  fake.player.pos = pos
+  fake.select("ViceJobs: VIP transfers", "Save helipad here")
+  local V = fake.env.VICEJOBS
+  eq(#V.heli.vipPads, 1, "one VIP helipad saved")
+  eq(#V.heli.pads, 0, "no hospital helipad was added")
+  ok(fake.files["save.txt"]:find("vippad=-300.0 400.0 90.0", 1, true), "written to the save file")
+  fake.select("ViceJobs: VIP transfers", "Save helipad here")
+  eq(#V.heli.vipPads, 1, "the same spot is not saved twice")
+  fake.reload()
+  V = fake.env.VICEJOBS
+  eq(#V.heli.vipPads, 1, "still there after a reload")
+  local d = V.heli.drop({x = -300, y = 400, z = 90}, false)
+  ok(d.name ~= "VIP helipad 1", "a hospital job does not land on a VIP pad: " .. tostring(d.name))
+end)
+
+test("VIP transfers: Remove last saved helipad and Export helipads", function()
+  setup()
+  plugin()
+  fake.enter(nil)
+  fake.player.pos = {x = 10, y = 20, z = 30}
+  fake.select("ViceJobs: VIP transfers", "Save helipad here")
+  fake.player.pos = {x = 500, y = 600, z = 40}
+  fake.select("ViceJobs: VIP transfers", "Save helipad here")
+  fake.select("ViceJobs: VIP transfers", "Export helipads")
+  local out = fake.files["vip_helipads_export.txt"] or ""
+  ok(out:find("10.0 20.0 30.0|VIP helipad 1", 1, true) and out:find("500.0 600.0 40.0|VIP helipad 2", 1, true), "both pads exported: " .. out)
+  fake.select("ViceJobs: VIP transfers", "Remove last saved helipad")
+  eq(#fake.env.VICEJOBS.heli.vipPads, 1, "the last one is removed")
+end)
+
+test("VIP transfers: vip_helipads.txt ships and loads, and the page is linked from the main menu", function()
+  setup()
+  fake.files["vip_helipads.txt"] = "# test\n100.0 200.0 50.0|Tower roof\n"
+  fake.reload()
+  eq(#fake.env.VICEJOBS.heli.vipDefaults, 1, "one shipped VIP helipad")
+  ok(table.concat(fake.labels("ViceJobs"), "|"):find("VIP transfers", 1, true), "link on the main page")
+end)

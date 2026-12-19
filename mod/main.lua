@@ -13,7 +13,7 @@
 -- Pay goes to the BuckMe account or the character's cash through the ViceJobsBank.asi plugin (bank_*.txt files in the
 -- mod folder): the Lua API cannot reach money in the game.
 
-local VERSION = "0.7.4.1"
+local VERSION = "0.7.4.2"
 
 -- Translations: lang_<code>.txt (line: English text TAB translation). L"..." returns the text in the player's language.
 local LANG = {code = "en", t = {}}
@@ -207,6 +207,9 @@ Heli.PAY = {base = 150, perMile = 30, mileCap = 8, speed = 100, care = 100, max 
   cruise = 45}            -- cruise: m/s the pay timer expects (~160 km/h)
 Heli.maxDist = 20000   -- no air calls farther than this from every hospital and helipad
 Heli.landHeight = 2.5      -- m above the ground at most, and speed below 1.5 m/s: landed
+-- Heli.vipPads: helipads captured for VIP transfers (VIP transfers menu), kept apart from the hospital helipads so air
+-- ambulance jobs never use them. Heli.vipDefaults: the ones shipped in vip_helipads.txt.
+Heli.vipPads, Heli.vipDefaults = {}, {}
 -- Heli.pads / Heli.zones: helipads and landing zones from older saves (the menu no longer saves new ones)
 -- Tow truck jobs (repossession): the reason dispatch gives.
 DATA.towCalls = {
@@ -430,6 +433,7 @@ local function save()
   end
   for _, q in ipairs(MEDPOINTS) do out[#out + 1] = string.format("medpoint=%.1f %.1f %.1f", q.x, q.y, q.z) end
   for _, q in ipairs(Heli.pads) do out[#out + 1] = string.format("helipad=%.1f %.1f %.1f", q.x, q.y, q.z) end
+  for _, q in ipairs(Heli.vipPads) do out[#out + 1] = string.format("vippad=%.1f %.1f %.1f", q.x, q.y, q.z) end
   for _, q in ipairs(Heli.zones) do out[#out + 1] = string.format("heli_zone=%.1f %.1f %.1f", q.x, q.y, q.z) end
   for _, k in ipairs(sortedKeys(Heli.police)) do out[#out + 1] = string.format("police_model=%X", k) end
   out[#out + 1] = "heli_pad_radius=" .. Heli.padRadius
@@ -500,6 +504,14 @@ local function load()
       local x, y, z = v:match("^(%S+) (%S+) (%S+)$")
       x, y, z = tonumber(x), tonumber(y), tonumber(z)
       if x and y and z then Heli.zones[#Heli.zones + 1] = vec(x, y, z) end
+    elseif k == "vippad" then
+      local x, y, z = v:match("^(%S+) (%S+) (%S+)$")
+      x, y, z = tonumber(x), tonumber(y), tonumber(z)
+      if x and y and z then
+        local pad = vec(x, y, z)
+        pad.name = "VIP helipad " .. (#Heli.vipPads + 1)
+        Heli.vipPads[#Heli.vipPads + 1] = pad
+      end
     elseif k == "helipad" then
       local x, y, z = v:match("^(%S+) (%S+) (%S+)$")
       x, y, z = tonumber(x), tonumber(y), tonumber(z)
@@ -2128,6 +2140,18 @@ function Heli.loadDefaults()
     if x and not line:find("^%s*#") then
       Heli.defaults[#Heli.defaults + 1] = {x = tonumber(x), y = tonumber(y), z = tonumber(z),
         name = (name ~= "" and name) or "Helipad"}
+    end
+  end
+end
+
+-- vip_helipads.txt: the same format as helipads.txt.
+function Heli.loadVipDefaults()
+  Heli.vipDefaults = {}
+  for line in (vh.read_file("vip_helipads.txt") or ""):gmatch("[^\r\n]+") do
+    local x, y, z, name = line:match("^%s*(%-?[%d%.]+)%s+(%-?[%d%.]+)%s+(%-?[%d%.]+)|?(.*)$")
+    if x and not line:find("^%s*#") then
+      Heli.vipDefaults[#Heli.vipDefaults + 1] = {x = tonumber(x), y = tonumber(y), z = tonumber(z),
+        name = (name ~= "" and name) or "VIP helipad"}
     end
   end
 end
@@ -4645,6 +4669,42 @@ function UI.padReport()
   say(string.format(L"[ViceJobs] Pad report for %s written to ViceHook.log (%d entities listed).", tostring(best.name), n))
 end
 
+-- VIP transfers page: capture helipads where the player stands. They are saved in save.txt; Export gives the lines for
+-- vip_helipads.txt.
+function UI.saveVipPad()
+  local p = me()
+  if not p then return end
+  local at = posOf(vehicleOf(p) or p)
+  for _, list in ipairs({Heli.vipDefaults, Heli.vipPads}) do
+    for _, q in ipairs(list) do
+      if dist2(q, at) < 15 and math.abs(q.z - at.z) < 10 then say(string.format(L"[ViceJobs] Already saved: %s.", q.name or "VIP helipad")) return end
+    end
+  end
+  local pad = vec(at.x, at.y, at.z)
+  pad.name = "VIP helipad " .. (#Heli.vipPads + 1)
+  Heli.vipPads[#Heli.vipPads + 1] = pad
+  save()
+  if build then build() end
+  vh.log(string.format("ViceJobs: VIP HELIPAD saved %.1f %.1f %.1f|%s", pad.x, pad.y, pad.z, pad.name))
+  say(string.format(L"[ViceJobs] VIP helipad saved: %s (%d in all).", pad.name, #Heli.vipPads))
+end
+
+function UI.removeLastVipPad()
+  local pad = table.remove(Heli.vipPads)
+  if not pad then say(L"[ViceJobs] No saved VIP helipads.") return end
+  save()
+  if build then build() end
+  say(string.format(L"[ViceJobs] Removed: %s.", pad.name or "VIP helipad"))
+end
+
+function UI.exportVipPads()
+  local lines = {}
+  for i, q in ipairs(Heli.vipPads) do lines[#lines + 1] = string.format("%.1f %.1f %.1f|VIP helipad %d", q.x, q.y, q.z, i) end
+  for _, l in ipairs(lines) do vh.log("ViceJobs: VIP HELIPAD " .. l) end
+  vh.write_file("vip_helipads_export.txt", "# ViceJobs: saved VIP helipads, paste into mod/vip_helipads.txt\n" .. table.concat(lines, "\n") .. "\n")
+  say(string.format(L"[ViceJobs] %d VIP helipads written to ViceHook.log and vip_helipads_export.txt.", #lines))
+end
+
 function UI.markPolice()
   local p = me()
   local v = p and vehicleOf(p)
@@ -4804,6 +4864,7 @@ build = function()
   UI.set:title(L"ViceJobs: settings")
   UI.amb:title(L"ViceJobs: ambulance")
   UI.heli:title(L"ViceJobs: air ambulance")
+  UI.vip:title(L"ViceJobs: VIP transfers")
   UI.taxi:title(L"ViceJobs: taxi")
   UI.tow:title(L"ViceJobs: tow truck")
   UI.hist:title(L"ViceJobs: recent jobs")
@@ -4837,6 +4898,7 @@ build = function()
   UI.main:action(L"Stop jobs", function() cancelJob() end)
   UI.main:link(L"Ambulance", UI.amb)
   UI.main:link(L"Air ambulance", UI.heli)
+  UI.main:link(L"VIP transfers", UI.vip)
   UI.main:link(L"Taxi", UI.taxi)
   UI.main:link(L"Tow truck", UI.tow)
   if DATA.trucking then
@@ -4870,6 +4932,12 @@ build = function()
   UI.heli:choice(L"Colour", cols, Heli.colourPick + 1, function(i) Heli.colourPick = i - 1 save() build() end)
   UI.heli:info(string.format(L"Pay $%d-%d, x%g at 100%% condition", round(Heli.PAY.base * S.heliMult),
     round(Heli.PAY.max * Heli.PAY.bonus * S.heliMult), Heli.PAY.bonus))
+
+  UI.vip:clear()
+  UI.vip:action(L"Save helipad here", UI.saveVipPad)
+  UI.vip:action(L"Remove last saved helipad", UI.removeLastVipPad)
+  UI.vip:action(L"Export helipads", UI.exportVipPads)
+  UI.vip:info(string.format(L"VIP helipads: %d saved, %d built in", #Heli.vipPads, #Heli.vipDefaults))
 
   UI.taxi:clear()
   range(UI.taxi, L"Customer from", L"Customer up to", DATA.taxiOpt.pick, "pickMin", "pickMax")
@@ -5108,6 +5176,7 @@ local function init()
   loadPlaces()
   NOGO.load()
   Heli.loadDefaults()
+  Heli.loadVipDefaults()
   Heli.loadColours()
   Truck.load()
   Truck.loadBodies()
@@ -5122,6 +5191,7 @@ local function init()
   UI.set = guard(vh.page(L"ViceJobs: settings"))
   UI.amb = guard(vh.page(L"ViceJobs: ambulance"))
   UI.heli = guard(vh.page(L"ViceJobs: air ambulance"))
+  UI.vip = guard(vh.page(L"ViceJobs: VIP transfers"))
   UI.hist = guard(vh.page(L"ViceJobs: recent jobs"))
   UI.taxi = guard(vh.page(L"ViceJobs: taxi"))
   UI.tow = guard(vh.page(L"ViceJobs: tow truck"))

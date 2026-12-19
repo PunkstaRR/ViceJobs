@@ -1,0 +1,1 @@
+# ViceJobs: VIP helipads, a line each: x y z|name  (read from the game by hand; see the VIP transfers menu)

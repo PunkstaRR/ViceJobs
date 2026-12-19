@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.4.2 (in progress, needs testing in game)
+
+- **New page: VIP transfers** (ViceMenu > Lua mods > ViceJobs > VIP transfers), first step towards VIP transfer jobs. It lets you capture helipads for them: **Save helipad here** (where you stand, 15 m apart at least), **Remove last saved helipad** and **Export helipads** (lines for `vip_helipads.txt`, written to ViceHook.log and `vip_helipads_export.txt`). VIP helipads are kept in their own list (`vippad=` in the save, `vip_helipads.txt` shipped, empty for now), so hospital jobs never land on them. No VIP missions yet.
+
 ## 0.7.4.1 (unreleased, needs testing in game)
 
 - **Features locked.** The Air ambulance page now holds only Spawn helicopter, Teleport to a helipad, Call type and Colour (plus the pay line). Removed from the menu: Scene from/up to, Pay multiplier, Helipad landing radius, Helipad report and Use this car as police car. The values keep their defaults (scenes anywhere on the map, 20 m landing radius, x1 pay); a PAD REPORT is still written to the log when a pad is given up on.

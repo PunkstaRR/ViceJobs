@@ -45,6 +45,7 @@ ViceJobs is a mod for GTA VI (Xbox Series build **1.0.2.1**) running under **VOD
 - You land on a helipad when one is known (`helipads.txt`; helipads and landing zones saved by an older version still load,). Otherwise you land at the hospital entrance. Any helicopter parked on the pad you are about to land on is removed (needs the Bank plugin).
 - Paramedics fly with you (with the plugin), treat the patient at the scene and ride back. On a road call the police close the road until you leave. Some calls are critical, hospital transfers or doctor transfers.
 - **Doctor transfer and Teleport to a helipad:** Air ambulance > Teleport to a helipad puts you in a Swift on a random hospital helipad. A doctor transfer has you collect a specialist surgeon from one helipad and fly them to another hospital for an operation, before the time limit; Call type on the same page can force one kind of call.
+- **VIP transfers (in progress):** the VIP transfers page captures helipads (Save helipad here, Remove last saved helipad, Export helipads). The missions themselves are not in yet.
 - **Air ambulance helicopter:** Spawn helicopter on the Air ambulance page spawns the Swift (the only model it offers) with its own livery parts. The game paints every helicopter in a random colour, so the colour is forced: **Colour** picks White, Yellow or Dark blue (default: any of the three; Game's own (random) turns it off). The parts lists are in `heli_colours.txt`.
 
 **For all jobs**
