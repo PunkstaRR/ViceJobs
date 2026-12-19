@@ -186,7 +186,7 @@ DATA.heliLooks = {
 DATA.padRadii = {20, 30, 45}
 -- The carry bag: which bone it hangs from and where (metres from the bone, degrees), tuned in game on the Air ambulance page
 -- (Bag position). Bones are the game's skeleton ids.
-DATA.bagBones = {{"Back (spine)", 24818}, {"Right shoulder", 10706}, {"Left shoulder", 23553}, {"Right hand", 57005}, {"Left hand", 18905}, {"Hip", 11816}}
+DATA.bagBones = {{"Body side (computed)", 0}, {"Back (spine)", 24818}, {"Right shoulder", 10706}, {"Left shoulder", 23553}, {"Right hand", 57005}, {"Left hand", 18905}, {"Hip", 11816}}
 DATA.bagSteps = {pos = {}, rot = {}}
 for i = -12, 12 do DATA.bagSteps.pos[#DATA.bagSteps.pos + 1] = i * 0.05 end
 for i = -12, 12 do DATA.bagSteps.rot[#DATA.bagSteps.rot + 1] = i * 15 end
@@ -195,7 +195,7 @@ DATA.hospitalMax = 9000   -- dispatch takes no calls farther than this from ever
 local Heli = {pads = {}, zones = {}, police = {}, defaults = {}, presets = {},
   padRadius = 20, padMargin = 1500, colourPick = 0, riders = {}, checks = {}, grace = 0,
   mix = {scene = 45, critical = 20, transfer = 15, organ = 20},
-  bag = {bone = 1, px = 0.10, py = -0.15, pz = -0.05, rx = 0, ry = 90, rz = 0}, blocked = {}}   -- padMargin: a helipad up to this much (m) farther than the hospital entrance still wins   -- air ambulance jobs (functions below, after the tow truck code)
+  bag = {bone = 1, px = 0.30, py = -0.05, pz = -0.10, rx = 0, ry = 0, rz = 0}, blocked = {}}   -- padMargin: a helipad up to this much (m) farther than the hospital entrance still wins   -- air ambulance jobs (functions below, after the tow truck code)
 Heli.calls = {   -- {text, scene event}: on a road the police and an ambulance are there already, with the wrecks
   road = {
     {"Highway pile-up: the ground crew needs an air transfer", "crash"},
@@ -440,7 +440,7 @@ local function save()
   for _, k in ipairs(sortedKeys(Heli.police)) do out[#out + 1] = string.format("police_model=%X", k) end
   out[#out + 1] = "heli_pad_radius=" .. Heli.padRadius
   do local b = Heli.bag
-    out[#out + 1] = string.format("heli_bag=%d %g %g %g %g %g %g", b.bone, b.px, b.py, b.pz, b.rx, b.ry, b.rz)
+    out[#out + 1] = string.format("heli_bag2=%d %g %g %g %g %g %g", b.bone, b.px, b.py, b.pz, b.rx, b.ry, b.rz)
   end
   out[#out + 1] = "heli_colourpick=" .. Heli.colourPick
   for _, i in ipairs(sortedKeys(hospFix)) do
@@ -499,7 +499,7 @@ local function load()
     elseif k == "heli_colourpick" then
       local n = tonumber(v)
       if n and n >= 0 and n <= #DATA.heliColours + 1 then Heli.colourPick = math.floor(n) end
-    elseif k == "heli_bag" then
+    elseif k == "heli_bag2" then
       local t = {}
       for w in tostring(v):gmatch("%S+") do t[#t + 1] = tonumber(w) end
       if #t == 7 and DATA.bagBones[math.floor(t[1])] then
@@ -3215,7 +3215,7 @@ end
 -- ---- the strict pad rule ------------------------------------------------------------------------------------------
 -- A pad is used only when nothing is on it. Occupied is asked of the game itself (IS_POSITION_OCCUPIED, which needs no
 -- list of vehicles), the pad is cleared (delete, CLEAR_AREA, hide), the game's parked-vehicle generators around it are
--- switched off, and a pad that stays occupied is blocked for four minutes: no job picks it, the teleport skips it, and
+-- switched off, and a pad that stays occupied is blocked for twenty minutes: no job picks it, the teleport skips it, and
 -- a job already on its way is diverted to another pad.
 function Heli.padOk(q, now)
   return (Heli.blocked[q.name or ""] or 0) <= (now or vh.ticks())
@@ -3232,7 +3232,7 @@ end
 -- Returns true when the pad is blocked.
 function Heli.padGuard(t, v, here, now, st)
   local d = dist2(here, t)
-  if d > 700 then return false end
+  if d > 2500 then return false end
   if st.gName ~= t.name then st.gName, st.tries, st.checkAt = t.name, 0, 0 end
   try("VEHICLE::SET_PARKED_VEHICLE_DENSITY_MULTIPLIER_THIS_FRAME", 0.0)
   if now >= (st.genAt or 0) then   -- the game's parked-vehicle spawn points around the pad are off
@@ -3256,8 +3256,11 @@ function Heli.padGuard(t, v, here, now, st)
     vh.log("ViceJobs: pad " .. name .. ": CLEAR_AREA called")
   end
   if st.tries >= 6 then
-    if not Heli.blocked[name] then vh.log("ViceJobs: pad " .. name .. ": cannot be cleared, blocked for four minutes") end
-    Heli.blocked[name] = now + 240000
+    if not Heli.blocked[name] then
+      vh.log("ViceJobs: pad " .. name .. ": cannot be cleared, blocked for twenty minutes")
+      Heli.report(t, v, here)   -- what the game says about it, for the log, without anyone having to ask
+    end
+    Heli.blocked[name] = now + 1200000
     return true
   end
   return false
@@ -3265,6 +3268,7 @@ end
 
 -- During a job: the pad you are flying to (a drop-off, or the pickup of a transfer).
 function Heli.padSweep(j, v, here, now)
+  if not j.armed then j.armed = true Heli.arm(j) end
   local t = (j.phase == "to_drop" and j.dest) or (j.phase == "to_pickup" and (j.event == "transfer" or j.event == "organ") and j.pickup) or nil
   if not t or not t.pad then return end
   if Heli.padGuard(t, v, here, now, j) == true then Heli.divert(j, t, here, now) end
@@ -3305,6 +3309,41 @@ function Heli.divert(j, t, here, now)
     routeTo(best, here.z)
     show("radio", L"DISPATCH → NEW HELIPAD", string.format(L"%s is occupied: go to %s", t.name or "the pad", best.name), nil, 7000)
     vh.log(string.format("ViceJobs: pad %s is blocked: the pickup is now %s", tostring(t.name), best.name))
+  end
+end
+
+-- What the game says about pad T, in the log (and how many entities the nearby list holds).
+function Heli.report(t, v, here)
+  vh.log(string.format("ViceJobs: PAD REPORT %s at %.1f %.1f %.1f, you are %.0f m away (z %.1f)", tostring(t.name), t.x, t.y, t.z or 0, dist2(here, t), here.z))
+  vh.log(string.format("ViceJobs: PAD REPORT occupied (game): %s, blocked: %s, plugin: %s, nearby list: %s, shape tests: %s",
+    tostring(try("MISC::IS_POSITION_OCCUPIED", vec(t.x, t.y, (t.z or 0) + 1.5), 12.0, false, true, false, false, false, v, false)),
+    tostring(Heli.blocked[t.name or ""] ~= nil), tostring(fxReady()), tostring(not Heli.noNearby), tostring(not Heli.noProbe)))
+  local n = 0
+  for _, e in ipairs(Heli.nearby()) do
+    if exists(e) then
+      local q = posOf(e)
+      local key = vh.model_key(e)
+      vh.log(string.format("ViceJobs: PAD REPORT listed %s %s at %.0f %.0f %.0f, %.0f m from the pad, population %s, mission entity %s, mine %s",
+        try("ENTITY::IS_ENTITY_A_VEHICLE", e) == true and "vehicle" or "entity", vh.model_name(key) or string.format("0x%X", key or 0), q.x, q.y, q.z,
+        dist2(q, t), tostring(try("ENTITY::GET_ENTITY_POPULATION_TYPE", e)), tostring(try("ENTITY::IS_ENTITY_A_MISSION_ENTITY", e)), tostring(e == v)))
+      n = n + 1
+    end
+  end
+  vh.log(string.format("ViceJobs: PAD REPORT %d listed entities", n))
+  return n
+end
+
+-- At acceptance: the pads of the job are prepared before the player heads there. The game's parked-vehicle spawn points
+-- around them are switched off at once (that works at any distance), and from now on the pad is guarded from afar, so
+-- the moment its area streams in anything on it is removed (Heli.padGuard).
+function Heli.arm(j)
+  for _, t in ipairs({j.pickup, j.dest}) do
+    if t and t.pad then
+      local z = t.z or 0
+      try("VEHICLE::SET_ALL_VEHICLE_GENERATORS_ACTIVE_IN_AREA", vec(t.x - 70, t.y - 70, z - 25), vec(t.x + 70, t.y + 70, z + 35), false, false)
+      try("MISC::CLEAR_AREA", vec(t.x, t.y, z), 40.0, 0)
+      vh.log(string.format("ViceJobs: pad %s: prepared at acceptance (spawn points off, area cleared)", tostring(t.name)))
+    end
   end
 end
 
@@ -3378,22 +3417,61 @@ end
 
 -- The nurse of a donor transfer: a hospital-staff model with a cool box in her hand.
 DATA.coolboxes = {"prop_am_con_bag_player_heist_01a", "prop_am_con_bag_player_duffle_01a", "prop_am_con_bag_player_duffle_01b", "prop_am_com_bag_firstaid_01a"}   -- the carry bag (the red heist/money bag first), in this order
+-- The size of the bag model (min and max corners), read from the game once per model: j.boxDims = {min, max} or false.
+function Heli.boxDims(j)
+  if j.boxDims ~= nil then return j.boxDims end
+  j.boxDims = false
+  local ok, mn, mx = pcall(function()
+    local model = native("ENTITY::GET_ENTITY_MODEL", j.box)
+    local a, b = vh.buffer(32), vh.buffer(32)
+    native("MISC::GET_MODEL_DIMENSIONS", model, a, b)
+    return a:vector(0), b:vector(0)
+  end)
+  if ok and mn and mx and (mx.x - mn.x) > 0.05 and (mx.y - mn.y) > 0.05 and (mx.z - mn.z) > 0.05 then j.boxDims = {mn = mn, mx = mx} end
+  return j.boxDims
+end
+
+-- "Body side": the bag hangs at the right hip of the nurse, upright, its long side along her body, as a shoulder bag
+-- does. Attached to the ped itself (her own right / forward / up are known), the bag's centre at (px, py, pz) from her
+-- middle; the bag's size says which way it must be turned and where its own centre lies.
+function Heli.sidePose(j)
+  local b = Heli.bag
+  local yaw = 0.0
+  local cx, cy, cz = 0.0, 0.0, 0.0
+  local d = Heli.boxDims(j)
+  if d then
+    if (d.mx.x - d.mn.x) > (d.mx.y - d.mn.y) then yaw = 90.0 end   -- its long side is its x: turn it to run front to back
+    local mx, my, mz = (d.mn.x + d.mx.x) / 2, (d.mn.y + d.mx.y) / 2, (d.mn.z + d.mx.z) / 2
+    local r = math.rad(yaw + b.rz)
+    cx, cy, cz = mx * math.cos(r) - my * math.sin(r), mx * math.sin(r) + my * math.cos(r), mz
+  end
+  return vec(b.px - cx, b.py - cy, b.pz - cz), vec(b.rx, b.ry, yaw + b.rz)
+end
+
 function Heli.attachBox(j, why)
   local box, ped = j.box, j.ped
   if not (box and ped and exists(box) and alive(ped)) then return false end
   local b = Heli.bag
   local id = DATA.bagBones[b.bone][2]
-  local bone = try("PED::GET_PED_BONE_INDEX", ped, id)
-  local ok = type(bone) == "number" and bone >= 0
-  if not ok then bone = 0 end
+  local bone, ok = 0, true
+  local pos, rot = vec(b.px, b.py, b.pz), vec(b.rx, b.ry, b.rz)
+  if id == 0 then
+    pos, rot = Heli.sidePose(j)
+  else
+    bone = try("PED::GET_PED_BONE_INDEX", ped, id)
+    ok = type(bone) == "number" and bone >= 0
+    if not ok then bone = 0 end
+  end
   -- the way the game's own scripts attach a carried prop to a ped: soft pinning on, no collision, "is ped" on
-  try("ENTITY::ATTACH_ENTITY_TO_ENTITY", box, ped, bone, vec(b.px, b.py, b.pz), vec(b.rx, b.ry, b.rz), true, true, false, true, 2)
+  try("ENTITY::ATTACH_ENTITY_TO_ENTITY", box, ped, bone, pos, rot, true, true, false, true, 2)
   try("ENTITY::SET_ENTITY_COLLISION", box, false, false, false)
   local att = try("ENTITY::IS_ENTITY_ATTACHED_TO_ENTITY", box, ped)
   if not j.boxLogged or att ~= j.boxAtt then
     j.boxLogged, j.boxAtt = true, att
-    vh.log(string.format("ViceJobs: air ambulance: bag attach (%s): %s, bone id %d -> index %s%s, attached %s", why, DATA.bagBones[b.bone][1], id,
-      tostring(bone), ok and "" or " (not valid, bone 0 used)", tostring(att)))
+    local d = j.boxDims
+    vh.log(string.format("ViceJobs: air ambulance: bag attach (%s): %s, bone id %d -> index %s%s, offset %.2f %.2f %.2f, turn %.0f %.0f %.0f, size %s, attached %s",
+      why, DATA.bagBones[b.bone][1], id, tostring(bone), ok and "" or " (not valid, bone 0 used)", pos.x, pos.y, pos.z, rot.x, rot.y, rot.z,
+      d and string.format("%.2f x %.2f x %.2f", d.mx.x - d.mn.x, d.mx.y - d.mn.y, d.mx.z - d.mn.z) or "unknown", tostring(att)))
   end
   return att
 end
@@ -4607,7 +4685,7 @@ function Heli.tpStep(now)
   local busy = Heli.padBusy(q, nil)
   if busy and not blocked and now - t.cleared < 15000 then return end   -- still being cleared
   if busy or blocked then
-    Heli.blocked[q.name] = now + 240000
+    Heli.blocked[q.name] = now + 1200000
     t.moves = (t.moves or 0) + 1
     local nq = t.moves <= 3 and Heli.tpChoose(q.name) or nil
     if not nq then
@@ -4644,25 +4722,7 @@ function UI.padReport()
     end
   end
   if not best then say(L"[ViceJobs] No helipads are known.") return end
-  vh.log(string.format("ViceJobs: PAD REPORT %s at %.1f %.1f %.1f, you are %.0f m away (z %.1f)", tostring(best.name), best.x, best.y, best.z, bd, here.z))
-  vh.log(string.format("ViceJobs: PAD REPORT occupied (game): %s, blocked: %s, plugin: %s, nearby list: %s, shape tests: %s",
-    tostring(try("MISC::IS_POSITION_OCCUPIED", vec(best.x, best.y, best.z + 1.5), 12.0, false, true, false, false, false, vehicleOf(p), false)),
-    tostring(Heli.blocked[best.name or ""] ~= nil), tostring(fxReady()), tostring(not Heli.noNearby), tostring(not Heli.noProbe)))
-  local n = 0
-  for _, e in ipairs(Heli.nearby()) do
-    if exists(e) then
-      local q = posOf(e)
-      local isVeh = try("ENTITY::IS_ENTITY_A_VEHICLE", e) == true
-      local key = vh.model_key(e)
-      vh.log(string.format("ViceJobs: PAD REPORT listed %s %s at %.0f %.0f %.0f, %.0f m from the pad, population %s, mission entity %s, mine %s",
-        isVeh and "vehicle" or "entity", vh.model_name(key) or string.format("0x%X", key or 0), q.x, q.y, q.z, dist2(q, best),
-        tostring(try("ENTITY::GET_ENTITY_POPULATION_TYPE", e)), tostring(try("ENTITY::IS_ENTITY_A_MISSION_ENTITY", e)), tostring(e == vehicleOf(p))))
-      n = n + 1
-    end
-  end
-  Heli.reportAt = vh.ticks()
-  vh.log(string.format("ViceJobs: PAD REPORT %d listed entities", n))
-  Heli.sweepPad(best, vehicleOf(p), here, vh.ticks() + 5000, {})
+  local n = Heli.report(best, vehicleOf(p), here)
   say(string.format(L"[ViceJobs] Pad report for %s written to ViceHook.log (%d entities listed).", tostring(best.name), n))
 end
 

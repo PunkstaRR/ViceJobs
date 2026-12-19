@@ -2498,10 +2498,10 @@ test("air ambulance: helicopters parked on the destination pad are removed, noth
   ok(not deleted(v), "and the player's own helicopter")
   -- far from the pad: nothing is touched
   local j2 = {phase = "to_drop", dest = pad}
-  local far = {x = -1000, y = 1100 + 900, z = 70}
+  local far = {x = -1000, y = 1100 + 3000, z = 70}
   local before = #fxCommands()
   H.padSweep(j2, v, far, fake.now + 5000)
-  eq(#fxCommands(), before, "nothing is removed while we are more than 400 m away")
+  eq(#fxCommands(), before, "nothing is removed while we are more than 2.5 km away")
 end)
 
 test("air ambulance: a paramedic who heads for the pilot's door is put into his own seat, a slow one too", function()
@@ -2970,9 +2970,9 @@ test("bag: the position is tuned in the menu, saved, applied at once, and the ba
   local calls = fake.called("ENTITY::ATTACH_ENTITY_TO_ENTITY")
   ok(#calls >= n + 2, "each change attaches the bag again")
   local last = calls[#calls]
-  eq(last.args[3], 10706, "the right shoulder bone")
-  ok(math.abs(last.args[4].x - 0.15) < 1e-6, "0.15 m to the right: " .. tostring(last.args[4].x))
-  ok(fake.files["save.txt"]:find("heli_bag=2 0.15 ", 1, true), "saved: " .. (fake.files["save.txt"]:match("heli_bag=[^\n]*") or "nothing"))
+  eq(last.args[3], 24818, "the back bone")
+  ok(math.abs(last.args[4].x - 0.35) < 1e-6, "0.35 m to the right: " .. tostring(last.args[4].x))
+  ok(fake.files["save.txt"]:find("heli_bag2=2 0.35 ", 1, true), "saved: " .. (fake.files["save.txt"]:match("heli_bag2=[^\n]*") or "nothing"))
   -- stowed in the helicopter, shown when she is out
   local pj = H.preview
   local heli = fake.vehicle(HELI, {x = 0, y = 0, z = 0})
@@ -2988,7 +2988,7 @@ test("bag: the position is tuned in the menu, saved, applied at once, and the ba
   eq(vis[#vis].args[2], true, "shown again outside")
   fake.reload()
   eq(fake.env.VICEJOBS.heli.bag.bone, 2, "the bag position is loaded again")
-  eq(fake.env.VICEJOBS.heli.bag.px, 0.15, "with its offset")
+  eq(fake.env.VICEJOBS.heli.bag.px, 0.35, "with its offset")
 end)
 
 test("scene check: when every scene vehicle is gone three seconds after staging, the scene is set up again once", function()
@@ -3022,4 +3022,43 @@ test("pad rule: the teleport does not even choose a blocked pad", function()
     for _ = 1, 10 do if H.tp == nil then break end run(1000) end
     eq(H.lastTp, "Vice City helipad", "round " .. round)
   end
+end)
+
+test("bag: by default it hangs upright at her right hip, turned by the size of the model, with its own centre allowed for", function()
+  setup({pads = "1030 2080 30|St. Vitus helipad\n"})
+  plugin()
+  run(400)
+  terrain({})
+  fake.natives["MISC::GET_MODEL_DIMENSIONS"] = function(model, a, b)
+    a.vec = {x = -0.4, y = -0.15, z = 0.0}
+    b.vec = {x = 0.4, y = 0.15, z = 0.36}
+  end
+  fake.enter(nil)
+  fake.select("ViceJobs: air ambulance", "Bag preview (a nurse with the bag)")
+  local c = fake.called("ENTITY::ATTACH_ENTITY_TO_ENTITY")
+  local a = c[#c].args
+  eq(a[3], 0, "to the body itself")
+  ok(math.abs(a[4].x - 0.30) < 1e-6 and math.abs(a[4].y - -0.05) < 1e-6, "at her right hip: " .. a[4].x .. " " .. a[4].y)
+  ok(math.abs(a[4].z - (-0.10 - 0.18)) < 1e-6, "its own centre height allowed for: " .. a[4].z)
+  eq(a[5].z, 90.0, "long side along her body")
+  eq(a[6], true, "soft pinning")
+  eq(a[8], false, "no collision")
+end)
+
+test("pad rule: a pad is prepared when the mission is accepted, before the player heads there, and guarded from afar", function()
+  local PADS = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n-6870 -120 10|Capri helipad\n"
+  setup({mix = {organ = 1}, pads = PADS})
+  plugin()
+  run(400)
+  local v = inCar(HELI, {x = 5000, y = 5000, z = 60})
+  W.height[v] = 60
+  local before = #fake.called("VEHICLE::SET_ALL_VEHICLE_GENERATORS_ACTIVE_IN_AREA")
+  local j = callIn()
+  ok(j and j.event == "organ", "a donor transfer")
+  plugin() run(600)
+  ok(#fake.called("VEHICLE::SET_ALL_VEHICLE_GENERATORS_ACTIVE_IN_AREA") > before, "the spawn points around the pads are off at acceptance")
+  ok(#fake.called("MISC::CLEAR_AREA") >= 1, "and the area is cleared")
+  local logged = false
+  for _, l in ipairs(fake.logs) do if l:find("prepared at acceptance", 1, true) then logged = true end end
+  ok(logged, "the log says so")
 end)

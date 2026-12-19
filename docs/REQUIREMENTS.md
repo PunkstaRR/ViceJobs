@@ -16,8 +16,10 @@ these areas is not finished until its tests are green and nothing here was remov
 | 8 | Donor transfer: nurse with a bag boards at one pad and is handed over at another | air ambulance: donor transfer: a nurse |
 | 9 | The bag position is tuned in the menu, saved, applied at once | bag: the position is tuned in the menu |
 | 10 | The bag is not visible sticking out of the helicopter | bag: the position is tuned in the menu (stowed part) |
+| 10b | The bag hangs upright at her hip, sized from the model, not floating | bag: by default it hangs upright at her right hip |
 | 11 | Drop-off is always a hospital helipad when pads are known, varied, never the same twice | air ambulance: the destination varies between the helipads |
 | 12 | No vehicle on a pad: the game's parked-vehicle density and generators are off near pads | pad rule: a pad the game says is occupied is cleared |
+| 12b | Pads are prepared when the mission is accepted, before heading there | pad rule: a pad is prepared when the mission is accepted |
 | 13 | A pad that stays occupied is blocked: never a destination, never a teleport target | pad rule: the teleport does not even choose a blocked pad |
 | 14 | A job on its way to a blocked pad is diverted | pad rule: a job on its way to a pad that cannot be cleared |
 | 15 | The teleport never puts you on an occupied pad | pad rule: the teleport never puts you on an occupied pad |

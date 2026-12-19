@@ -4,7 +4,7 @@ local tests = read("tests/test_vicejobs.lua")
 local doc = read("docs/REQUIREMENTS.md")
 local bad, n = 0, 0
 for line in doc:gmatch("[^\n]+") do
-  local num, name = line:match("^| (%d+) |.-| ([^|]+) |$")
+  local num, name = line:match("^| (%d+%a*) |.-| ([^|]+) |$")
   if num then
     n = n + 1
     name = name:gsub("%s*%(.-%)%s*$", ""):gsub("^%s+", ""):gsub("%s+$", "")
