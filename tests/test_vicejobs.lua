@@ -2883,3 +2883,143 @@ test("air ambulance: where every spot is under trees or a roof the ambulance and
   eq(H.stage(jx, v, {x = 0, y = 0, z = 60}), false, "no plugin, no staging")
   eq(jx.staged, false, "and it will be tried again")
 end)
+
+-- ---- 0.7.4 round 4: the strict pad rule, the bag position, the scene check -------------------------------------------
+
+test("pad rule: a pad the game says is occupied is cleared, the generators are switched off, and a pad that stays occupied is blocked and skipped", function()
+  local PADS = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n"
+  setup({pads = PADS})
+  plugin()
+  run(400)
+  local H = fake.env.VICEJOBS.heli
+  local occupied = true
+  fake.natives["MISC::IS_POSITION_OCCUPIED"] = function(pos) return occupied and pos.x > 0 end
+  local v = inCar(SWIFT, {x = 1000, y = 2090, z = 60})
+  fake.press("N")
+  run(400)
+  for _ = 1, 10 do plugin() run(1000) end
+  ok(H.blocked["St. Vitus helipad"], "stays occupied: blocked")
+  ok(#fake.called("VEHICLE::SET_ALL_VEHICLE_GENERATORS_ACTIVE_IN_AREA") >= 1, "the parked-vehicle generators around the pad are off")
+  local pad = H.drop({x = 1040, y = 2100, z = 30}, false)
+  eq(pad.name, "Vice City helipad", "the blocked pad is not a drop-off")
+  occupied = false
+  for _ = 1, 4 do plugin() run(1000) end
+  ok(not H.blocked["St. Vitus helipad"], "clear again: not blocked")
+  eq(H.drop({x = 1040, y = 2100, z = 30}, false).name, "St. Vitus helipad", "and used again")
+end)
+
+test("pad rule: a job on its way to a pad that cannot be cleared is diverted to another pad", function()
+  local PADS = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n-6870 -120 10|Capri helipad\n"
+  setup({mix = {organ = 1}, pads = PADS})
+  plugin()
+  run(400)
+  fake.natives["MISC::IS_POSITION_OCCUPIED"] = function(pos) return pos.x > 1000 and pos.x < 1100 end
+  local v = inCar(HELI, {x = 1000, y = 2090, z = 60})
+  W.height[v] = 60
+  local j = callIn()
+  ok(j and j.event == "organ", "a donor transfer")
+  j.phase = "to_drop"
+  j.dest = {x = 1030, y = 2080, z = 30, name = "St. Vitus helipad", area = "", radius = 20, pad = true, hname = "St. Vitus", harea = ""}
+  j.limitAt, j.loadDamage = nil, 0
+  for _ = 1, 12 do plugin() run(1000) end
+  local errs = {"phase " .. tostring(j.phase) .. " cur " .. tostring(fake.env.VICEJOBS.job and fake.env.VICEJOBS.job() == j)}
+  for _, l in ipairs(fake.logs) do if l:find("error", 1, true) or l:find("fail", 1, true) or l:find("cancel", 1, true) then errs[#errs + 1] = l end end
+  ok(j.dest.name ~= "St. Vitus helipad", "diverted to " .. tostring(j.dest.name) .. " " .. table.concat(errs, " // ", 1, math.min(#errs, 6)))
+  ok(shown("NEW HELIPAD"), "the player is told")
+end)
+
+test("pad rule: the teleport never puts you on an occupied pad", function()
+  local PADS = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n"
+  setup({pads = PADS})
+  fake.natives["MISC::IS_POSITION_OCCUPIED"] = function(pos) return pos.x > 1000 end
+  local H = fake.env.VICEJOBS.heli
+  for round = 1, 6 do
+    H.blocked = {}
+    fake.enter(nil)
+    local before = #fake.spawned
+    fake.select("ViceJobs: air ambulance", "Teleport to a helipad")
+    for _ = 1, 30 do if H.tp == nil then break end run(1000) end
+    eq(H.tp, nil, "done (round " .. round .. ")")
+    eq(#fake.spawned, before + 1, "a helicopter was made")
+    eq(H.lastTp, "Vice City helipad", "on the free pad, never the occupied one (round " .. round .. ")")
+  end
+end)
+
+test("pad rule: Helipad report writes what the game says about the nearest pad", function()
+  setup({pads = "1030 2080 30|St. Vitus helipad\n"})
+  plugin()
+  fake.enter(nil)
+  fake.select("ViceJobs: air ambulance", "Helipad report (to the log)")
+  local got = false
+  for _, l in ipairs(fake.logs) do if l:find("PAD REPORT occupied (game)", 1, true) then got = true end end
+  ok(got, "the report is in the log")
+end)
+
+test("bag: the position is tuned in the menu, saved, applied at once, and the bag is stowed while she sits in the helicopter", function()
+  setup({pads = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n"})
+  plugin()
+  run(400)
+  fake.natives["PED::GET_PED_BONE_INDEX"] = function(ped, id) return id end
+  fake.enter(nil)
+  fake.select("ViceJobs: air ambulance", "Bag preview (a nurse with the bag)")
+  local H = fake.env.VICEJOBS.heli
+  ok(H.preview and H.preview.box and H.preview.ped, "a nurse with a bag")
+  local n = #fake.called("ENTITY::ATTACH_ENTITY_TO_ENTITY")
+  fake.select("ViceJobs: air ambulance", "Bag position: right (m)")
+  fake.select("ViceJobs: air ambulance", "Bag position: hangs from")
+  local calls = fake.called("ENTITY::ATTACH_ENTITY_TO_ENTITY")
+  ok(#calls >= n + 2, "each change attaches the bag again")
+  local last = calls[#calls]
+  eq(last.args[3], 10706, "the right shoulder bone")
+  ok(math.abs(last.args[4].x - 0.15) < 1e-6, "0.15 m to the right: " .. tostring(last.args[4].x))
+  ok(fake.files["save.txt"]:find("heli_bag=2 0.15 ", 1, true), "saved: " .. (fake.files["save.txt"]:match("heli_bag=[^\n]*") or "nothing"))
+  -- stowed in the helicopter, shown when she is out
+  local pj = H.preview
+  local heli = fake.vehicle(HELI, {x = 0, y = 0, z = 0})
+  local inside = true
+  fake.natives["PED::GET_VEHICLE_PED_IS_USING"] = function(p) if p == pj.ped and inside then return heli end return nil end
+  local before = #fake.called("ENTITY::SET_ENTITY_VISIBLE")
+  H.boxKeep(pj, 100000)
+  local vis = fake.called("ENTITY::SET_ENTITY_VISIBLE")
+  eq(vis[#vis].args[2], false, "hidden inside the helicopter")
+  inside = false
+  H.boxKeep(pj, 200000)
+  vis = fake.called("ENTITY::SET_ENTITY_VISIBLE")
+  eq(vis[#vis].args[2], true, "shown again outside")
+  fake.reload()
+  eq(fake.env.VICEJOBS.heli.bag.bone, 2, "the bag position is loaded again")
+  eq(fake.env.VICEJOBS.heli.bag.px, 0.15, "with its offset")
+end)
+
+test("scene check: when every scene vehicle is gone three seconds after staging, the scene is set up again once", function()
+  setup()
+  plugin()
+  run(1200)
+  terrain({})
+  local v = inCar(HELI)
+  W.height[v] = 60
+  local j = callIn()
+  j.pickup.z = 0.0
+  drive(v, {x = j.pickup.x + 300, y = j.pickup.y, z = 65})
+  run(1500)
+  ok(j.staged and j.emv and #j.emv >= 1, "staged with vehicles")
+  for _, e in ipairs(j.emv) do e.deleted = true end
+  local before = #fake.spawned
+  for _ = 1, 8 do plugin() run(1000) end
+  local logged = false
+  for _, l in ipairs(fake.logs) do if l:find("setting the scene up again", 1, true) then logged = true end end
+  ok(logged, "the scene is set up again")
+  ok(#fake.spawned > before, "with new vehicles")
+end)
+
+test("pad rule: the teleport does not even choose a blocked pad", function()
+  setup({pads = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n"})
+  local H = fake.env.VICEJOBS.heli
+  H.blocked["St. Vitus helipad"] = 1e12
+  for round = 1, 8 do
+    fake.enter(nil)
+    fake.select("ViceJobs: air ambulance", "Teleport to a helipad")
+    for _ = 1, 10 do if H.tp == nil then break end run(1000) end
+    eq(H.lastTp, "Vice City helipad", "round " .. round)
+  end
+end)
