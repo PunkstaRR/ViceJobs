@@ -186,6 +186,11 @@ DATA.heliLooks = {
 DATA.padRadii = {20, 30, 45}
 -- The carry bag: which bone it hangs from and where (metres from the bone, degrees), tuned in game on the Air ambulance page
 -- (Bag position). Bones are the game's skeleton ids.
+DATA.bagModels = {   -- {menu name, model}: the heist bag model in the game is the empty one; the others look full
+  {"Red heist bag (empty)", "prop_am_con_bag_player_heist_01a"}, {"Duffle bag, full of tools", "prop_am_con_bag_player_duffle_tools_01a"},
+  {"Duffle bag, full of tools 2", "prop_am_con_bag_player_duffle_tools_01b"}, {"Duffle bag, full of weapons", "prop_am_con_bag_player_duffle_weapon_01a"},
+  {"Bin bag of cash", "prop_am_com_cash_binbag_01a"}, {"Cardboard heist bag", "prop_am_con_cardboard_heist_bag_01a"},
+  {"Duffle bag", "prop_am_con_bag_player_duffle_01a"}, {"First-aid bag", "prop_am_com_bag_firstaid_01a"}}
 DATA.bagBones = {{"Body side (computed)", 0}, {"Back (spine)", 24818}, {"Right shoulder", 10706}, {"Left shoulder", 23553}, {"Right hand", 57005}, {"Left hand", 18905}, {"Hip", 11816}}
 DATA.bagSteps = {pos = {}, rot = {}}
 for i = -12, 12 do DATA.bagSteps.pos[#DATA.bagSteps.pos + 1] = i * 0.05 end
@@ -195,7 +200,7 @@ DATA.hospitalMax = 9000   -- dispatch takes no calls farther than this from ever
 local Heli = {pads = {}, zones = {}, police = {}, defaults = {}, presets = {},
   padRadius = 20, padMargin = 1500, colourPick = 0, riders = {}, checks = {}, grace = 0,
   mix = {scene = 45, critical = 20, transfer = 15, organ = 20},
-  bag = {bone = 1, px = 0.30, py = -0.05, pz = -0.10, rx = 0, ry = 0, rz = 0}, blocked = {}}   -- padMargin: a helipad up to this much (m) farther than the hospital entrance still wins   -- air ambulance jobs (functions below, after the tow truck code)
+  bag = {bone = 1, px = 0.30, py = -0.05, pz = -0.10, rx = 0, ry = 0, rz = 0}, blocked = {}, bagModel = 1}   -- padMargin: a helipad up to this much (m) farther than the hospital entrance still wins   -- air ambulance jobs (functions below, after the tow truck code)
 Heli.calls = {   -- {text, scene event}: on a road the police and an ambulance are there already, with the wrecks
   road = {
     {"Highway pile-up: the ground crew needs an air transfer", "crash"},
@@ -439,6 +444,7 @@ local function save()
   for _, q in ipairs(Heli.zones) do out[#out + 1] = string.format("heli_zone=%.1f %.1f %.1f", q.x, q.y, q.z) end
   for _, k in ipairs(sortedKeys(Heli.police)) do out[#out + 1] = string.format("police_model=%X", k) end
   out[#out + 1] = "heli_pad_radius=" .. Heli.padRadius
+  out[#out + 1] = "heli_bagmodel=" .. Heli.bagModel
   do local b = Heli.bag
     out[#out + 1] = string.format("heli_bag2=%d %g %g %g %g %g %g", b.bone, b.px, b.py, b.pz, b.rx, b.ry, b.rz)
   end
@@ -505,6 +511,9 @@ local function load()
       if #t == 7 and DATA.bagBones[math.floor(t[1])] then
         Heli.bag = {bone = math.floor(t[1]), px = t[2], py = t[3], pz = t[4], rx = t[5], ry = t[6], rz = t[7]}
       end
+    elseif k == "heli_bagmodel" then
+      local n = math.tointeger(tonumber(v))
+      if n and DATA.bagModels[n] then Heli.bagModel = n end
     elseif k == "heli_pad_radius" then
       local r = tonumber(v)
       if r and r >= 10 and r <= 60 then Heli.padRadius = r end
@@ -2305,12 +2314,15 @@ end
 
 -- One probe: nil = the game cannot do it, false = nothing hit, else the height and the up-component of the surface.
 function Heli.ray(a, b, flags)
-  if Heli.noProbe then return nil end
+  if Heli.noProbe then
+    if vh.ticks() < (Heli.probeRetry or 0) then return nil end
+    Heli.noProbe = false   -- try again: one failure is not a verdict
+  end
   local ok, hit, z, nz, ent = pcall(function()
     Heli.pbuf = Heli.pbuf or {vh.buffer(32), vh.buffer(32), vh.buffer(32), vh.buffer(32)}
     local B = Heli.pbuf
     B[1]:set_u8(0, 0)
-    local h = native("SHAPETEST::START_EXPENSIVE_SYNCHRONOUS_SHAPE_TEST_LOS_PROBE", a, b, flags, nil, 7)
+    local h = native("SHAPETEST::START_EXPENSIVE_SYNCHRONOUS_SHAPE_TEST_LOS_PROBE", a, b, flags, me(), 7)   -- ignoring the player's ped, as the game's scripts do
     if not h then return false end
     local st = native("SHAPETEST::GET_SHAPE_TEST_RESULT", h, B[1], B[2], B[3], B[4], false)
     if st ~= 2 or B[1]:u8(0) == 0 then return false end
@@ -2319,8 +2331,8 @@ function Heli.ray(a, b, flags)
     return true, e.z, n.z, ent
   end)
   if not ok then
-    Heli.noProbe = true
-    vh.log("ViceJobs: shape tests are not available (" .. tostring(hit) .. "): landing sites are not checked")
+    Heli.noProbe, Heli.probeRetry = true, vh.ticks() + 30000
+    vh.log("ViceJobs: shape tests failed (" .. tostring(hit) .. "): landing sites are not checked for 30 s")
     return nil
   end
   if hit then return z, nz, ent end
@@ -3138,6 +3150,8 @@ function Heli.sweepPad(t, v, here, now, st)
   local pilot = me()
   local pv = pilot and vehicleOf(pilot)
   local seen, near = 0, nil
+  st.listed = not Heli.noNearby
+  local onPad = 0   -- vehicles seen on the pad in this pass (list or probes): the strict rule goes by this
   for _, e in ipairs(Heli.nearby()) do
     if e ~= v and e ~= pv and exists(e) and try("ENTITY::IS_ENTITY_A_VEHICLE", e) == true then
       seen = seen + 1
@@ -3147,6 +3161,7 @@ function Heli.sweepPad(t, v, here, now, st)
       if not near or d < near.d then near = {d = d, name = name} end
       local heli = jobVehicleKind(e) == "heli"
       if math.abs(q.z - (t.z or q.z)) < 20 and ((heli and d < 40) or d < 25) then
+        onPad = onPad + 1
         local drv = try("VEHICLE::GET_PED_IN_VEHICLE_SEAT", e, -1)
         local gone = Scene.drop(e)
         if drv and drv ~= pilot and exists(drv) then Scene.drop(drv) end
@@ -3181,6 +3196,7 @@ function Heli.sweepPad(t, v, here, now, st)
         vh.log(string.format("ViceJobs: pad %s: the probes hit a %s (%s) at %.0f %.0f %.0f", tostring(t.name), isVeh and "vehicle" or "prop", name, q.x, q.y, q.z))
       end
       if isVeh then
+        onPad = onPad + 1
         local drv = try("VEHICLE::GET_PED_IN_VEHICLE_SEAT", ent, -1)
         local gone = Scene.drop(ent)
         if drv and drv ~= pilot and exists(drv) then Scene.drop(drv) end
@@ -3190,6 +3206,9 @@ function Heli.sweepPad(t, v, here, now, st)
       end
     end
   end
+  st.onPad = onPad
+  st.probed = dist2(here, t) < 350 and not Heli.noProbe
+  st.sweptAt = now
   -- Deletion that did not work (the game keeps its own vehicles): out of sight, without collision, under the pad.
   for i = #(st.recheck or {}), 1, -1 do
     local r = st.recheck[i]
@@ -3221,11 +3240,16 @@ function Heli.padOk(q, now)
   return (Heli.blocked[q.name or ""] or 0) <= (now or vh.ticks())
 end
 
-function Heli.padBusy(t, v)
+-- Is something on pad T? From what the last sweep saw (the game's nearby list and the probes over the pad), within the
+-- range they reach; IS_POSITION_OCCUPIED is only the fallback (a small radius, and only while the player's own vehicle
+-- is far from the pad), because in this game it reports a much wider area than asked. Returns busy, known.
+function Heli.padBusy(t, v, st, here)
+  if st and st.sweptAt and st.onPad and (st.probed or st.listed) and st.sweptAt >= vh.ticks() - 3000 then return st.onPad > 0, true end
   local pilot = me()
   local pv = pilot and vehicleOf(pilot)
-  local r = try("MISC::IS_POSITION_OCCUPIED", vec(t.x, t.y, (t.z or 0) + 1.5), 12.0, false, true, false, false, false, v or pv, false)
-  return r == true
+  if here and dist2(here, t) < 60 then return false, false end
+  local r = try("MISC::IS_POSITION_OCCUPIED", vec(t.x, t.y, (t.z or 0) + 1.5), 5.0, false, true, false, false, false, v or pv, false)
+  return r == true, r ~= nil
 end
 
 -- One tick of the rule for pad T. ST is the state table of whoever calls (a job, the watch, the teleport).
@@ -3244,11 +3268,13 @@ function Heli.padGuard(t, v, here, now, st)
   if now < (st.checkAt or 0) then return Heli.blocked[t.name or ""] ~= nil end
   st.checkAt = now + 1000
   local name = t.name or "helipad"
-  if not Heli.padBusy(t, v) then
+  local busy, known = Heli.padBusy(t, v, st, here)
+  if not busy then
     st.tries = 0
     if Heli.blocked[name] then Heli.blocked[name] = nil vh.log("ViceJobs: pad " .. name .. ": clear again") end
     return false
   end
+  if d > 400 then return false end   -- too far for the list and the probes to reach it: nothing to try yet
   st.tries = (st.tries or 0) + 1
   if st.tries == 1 or st.tries % 5 == 0 then vh.log(string.format("ViceJobs: pad %s: still occupied (check %d, %.0f m away)", name, st.tries, d)) end
   if st.tries == 3 and d > 80 then   -- the game's own area clear, only while the player is not in the way
@@ -3315,9 +3341,15 @@ end
 -- What the game says about pad T, in the log (and how many entities the nearby list holds).
 function Heli.report(t, v, here)
   vh.log(string.format("ViceJobs: PAD REPORT %s at %.1f %.1f %.1f, you are %.0f m away (z %.1f)", tostring(t.name), t.x, t.y, t.z or 0, dist2(here, t), here.z))
-  vh.log(string.format("ViceJobs: PAD REPORT occupied (game): %s, blocked: %s, plugin: %s, nearby list: %s, shape tests: %s",
-    tostring(try("MISC::IS_POSITION_OCCUPIED", vec(t.x, t.y, (t.z or 0) + 1.5), 12.0, false, true, false, false, false, v, false)),
-    tostring(Heli.blocked[t.name or ""] ~= nil), tostring(fxReady()), tostring(not Heli.noNearby), tostring(not Heli.noProbe)))
+  local occ = {}
+  for _, r in ipairs({2.0, 5.0, 12.0, 30.0, 100.0}) do
+    occ[#occ + 1] = string.format("%gm:%s", r, tostring(try("MISC::IS_POSITION_OCCUPIED", vec(t.x, t.y, (t.z or 0) + 1.5), r, false, true, false, false, false, v, false)))
+  end
+  vh.log(string.format("ViceJobs: PAD REPORT IS_POSITION_OCCUPIED by radius (player's vehicle ignored): %s", table.concat(occ, " ")))
+  vh.log(string.format("ViceJobs: PAD REPORT blocked: %s, plugin: %s, nearby list: %s, shape tests: %s", tostring(Heli.blocked[t.name or ""] ~= nil),
+    tostring(fxReady()), tostring(not Heli.noNearby), tostring(not Heli.noProbe)))
+  local rs = Heli.watchState or {}
+  vh.log(string.format("ViceJobs: PAD REPORT last sweep: %s vehicles on the pad (probes reached: %s)", tostring(rs.onPad), tostring(rs.probed)))
   local n = 0
   for _, e in ipairs(Heli.nearby()) do
     if exists(e) then
@@ -3416,7 +3448,12 @@ function Heli.transfer(j, p, kind)
 end
 
 -- The nurse of a donor transfer: a hospital-staff model with a cool box in her hand.
-DATA.coolboxes = {"prop_am_con_bag_player_heist_01a", "prop_am_con_bag_player_duffle_01a", "prop_am_con_bag_player_duffle_01b", "prop_am_com_bag_firstaid_01a"}   -- the carry bag (the red heist/money bag first), in this order
+-- the chosen model first, the others after it in case the game has not got it
+function Heli.bagList()
+  local out = {DATA.bagModels[Heli.bagModel][2]}
+  for i, m in ipairs(DATA.bagModels) do if i ~= Heli.bagModel then out[#out + 1] = m[2] end end
+  return out
+end
 -- The size of the bag model (min and max corners), read from the game once per model: j.boxDims = {min, max} or false.
 function Heli.boxDims(j)
   if j.boxDims ~= nil then return j.boxDims end
@@ -3427,6 +3464,7 @@ function Heli.boxDims(j)
     native("MISC::GET_MODEL_DIMENSIONS", model, a, b)
     return a:vector(0), b:vector(0)
   end)
+  if not ok then vh.log("ViceJobs: air ambulance: the bag's size could not be read: " .. tostring(mn)) end
   if ok and mn and mx and (mx.x - mn.x) > 0.05 and (mx.y - mn.y) > 0.05 and (mx.z - mn.z) > 0.05 then j.boxDims = {mn = mn, mx = mx} end
   return j.boxDims
 end
@@ -3485,7 +3523,7 @@ function Heli.donorPed(j, at, here)
   if #keys == 0 then return nil end
   local ped = acquirePed(at, 0.0, here, keys)
   if not ped then return nil end
-  for _, n in ipairs(DATA.coolboxes) do
+  for _, n in ipairs(Heli.bagList()) do
     local k = vh.find_model(n) or Heli.modelKey(n)
     local ok, box = pcall(function() return k and vh.spawn_object and vh.spawn_object(k, at) end)
     vh.log(string.format("ViceJobs: air ambulance: carry prop %s (key %X): %s", n, k or 0, ok and box and "created" or ("not created" .. (ok and "" or ": " .. tostring(box)))))
@@ -4682,7 +4720,7 @@ function Heli.tpStep(now)
   Heli.watchUntil = now + 60000   -- the pad is guarded for a minute after (Heli.padWatch): the game may put a helicopter back
   t.cleared = t.cleared or now
   local blocked = Heli.padGuard(q, nil, posOf(p), now, t)
-  local busy = Heli.padBusy(q, nil)
+  local busy = Heli.padBusy(q, nil, t, posOf(p))
   if busy and not blocked and now - t.cleared < 15000 then return end   -- still being cleared
   if busy or blocked then
     Heli.blocked[q.name] = now + 1200000
@@ -4746,7 +4784,7 @@ function UI.bagPreview()
   pj.ped = ped
   try("TASK::TASK_STAND_STILL", ped, 600000)
   local made
-  for _, n in ipairs(DATA.coolboxes) do
+  for _, n in ipairs(Heli.bagList()) do
     local k = vh.find_model(n) or Heli.modelKey(n)
     local ok, box = pcall(function() return k and vh.spawn_object and vh.spawn_object(k, at) end)
     if ok and box then pj.box, made = box, n break end
@@ -4997,6 +5035,9 @@ build = function()
   UI.heli:choice(L"Helipad landing radius", radii, ri, function(i) Heli.padRadius = DATA.padRadii[i] save() build() end)
   UI.heli:action(L"Helipad report (to the log)", UI.padReport)
   UI.heli:action(L"Bag preview (a nurse with the bag)", UI.bagPreview)
+  local bm = {}
+  for i, m in ipairs(DATA.bagModels) do bm[i] = m[1] end
+  UI.heli:choice(L"Bag model", bm, Heli.bagModel, function(i) Heli.bagModel = i UI.bagApply("model") if Heli.preview then UI.bagPreview() end end)
   local bn = {}
   for i, b in ipairs(DATA.bagBones) do bn[i] = b[1] end
   UI.heli:choice(L"Bag position: hangs from", bn, Heli.bag.bone, function(i) Heli.bag.bone = i UI.bagApply("bone") end)
@@ -5205,6 +5246,7 @@ local function frame(now)
   Heli.lookStep(now)
   Heli.tpStep(now)
   Heli.padWatch(now, p, v)
+  if Heli.preview then Heli.boxKeep(Heli.preview, now) end
   Truck.tick(now)
   Scene.cleanup(now, posOf(v or p))
   FX.fuel(now, v, isDriver)
