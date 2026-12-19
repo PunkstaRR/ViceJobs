@@ -2782,13 +2782,6 @@ test("air ambulance: a helicopter parked on a helipad is removed while you fly n
   ok(#fake.called("VEHICLE::DELETE_VEHICLE") >= 1, "the game's own delete was tried")
 end)
 
-test("air ambulance: model keys: MurmurHash3 of the name, as the game's own", function()
-  setup()
-  local H = fake.env.VICEJOBS.heli
-  eq(H.modelKey("ambulance"), 0x3B0670BEA7102573, "ambulance")
-  eq(H.modelKey("Ambulance2"), 0x4987C27AFC041E6D, "ambulance2, upper case too")
-  eq(H.modelKey("player_story000_00"), 0x6B13B6B43F959856, "the player")
-end)
 
 
 test("air ambulance: a vehicle the nearby list does not name is found over the pad by probes and removed", function()

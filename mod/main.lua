@@ -166,9 +166,7 @@ local AMB_CALLS = {
 -- model name (a guess from GTA V names, not checked against GTA VI). Pay, distances and the landing rules are first numbers to tune.
 -- Helicopter models in the game's vehicle table (gta6-runtime-hashes, vehicles.tsv: class "Aircraft"): maverick,
 -- supervolito, swift, seasparrow, volatus (not checked which of these fly like a helicopter), and polmav, buzzard.
-DATA.heliList = {"maverick", "supervolito", "swift", "polmav", "volatus"}   -- spawn order
-DATA.heliNames = {buzzard = true, seasparrow = true}
-for _, n in ipairs(DATA.heliList) do DATA.heliNames[n] = true end
+DATA.heliNames = {buzzard = true, seasparrow = true, maverick = true, supervolito = true, swift = true, polmav = true, volatus = true}
 -- Police at a scene: in GTA VI a police car is a plain model with a preset applied (Kerosene src/vehpresets.cpp: tested
 -- in game on the Lowline; vehicles.txt lists the presets). {model, {presets}}: the first preset is used.
 DATA.policeCars = {{"lowline", {0x25A217E7, 0xFEB8CA15}}}
@@ -183,7 +181,6 @@ DATA.heliColours = {{key = "white", label = "White"}, {key = "yellow", label = "
 DATA.heliLooks = {
   {name = "swift", label = "Swift", kind = "parts", ids = {0xD0AD321F, 0xD116A506}},
 }
-DATA.padRadii = {20, 30, 45}
 DATA.heliLandRadius = 60   -- land within this many metres of a scene (the patient walks over to the helicopter)
 DATA.hospitalMax = 9000   -- dispatch takes no calls farther than this from every hospital (an ambulance)
 local Heli = {pads = {}, zones = {}, police = {}, defaults = {}, presets = {},
@@ -2271,37 +2268,6 @@ function Heli.order(cats)
   return out
 end
 
--- GTA VI model keys are the low 64 bits of MurmurHash3_x64_128 (seed 0) of the lower-case name (checked against
--- "ambulance" = 3B0670BEA7102573). ViceHook's lists name vehicles and peds; a prop is found by this key.
-function Heli.modelKey(name)
-  local function rotl(x, r) return (x << r) | (x >> (64 - r)) end
-  local function fmix(k)
-    k = k ~ (k >> 33); k = k * 0xff51afd7ed558ccd; k = k ~ (k >> 33); k = k * 0xc4ceb9fe1a85ec53
-    return k ~ (k >> 33)
-  end
-  local str = name:lower()
-  local len, h1, h2 = #str, 0, 0
-  local c1, c2 = 0x87c37b91114253d5, 0x4cf5ad432745937f
-  local nb = len // 16
-  for i = 0, nb - 1 do
-    local k1, k2 = string.unpack("<i8i8", str, i * 16 + 1)
-    k1 = k1 * c1; k1 = rotl(k1, 31); k1 = k1 * c2; h1 = h1 ~ k1
-    h1 = rotl(h1, 27); h1 = h1 + h2; h1 = h1 * 5 + 0x52dce729
-    k2 = k2 * c2; k2 = rotl(k2, 33); k2 = k2 * c1; h2 = h2 ~ k2
-    h2 = rotl(h2, 31); h2 = h2 + h1; h2 = h2 * 5 + 0x38495ab5
-  end
-  local base, rem = nb * 16, len & 15
-  local k1, k2 = 0, 0
-  for i = rem, 9, -1 do k2 = k2 ~ (str:byte(base + i) << ((i - 9) * 8)) end
-  if rem > 8 then k2 = k2 * c2; k2 = rotl(k2, 33); k2 = k2 * c1; h2 = h2 ~ k2 end
-  for i = math.min(rem, 8), 1, -1 do k1 = k1 ~ (str:byte(base + i) << ((i - 1) * 8)) end
-  if rem > 0 then k1 = k1 * c1; k1 = rotl(k1, 31); k1 = k1 * c2; h1 = h1 ~ k1 end
-  h1 = h1 ~ len; h2 = h2 ~ len
-  h1 = h1 + h2; h2 = h2 + h1
-  h1, h2 = fmix(h1), fmix(h2)
-  return h1 + h2
-end
-
 -- ---- landing sites ----------------------------------------------------------------------------------------------
 -- A scene needs room for a helicopter: flat, open ground, 25 m in every direction, within the landing radius of the
 -- incident, and the incident itself must not be in a building (or under a roof or a bridge, or in a tree). The game's
@@ -2555,7 +2521,7 @@ function Heli.policeCars()
     local k = vh.find_model(c[1])
     if k and not seen[k] then seen[k] = true out[#out + 1] = {key = k, preset = c[2][1]} end
   end
-  for _, k in ipairs(sortedKeys(Heli.police)) do   -- models the player marked (Use this car as police car): the plain model, no preset
+  for _, k in ipairs(sortedKeys(Heli.police)) do   -- models marked in an older version (Use this car as police car, gone from the menu): the plain model, no preset
     if not seen[k] then seen[k] = true out[#out + 1] = {key = k} end
   end
   return out
@@ -4852,23 +4818,6 @@ function Heli.tpStep(now)
     or string.format(L"[ViceJobs] You are in a helicopter on %s. Take off and raise the landing gear for a job.", q.name)) end
 end
 
--- Helipad report (Air ambulance page): what is on the nearest pad and what the game says about it, in the log.
-function UI.padReport()
-  local p = me()
-  if not p then return end
-  local here = posOf(vehicleOf(p) or p)
-  local best, bd = nil, math.huge
-  for _, list in ipairs({Heli.defaults, Heli.pads}) do
-    for _, q in ipairs(list) do
-      local d = dist2(q, here)
-      if d < bd then best, bd = q, d end
-    end
-  end
-  if not best then say(L"[ViceJobs] No helipads are known.") return end
-  local n = Heli.report(best, vehicleOf(p), here)
-  say(string.format(L"[ViceJobs] Pad report for %s written to ViceHook.log (%d entities listed).", tostring(best.name), n))
-end
-
 -- VIP transfers page: capture helipads where the player stands. They are saved in save.txt; Export gives the lines for
 -- vip_helipads.txt.
 function UI.saveVipPad()
@@ -4903,15 +4852,6 @@ function UI.exportVipPads()
   for _, l in ipairs(lines) do vh.log("ViceJobs: VIP HELIPAD " .. l) end
   vh.write_file("vip_helipads_export.txt", "# ViceJobs: saved VIP helipads, paste into mod/vip_helipads.txt\n" .. table.concat(lines, "\n") .. "\n")
   say(string.format(L"[ViceJobs] %d VIP helipads written to ViceHook.log and vip_helipads_export.txt.", #lines))
-end
-
-function UI.markPolice()
-  local p = me()
-  local v = p and vehicleOf(p)
-  if not v then say(L"[ViceJobs] Get into the police car first.") return end
-  Heli.police[vh.model_key(v)] = true
-  save()
-  say(L"[ViceJobs] This model will be the police at air ambulance scenes.")
 end
 
 function UI.fixHospital()
