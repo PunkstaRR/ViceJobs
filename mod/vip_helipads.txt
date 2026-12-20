@@ -26,7 +26,7 @@
 -2501.5 -129.5 4.9|Autograph Hangar 2 (VIP 23)
 -5231.5 -1836.9 3.5|Big Pine Projects (VIP 24)
 -5866.6 -2433.6 3.3|Henry J Edwards Airport (VIP 25)
--3238.5 -3362.0 7.1|VIP helipad 26
+-3238.5 -3362.0 7.1|Boone Speedway (VIP 26)
 -2037.5 -5152.9 4.8|Hamilton Private Health Clinic (VIP 27)
 -4511.8 -6796.0 2.5|VIP helipad 28
 -1480.9 -3360.6 7.4|VIP helipad 29
