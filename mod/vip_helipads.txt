@@ -24,7 +24,7 @@
 -797.1 -1120.0 161.3|Sahara (VIP 21)
 -751.8 -989.0 163.1|Vice Tower (VIP 22)
 -2501.5 -129.5 4.9|Autograph Hangar 2 (VIP 23)
--5231.5 -1836.9 3.5|VIP helipad 24
+-5231.5 -1836.9 3.5|Big Pine Projects (VIP 24)
 -5866.6 -2433.6 3.3|Henry J Edwards Airport (VIP 25)
 -3238.5 -3362.0 7.1|VIP helipad 26
 -2037.5 -5152.9 4.8|Hamilton Private Health Clinic (VIP 27)
