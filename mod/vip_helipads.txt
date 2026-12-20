@@ -2,7 +2,7 @@
 # Names in the form 'Place (VIP n)' are the nearest named place in Kerosene's location list (gtadb.org, CC BY 4.0), within 100 m;
 # the others are still 'VIP helipad n'. Names must be unique.
 -852.7 4432.4 20.6|Sundown Private Airfield (VIP 1)
--1056.7 5272.8 36.6|VIP helipad 2
+-1056.7 5272.8 36.6|Mount Hailes Club (VIP 2)
 767.1 2362.4 6.3|Leaf Links Golf Club (VIP 3)
 928.3 423.7 2.9|VIP helipad 4
 238.0 -244.3 95.9|VIP helipad 5
