@@ -34,7 +34,7 @@
 -1318.9 -2487.2 3.6|VIP helipad 31
 -1359.4 -2170.4 97.2|Peacock Bay Luxury Condominiums (VIP 32)
 -1354.8 -2092.4 97.2|Peacock Bay Luxury Condominiums (VIP 33)
--1133.8 -2048.9 94.7|VIP helipad 34
+-1133.8 -2048.9 94.7|Peacock Bay Penthouse #2 (VIP 34)
 -1158.8 -1976.7 93.7|VIP helipad 35
 -1125.1 5359.1 36.6|VIP helipad 36
 -1689.2 5865.4 50.7|VIP helipad 37
