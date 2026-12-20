@@ -3114,7 +3114,8 @@ test("VIP transfers: the captured VIP helipads ship in vip_helipads.txt", functi
   local list = fake.env.VICEJOBS.heli.vipDefaults
   eq(#list, 47, "47 pads")
   eq(list[1].name, "Sundown Private Airfield (VIP 1)", "named after the nearest place")
-  eq(list[2].name, "VIP helipad 2", "no place within 100 m: numbered")
+  eq(list[2].name, "Mount Hailes Club (VIP 2)", "named by the player")
+  eq(list[4].name, "VIP helipad 4", "no place within 100 m: numbered")
   ok(math.abs(list[22].x - -751.8) < 0.01 and math.abs(list[22].z - 163.1) < 0.01, "pad 22's position")
   ok(math.abs(list[35].x - -1158.8) < 0.01 and math.abs(list[35].z - 93.7) < 0.01, "pad 35's position")
   ok(math.abs(list[47].x - -6527.3) < 0.01 and math.abs(list[47].z - 2.9) < 0.01, "last pad's position")
