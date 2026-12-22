@@ -119,7 +119,6 @@ no	否
 [Bank] Waiting %d (%s), failed %d, paid in total %s.	[Bank] 等待 %d（%s），失敗 %d，共支付 %s。
 ViceLyfe: key %s does not work in ViceMenu; keeping N	ViceLyfe：按鍵 %s 在 ViceMenu 中無效；保留 N
 On duty: %s, waiting	值班中：%s，等待
-Free: honk in a job vehicle	空閒：在工作車裡按喇叭
 connecting to dispatch	正在連接調度中心
 driving to the car	前往車輛
 driving to the patient	前往傷者處
@@ -161,8 +160,6 @@ ViceLyfe: diagnostics	ViceLyfe：診斷
 %g mi	%g 英里
 Pay multiplier	收入倍數
 Earned: %s	收入：%s
-Start jobs	開啟任務
-Stop jobs	結束任務
 Settings	設定
 Recent jobs	最近任務
 Diagnostics	診斷

@@ -119,7 +119,6 @@ no	нет
 [Bank] Waiting %d (%s), failed %d, paid in total %s.	[Bank] Ждут %d (%s), неудачных %d, всего выплачено %s.
 ViceLyfe: key %s does not work in ViceMenu; keeping N	ViceLyfe: клавиша %s не работает в ViceMenu; остаётся N
 On duty: %s, waiting	На смене: %s, ждём
-Free: honk in a job vehicle	Свободен: посигнальте
 connecting to dispatch	связь с диспетчером
 driving to the car	едем к машине
 driving to the patient	едем к пострадавшему
@@ -161,8 +160,6 @@ ViceLyfe: diagnostics	ViceLyfe: диагностика
 %g mi	%g мили
 Pay multiplier	Множитель заработка
 Earned: %s	Заработано: %s
-Start jobs	Включить заказы
-Stop jobs	Закончить заказы
 Settings	Настройки
 Recent jobs	Последние заказы
 Diagnostics	Диагностика

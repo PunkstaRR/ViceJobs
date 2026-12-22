@@ -6,6 +6,7 @@ The mod is renamed **ViceLyfe** and its version numbers restart at 0.5.0 for thi
 
 - **New names.** Mod folder `scripts\vicelyfe\` (was `scripts\vicejobs\`), plugin `ViceLyfeBank.asi` (was `ViceJobsBank.asi`, rebuilt from source: `bank/prebuilt/`, 27 plugin tests pass), installer `ViceLyfe-0.5.0-installer.zip` with `Install ViceLyfe.bat`, and every menu, banner, log line (`ViceLyfe:`) and document says ViceLyfe.
 - **Moving over from ViceJobs.** The installer copies your old `save.txt`, `roads.txt` and `blip.txt` into the new folder (earnings, settings, saved pads and learned roads), then lists what to delete: the old `scripts\vicejobs` folder and `ViceJobsBank.asi`. Delete both, or the two mods will run side by side. Not tested on Windows from here.
+- **Cleaner main menu.** Removed Start jobs, Stop jobs, the idle "Free: honk in a job vehicle" line and the BuckMe / cash balance line (still under Diagnostics > Bank plugin status; a short payout warning shows on the main page only when the plugin is not working). Honking starts a job and holding the horn 3 s stops it, as before; while a job runs its status line still shows.
 - **Repository.** Links point to github.com/PunkstaRR/ViceLyfe: rename the repository on GitHub to match.
 
 ## 0.7.4.2 (needs testing in game)

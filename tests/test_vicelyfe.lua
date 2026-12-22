@@ -315,7 +315,7 @@ test("the mod loads: pages, keys, places, welcome", function()
   ok(#fake.env.VICELYFE.places > 900, "places from places.txt: " .. #fake.env.VICELYFE.places)
   local labels = fake.labels("ViceLyfe")
   ok(#labels >= 7, "menu items")
-  ok(fake.item("ViceLyfe", "Start jobs"), "dispatch action")
+  ok(fake.item("ViceLyfe", "Air ambulance"), "the main page links the job pages")
   ok(fake.keys["N"] ~= nil, "horn on N")
   ok(fake.keys["PAGEDOWN"] == nil, "no cancel key (holding the horn cancels)")
   ok(fake.noted("honk (N) in an ambulance or a taxi to start jobs"), "welcome")
@@ -504,7 +504,7 @@ test("GPS route: comes back when the game removes it, the player's own waypoint 
   W.waypoint = {x = 5000, y = 5000, z = 0}
   run(6000)
   eq(W.waypoint.x, 5000, "the mod does not overwrite the player's point")
-  fake.select("ViceLyfe", "Stop jobs")
+  fake.env.VICELYFE.stop()
   run(400)
   ok(W.waypoint and W.waypoint.x == 5000, "cancelling does not remove the player's point")
 end)
@@ -586,7 +586,7 @@ test("ambulance with sirens: police ignore the player and the wanted level goes"
   run(400)
   eq(W.wanted, 0, "poszukiwanie wyczyszczone")
   ok(job() == j, "job goes on")
-  fake.select("ViceLyfe", "Stop jobs")
+  fake.env.VICELYFE.stop()
   run(400)
   eq(W.policeIgnore, true, "in an ambulance the police ignore the player even after the job")
 end)
@@ -635,7 +635,7 @@ test("fuel: on duty the plugin gets the 5x lower consumption command, not after 
   fake.press("N")
   run(4500)
   ok(fuelCmds() >= 2, "on duty a command every 2 s: " .. fuelCmds())
-  fake.select("ViceLyfe", "Stop jobs")
+  fake.env.VICELYFE.stop()
   run(400)
   local n = fuelCmds()
   run(6000)
@@ -647,24 +647,24 @@ end)
 test("language: from VODKA, then from Windows, change in the settings", function()
   setup({lang = "launcher=de\nwindows=pl-PL\n"})
   fake.reload()
-  ok(fake.item("ViceLyfe", "Aufträge starten"), "German from VODKA")
+  ok(fake.item("ViceLyfe", "Krankenwagen"), "German from VODKA")
   setup({lang = "launcher=auto\nwindows=ko-KR\n"})
   fake.files["save.txt"] = nil
   fake.reload()
-  ok(fake.item("ViceLyfe", "일 시작"), "Korean from Windows")
+  ok(fake.item("ViceLyfe", "구급차"), "Korean from Windows")
   setup({lang = "launcher=\nwindows=sv-SE\n"})
   fake.reload()
-  ok(fake.item("ViceLyfe", "Start jobs"), "unknown language: English")
+  ok(fake.item("ViceLyfe", "Air ambulance"), "unknown language: English")
   local it = fake.item("ViceLyfe: settings", "Language")
   it.fn(3)     -- Polski
-  ok(fake.item("ViceLyfe", "Włącz zlecenia"), "Polish from the settings")
+  ok(fake.item("ViceLyfe", "Karetka"), "Polish from the settings")
   ok(fake.files["save.txt"]:find("\nlang=pl", 1, true), "choice saved")
   fake.page("ViceLyfe: ustawienia")
   fake.reload()
-  ok(fake.item("ViceLyfe", "Włącz zlecenia"), "choice kept after reloading")
+  ok(fake.item("ViceLyfe", "Karetka"), "choice kept after reloading")
   it = fake.item("ViceLyfe: ustawienia", "Language")
   it.fn(1)
-  ok(fake.item("ViceLyfe", "Start jobs"), "automatic again")
+  ok(fake.item("ViceLyfe", "Air ambulance"), "automatic again")
   inTaxi()
   fake.press("N")
   run(400)
@@ -733,7 +733,7 @@ test("tow truck: an owner with a gun (chance from the menu, the same for every o
       armedSeen = true
       break
     end
-    fake.select("ViceLyfe", "Stop jobs")
+    fake.env.VICELYFE.stop()
     run(2500)
   end
   ok(fake.files["save.txt"]:find("armed=", 1, true), "chance saved")
@@ -786,7 +786,7 @@ test("taxi settings: distances, pay multiplier, any car, spawn", function()
   fake.env.VICELYFE.settings.taxiMult = 2
   local two = pay({damage = 0, loadDamage = 0, tripStraight = 3 * 1609.34, loadAt = 0, estDrop = 300}, 300000)
   ok(math.abs(two - 2 * one) <= 1, "2x pay: " .. one .. " -> " .. two)
-  fake.select("ViceLyfe", "Stop jobs")
+  fake.env.VICELYFE.stop()
   run(2500)
   fake.enter(nil)
   inCar(SEDAN)
@@ -812,7 +812,7 @@ test("no-go zones: no pickup or destination on islands, airports or military sit
   for _ = 1, 8 do
     local j = callIn()
     if j then ok(not V.nogo.has(j.pickup.x, j.pickup.y), "pickup outside the zones") end
-    fake.select("ViceLyfe", "Stop jobs")
+    fake.env.VICELYFE.stop()
     run(2500)
   end
 end)
@@ -894,7 +894,7 @@ test("taxi: customer and destination never by a highway", function()
     local j = callIn()
     if j then
       ok(math.abs(j.pickup.y - 300) > 40, "customer not by the highway: " .. j.pickup.y)
-      fake.select("ViceLyfe", "Stop jobs")
+      fake.env.VICELYFE.stop()
       run(2500)
     end
   end
@@ -1090,7 +1090,7 @@ test("with the plugin the customer stands on the sidewalk the game gives", funct
       ok(math.abs(pp.y - 289.0) < 0.05, "ped on the sidewalk from the game: " .. pp.y)
       checked = checked + 1
     end
-    fake.select("ViceLyfe", "Stop jobs")
+    fake.env.VICELYFE.stop()
     run(2500)
   end
   ok(checked >= 1, "fares checked: " .. checked)
@@ -1119,7 +1119,7 @@ test("sidewalk from the game too far from the road: ped beside the road", functi
       ok(math.abs(pedPos(j.ped).y - 294.0) < 0.05, "ped beside the road: " .. pedPos(j.ped).y)
       return
     end
-    fake.select("ViceLyfe", "Stop jobs")
+    fake.env.VICELYFE.stop()
     run(2500)
   end
 end)
@@ -1141,7 +1141,7 @@ test("learned roads are fare targets, the customer stands at the curb", function
       local pp = pedPos(j.ped)
       ok(math.abs(pp.y - 294.0) < 0.01, "ped beyond the curb: " .. pp.y)
     end
-    fake.select("ViceLyfe", "Stop jobs")
+    fake.env.VICELYFE.stop()
     run(2500)
   end
   ok(roadPicks >= 1, "roads picked: " .. roadPicks)
@@ -1303,7 +1303,8 @@ test("payout: the pay for a job goes to BuckMe through the plugin", function()
   plugin()
   run(3000)
   eq(W.money.bank, 5000 + pay, "no second payout")
-  ok(table.concat(fake.labels("ViceLyfe"), " "):find("BuckMe $", 1, true), "payout status in the menu: " .. fake.labels("ViceLyfe")[3])
+  ok(table.concat(fake.labels("ViceLyfe: diagnostics"), " "):find("BuckMe $", 1, true), "payout status under Diagnostics")
+  ok(not table.concat(fake.labels("ViceLyfe"), " "):find("BuckMe", 1, true), "the balances are not on the main page")
 end)
 
 test("payout to cash; above the $20,000 limit the plugin pays to BuckMe", function()
@@ -1357,7 +1358,7 @@ test("failed transfer: the reason in the player's language, retry with a new id"
   run(1200)
   ok(fake.noted("the wallet is full"), "reason")
   eq(#requests(), 0, "a failed one does not wait")
-  ok(table.concat(fake.labels("ViceLyfe"), " "):find("1 failed", 1, true), "menu: failed")
+  ok(table.concat(fake.labels("ViceLyfe: diagnostics"), " "):find("1 failed", 1, true), "menu: failed")
   fake.select("ViceLyfe: diagnostics", "Retry failed transfers")
   local again = requests()[1]
   ok(again and again.id ~= first.id and again.amount == first.amount, "new id, same amount")
@@ -1451,7 +1452,7 @@ test("every job has a new ped of another model; the plugin deletes the old ones"
     local j = callIn()
     for _ = 1, 6 do         -- a customer close enough to be prepared at once may be a passer-by: call again
       if not j or j.pickup.d > 300 then break end
-      fake.select("ViceLyfe", "Stop jobs")
+      fake.env.VICELYFE.stop()
       run(3000)
       j = callIn()
     end
@@ -1461,7 +1462,7 @@ test("every job has a new ped of another model; the plugin deletes the old ones"
     run(3500)
     if j.sideSpawn then return end
     models[#models + 1] = fake.spawned[#fake.spawned].model
-    fake.select("ViceLyfe", "Stop jobs")
+    fake.env.VICELYFE.stop()
     run(3000)
   end
   ok(#fake.spawned >= 3, "new peds: " .. #fake.spawned)
@@ -3559,4 +3560,15 @@ test("rename: the manifest, the mod and the plugin agree on the name ViceLyfe an
   ok(p:find('kVersion = "' .. ver .. '"', 1, true), "the plugin reports the same version")
   ok(p:find("scripts\\\\vicelyfe\\\\", 1, true), "the plugin reads scripts\\vicelyfe\\")
   ok(not src:find("scripts\\vicejobs", 1, true) and not p:find("vicejobs", 1, true), "no leftover vicejobs folder name")
+end)
+
+test("menu: the main page has no Start jobs, Stop jobs, idle 'Free' line or BuckMe balance", function()
+  setup()
+  plugin()
+  run(600)
+  local all = table.concat(fake.labels("ViceLyfe"), "|")
+  ok(not all:find("Start jobs", 1, true) and not all:find("Stop jobs", 1, true), "no start or stop entries: " .. all)
+  ok(not all:find("Free:", 1, true), "no idle status line: " .. all)
+  ok(not all:find("BuckMe", 1, true) and not all:find("cash $", 1, true), "no balances: " .. all)
+  ok(all:find("Earned:", 1, true) and all:find("Air ambulance", 1, true), "the earnings and the job pages stay: " .. all)
 end)

@@ -119,7 +119,6 @@ no	nein
 [Bank] Waiting %d (%s), failed %d, paid in total %s.	[Bank] Wartend %d (%s), fehlgeschlagen %d, insgesamt ausgezahlt %s.
 ViceLyfe: key %s does not work in ViceMenu; keeping N	ViceLyfe: Taste %s funktioniert in ViceMenu nicht; es bleibt N
 On duty: %s, waiting	Im Dienst: %s, warte
-Free: honk in a job vehicle	Frei: im Dienstwagen hupen
 connecting to dispatch	Verbindung zur Zentrale
 driving to the car	Fahrt zum Auto
 driving to the patient	Fahrt zum Verletzten
@@ -161,8 +160,6 @@ ViceLyfe: diagnostics	ViceLyfe: Diagnose
 %g mi	%g Meilen
 Pay multiplier	Verdienst-Multiplikator
 Earned: %s	Verdient: %s
-Start jobs	Aufträge starten
-Stop jobs	Aufträge beenden
 Settings	Einstellungen
 Recent jobs	Letzte Aufträge
 Diagnostics	Diagnose

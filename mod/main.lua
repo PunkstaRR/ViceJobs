@@ -4697,7 +4697,7 @@ local function indexOf(t, v) for i, x in ipairs(t) do if x == v then return i en
 
 local function statusLines()
   if not job and duty then return string.format(L"On duty: %s, waiting", (duty.kind == "heli" and Heli.isVipVehicle(duty.veh)) and L"VIP transfer" or kindName(duty.kind)) end
-  if not job then return L"Free: honk in a job vehicle" end
+  if not job then return nil end   -- nothing to say while you are free
   local tow = job.kind == "tow"
   if job.kind == "truck" then return kindName("truck") .. ": " .. Truck.phaseText(job) end
   local phase = ({dispatch = L"connecting to dispatch",
@@ -5134,11 +5134,10 @@ build = function()
   end
 
   UI.main:clear()
-  UI.main:info(statusLines())
+  local status = statusLines()
+  if status then UI.main:info(status) end
   UI.main:info(string.format(L"Earned: %s", money(stats.earned)))
-  UI.main:info(Bank.line())
-  UI.main:action(L"Start jobs", function() horn("menu") end)
-  UI.main:action(L"Stop jobs", function() cancelJob() end)
+  if not (Bank.alive and Bank.state == "ready") then UI.main:info(Bank.line()) end   -- only when payouts do not work; the balances are under Diagnostics
   UI.main:link(L"Ambulance", UI.amb)
   UI.main:link(L"Air ambulance", UI.heli)
   UI.main:link(L"VIP transfers", UI.vip)
@@ -5489,7 +5488,7 @@ end
 init()
 
 -- For the offline tests (tools/test.lua): internal functions, no effect on the game.
-VICELYFE = {joaat = joaat, money = money, distText = distText, 
+VICELYFE = {start = function() horn("menu") end, stop = function() cancelJob() end, joaat = joaat, money = money, distText = distText, 
   ambulancePay = ambulancePay, taxiPay = taxiPay, job = function() return job end, places = PLACES, roads = ROADS,
   hospitals = HOSPITALS, pool = pool, settings = S, stats = stats, roadCheck = roadCheck, bank = Bank, gps = gps,
   taxiInfo = taxiInfo, nearestHospital = nearestHospital, duty = function() return duty end, fx = FX, pedKeys = pedKeys,

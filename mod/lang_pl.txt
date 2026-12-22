@@ -119,7 +119,6 @@ no	nie
 [Bank] Waiting %d (%s), failed %d, paid in total %s.	[Bank] Czeka %d (%s), nieudane %d, przelano razem %s.
 ViceLyfe: key %s does not work in ViceMenu; keeping N	ViceLyfe: klawisz %s nie działa w ViceMenu; zostaje N
 On duty: %s, waiting	Dyżur: %s, czekasz
-Free: honk in a job vehicle	Wolny: zatrąb w aucie pracy
 connecting to dispatch	łączenie z centralą
 driving to the car	jazda do auta
 driving to the patient	jazda do rannego
@@ -161,8 +160,6 @@ ViceLyfe: diagnostics	ViceLyfe: diagnostyka
 %g mi	%g mili
 Pay multiplier	Mnożnik zarobku
 Earned: %s	Zarobiono: %s
-Start jobs	Włącz zlecenia
-Stop jobs	Zakończ zlecenia
 Settings	Ustawienia
 Recent jobs	Ostatnie zlecenia
 Diagnostics	Diagnostyka

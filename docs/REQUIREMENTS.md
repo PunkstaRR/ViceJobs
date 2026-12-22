@@ -58,3 +58,4 @@ these areas is not finished until its tests are green and nothing here was remov
 | 42 | Hospital staff are put on the real ground the same way | air ambulance: staff made early are held, put on the real ground when it is seen, and let go |
 | 43 | Police cars the game would not make are tried again, three times at most | air ambulance: police cars the game would not make are tried again, only the empty spots, at most three times |
 | 44 | The mod name, folder id, version and the Bank plugin agree (ViceLyfe, scripts\vicelyfe, same version) | rename: the manifest, the mod and the plugin agree on the name ViceLyfe and the version |
+| 45 | The main menu page has no Start jobs, Stop jobs, idle Free line or BuckMe balance (a payout warning shows only when the plugin is not ready) | menu: the main page has no Start jobs, Stop jobs, idle 'Free' line or BuckMe balance |

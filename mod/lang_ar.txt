@@ -119,7 +119,6 @@ no	لا
 [Bank] Waiting %d (%s), failed %d, paid in total %s.	[Bank] بانتظار %d (%s)، فاشلة %d، المدفوع إجمالًا %s.
 ViceLyfe: key %s does not work in ViceMenu; keeping N	ViceLyfe: المفتاح %s لا يعمل في ViceMenu؛ يبقى N
 On duty: %s, waiting	في المناوبة: %s، بانتظار
-Free: honk in a job vehicle	متاح: اضغط البوق
 connecting to dispatch	الاتصال بالمركز
 driving to the car	في الطريق إلى السيارة
 driving to the patient	في الطريق إلى المصاب
@@ -161,8 +160,6 @@ ViceLyfe: diagnostics	ViceLyfe: التشخيص
 %g mi	%g ميل
 Pay multiplier	مضاعف الأجر
 Earned: %s	المكسب: %s
-Start jobs	تشغيل المهام
-Stop jobs	إنهاء المهام
 Settings	الإعدادات
 Recent jobs	آخر المهام
 Diagnostics	التشخيص

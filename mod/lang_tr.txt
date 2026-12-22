@@ -119,7 +119,6 @@ no	hayır
 [Bank] Waiting %d (%s), failed %d, paid in total %s.	[Bank] Bekleyen %d (%s), başarısız %d, toplam ödenen %s.
 ViceLyfe: key %s does not work in ViceMenu; keeping N	ViceLyfe: %s tuşu ViceMenu'de çalışmıyor; N kalıyor
 On duty: %s, waiting	Vardiyada: %s, bekleniyor
-Free: honk in a job vehicle	Boşta: iş aracında korna
 connecting to dispatch	merkeze bağlanılıyor
 driving to the car	araca gidiliyor
 driving to the patient	yaralıya gidiliyor
@@ -161,8 +160,6 @@ ViceLyfe: diagnostics	ViceLyfe: tanılama
 %g mi	%g mil
 Pay multiplier	Kazanç çarpanı
 Earned: %s	Kazanılan: %s
-Start jobs	İşleri başlat
-Stop jobs	İşleri bitir
 Settings	Ayarlar
 Recent jobs	Son işler
 Diagnostics	Tanılama
