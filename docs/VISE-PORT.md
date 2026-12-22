@@ -24,3 +24,7 @@ Status: research only, no port code yet. Sources: VISE repository (letilav0/VISE
 2. A `vh` adapter (`vise/vh_adapter.luau`) over the VISE API for the 21 functions above, and a Luau conversion of `main.lua` (mechanical for the syntax items; the 5,495 lines otherwise stay as they are).
 3. Data modules and storage replace the files; money through `_ADD_CASH`.
 4. In-game checks one feature at a time: spawn helicopter, teleport to helipad, pad clearing, scenes, VIP transfer, payout.
+
+## Update: Ober Driver technique (phone-app)
+`vise/phone-app/` replaces the flat F10-calibrated overlay: a Settings-clone tile plus a page drawn into a render
+target linked to the hand-held phone (technique from Ober Driver, MIT). Taxi is left to Ober Driver.
