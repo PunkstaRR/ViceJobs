@@ -4,4 +4,4 @@
 
 SHA-256: see `ViceJobsBank.asi.sha256`.
 
-This binary was supplied by the maintainer from the original release; it has not been rebuilt from `bank/src` by this repository, so it is not proven to match those sources byte for byte. To build it yourself from source, run `bank/build.sh` (needs llvm-mingw).
+Rebuilt from `bank/src` with `bank/build.sh` (llvm-mingw 20261202) on 2026-12-22, the result is byte for byte identical to this file (same SHA-256), and the plugin's own 27 file-protocol tests pass. To check it yourself, run `bank/build.sh` and compare `bank/build/ViceJobsBank.asi` with this file.
