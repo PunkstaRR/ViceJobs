@@ -1,6 +1,6 @@
-// Runs ViceJobs through ViceHook's real Lua host (menu/luahost.cpp) with a small stand-in world: load, pages,
+// Runs ViceLyfe through ViceHook's real Lua host (menu/luahost.cpp) with a small stand-in world: load, pages,
 // hotkeys, a full ambulance job (horn, GPS waypoint, drive, patient boards, hospital, pay), the payout handed to
-// ViceJobsBank.asi through the bank_*.txt files, save and reload, a civil Stanier G2 (no job) and a yellow taxi (a
+// ViceLyfeBank.asi through the bank_*.txt files, save and reload, a civil Stanier G2 (no job) and a yellow taxi (a
 // job). Argument cells are decoded and results encoded exactly as the game's natives take them.
 #include <windows.h>
 
@@ -210,60 +210,60 @@ int main(int argc, char** argv) {
     World w;
     lh::Host h(w);
     int running = h.loadAll(dir);
-    check("ViceJobs loads in the real host", running == 1, std::to_string(running) + " running; logs: " + (w.logs.empty() ? "" : w.logs.back()));
+    check("ViceLyfe loads in the real host", running == 1, std::to_string(running) + " running; logs: " + (w.logs.empty() ? "" : w.logs.back()));
     if (running != 1) { printf("FAIL: %d passed, %d failed\n", g_pass, g_fail); return 1; }
     auto& m = *h.mods()[0];
-    check("manifest name", m.name == "ViceJobs", m.name);
+    check("manifest name", m.name == "ViceLyfe", m.name);
     check("seven pages", m.pages.size() == 7, std::to_string(m.pages.size()));
     check("hotkey N", h.bound('N'));
     check("no cancel hotkey (a 3 s horn cancels)", !h.bound(VK_NEXT));
     check("welcome note", noted(w, "to start jobs"));
-    check("places loaded", eval(m, "return #VICEJOBS.places") == "963", eval(m, "return #VICEJOBS.places"));
+    check("places loaded", eval(m, "return #VICELYFE.places") == "963", eval(m, "return #VICELYFE.places"));
 
     // Ambulance job.
     uint64_t amb = w.add(1, -1300, 300, 5, AMB);
     w.playerVeh = amb;
     h.hotkey('N');
     run(w, h, 400);
-    check("on duty after the horn", eval(m, "local d = VICEJOBS.duty() return d and d.kind") == "amb");
+    check("on duty after the horn", eval(m, "local d = VICELYFE.duty() return d and d.kind") == "amb");
     run(w, h, 13000);
-    check("ambulance job after the horn", eval(m, "local j = VICEJOBS.job() return j and j.kind .. ' ' .. j.phase") == "amb to_pickup",
-          eval(m, "local j = VICEJOBS.job() return j and j.kind .. ' ' .. j.phase"));
+    check("ambulance job after the horn", eval(m, "local j = VICELYFE.job() return j and j.kind .. ' ' .. j.phase") == "amb to_pickup",
+          eval(m, "local j = VICELYFE.job() return j and j.kind .. ' ' .. j.phase"));
     check("no extra blip by default", w.calls["MAP::BLIP_ADD_FOR_COORDS"] == 0);
     check("GPS waypoint at the scene", w.wpOn && w.wpFlag == 0 &&
-          std::fabs(w.wpX - std::stof(eval(m, "return VICEJOBS.job().pickup.x"))) < 1 &&
-          std::fabs(w.wpY - std::stof(eval(m, "return VICEJOBS.job().pickup.y"))) < 1,
+          std::fabs(w.wpX - std::stof(eval(m, "return VICELYFE.job().pickup.x"))) < 1 &&
+          std::fabs(w.wpY - std::stof(eval(m, "return VICELYFE.job().pickup.y"))) < 1,
           std::to_string(w.wpX) + " " + std::to_string(w.wpY));
-    if (eval(m, "return VICEJOBS.job() ~= nil") != "true") {
+    if (eval(m, "return VICELYFE.job() ~= nil") != "true") {
         for (auto& n : w.notes) printf("  note: %s\n", n.c_str());
         printf("FAIL: %d passed, %d failed\n", g_pass, g_fail);
         return 1;
     }
-    float px = std::stof(eval(m, "return VICEJOBS.job().pickup.x")), py = std::stof(eval(m, "return VICEJOBS.job().pickup.y"));
+    float px = std::stof(eval(m, "return VICELYFE.job().pickup.x")), py = std::stof(eval(m, "return VICELYFE.job().pickup.y"));
     w.ents[amb].x = px + 100, w.ents[amb].y = py;
     run(w, h, 400);
-    bool hasPed = eval(m, "return VICEJOBS.job().ped ~= nil") == "true";
+    bool hasPed = eval(m, "return VICELYFE.job().ped ~= nil") == "true";
     float sx = px, sy = py;
     if (hasPed) {
         for (auto& e : w.ents) if (e.second.kind == 0 && e.first != w.player) sx = e.second.x, sy = e.second.y;
     }
     w.ents[amb].x = sx + 4, w.ents[amb].y = sy;
     run(w, h, 4500);
-    check("patient on board", eval(m, "return VICEJOBS.job().phase") == "to_drop", eval(m, "return VICEJOBS.job().phase"));
-    float dx = std::stof(eval(m, "return VICEJOBS.job().dest.x")), dy = std::stof(eval(m, "return VICEJOBS.job().dest.y"));
+    check("patient on board", eval(m, "return VICELYFE.job().phase") == "to_drop", eval(m, "return VICELYFE.job().phase"));
+    float dx = std::stof(eval(m, "return VICELYFE.job().dest.x")), dy = std::stof(eval(m, "return VICELYFE.job().dest.y"));
     check("GPS waypoint at the hospital", w.wpOn && std::fabs(w.wpX - dx) < 1 && std::fabs(w.wpY - dy) < 1);
     w.ents[amb].x = dx + 10, w.ents[amb].y = dy;
     run(w, h, 600);
-    check("patient gets out at the hospital", eval(m, "return VICEJOBS.job() == nil or VICEJOBS.job().phase == 'dropoff'") == "true");
+    check("patient gets out at the hospital", eval(m, "return VICELYFE.job() == nil or VICELYFE.job().phase == 'dropoff'") == "true");
     run(w, h, 2500);
-    std::string earned = eval(m, "return VICEJOBS.stats.earned");
-    check("job paid (x2 for a patient at 100%)", eval(m, "return VICEJOBS.job() == nil") == "true" && std::stoi(earned) >= 160 &&
+    std::string earned = eval(m, "return VICELYFE.stats.earned");
+    check("job paid (x2 for a patient at 100%)", eval(m, "return VICELYFE.job() == nil") == "true" && std::stoi(earned) >= 160 &&
           std::stoi(earned) <= 500, earned);
     check("pay note", noted(w, "JOB COMPLETE"));
     check("waypoint cleared", !w.wpOn);
 
-    // Payout: ViceJobs asks ViceJobsBank.asi through bank_requests.txt; the plugin's answer marks it paid.
-    const std::string folder = std::string(argv[1]) + "/vicejobs/";
+    // Payout: ViceLyfe asks ViceLyfeBank.asi through bank_requests.txt; the plugin's answer marks it paid.
+    const std::string folder = std::string(argv[1]) + "/vicelyfe/";
     std::string req = readFile(folder + "bank_requests.txt");
     std::string id;
     {
@@ -274,11 +274,11 @@ int main(int argc, char** argv) {
     }
     writeFile(folder + "bank_status.txt", "version=0.2.0\nticks=" + std::to_string(w.now) + "\nstate=ready\nwhy=\ncash=100\nbank=" +
               std::to_string(5000 + std::stoi(earned)) + "\ncredit=1\n");
-    writeFile(folder + "bank_results.txt", "# ViceJobsBank 0.2.0\n" + id + " ok " + earned + " 5000 " +
+    writeFile(folder + "bank_results.txt", "# ViceLyfeBank 0.2.0\n" + id + " ok " + earned + " 5000 " +
               std::to_string(5000 + std::stoi(earned)) + " bank\n");
     run(w, h, 1200);
-    check("transfer done", eval(m, "return VICEJOBS.bank.list[#VICEJOBS.bank.list].state") == "done" &&
-          eval(m, "return VICEJOBS.stats.paid") == earned, eval(m, "return VICEJOBS.stats.paid"));
+    check("transfer done", eval(m, "return VICELYFE.bank.list[#VICELYFE.bank.list].state") == "done" &&
+          eval(m, "return VICELYFE.stats.paid") == earned, eval(m, "return VICELYFE.stats.paid"));
     check("bank note", noted(w, "[Bank] BuckMe: transfer"));
     check("nothing waits", readFile(folder + "bank_requests.txt").find(id) == std::string::npos);
     run(w, h, 3000);
@@ -290,7 +290,7 @@ int main(int argc, char** argv) {
           save.substr(0, 160));
     running = h.loadAll(dir);
     auto& m2 = *h.mods()[0];
-    check("earnings after Reload Lua mods", running == 1 && eval(m2, "return VICEJOBS.stats.earned") == earned, eval(m2, "return VICEJOBS.stats.earned"));
+    check("earnings after Reload Lua mods", running == 1 && eval(m2, "return VICELYFE.stats.earned") == earned, eval(m2, "return VICELYFE.stats.earned"));
 
     // Taxi: a civil Stanier G2 gets no job; the yellow taxi (with its TAXI parts) does.
     uint64_t civil = w.add(1, -1300, 300, 5, STANIER);
@@ -298,22 +298,22 @@ int main(int argc, char** argv) {
     w.playerVeh = civil;
     h.hotkey('N');
     run(w, h, 1000);
-    check("civil Stanier: no job", eval(m2, "return VICEJOBS.job() == nil") == "true");
+    check("civil Stanier: no job", eval(m2, "return VICELYFE.job() == nil") == "true");
     check("civil Stanier: hint", noted(w, "civilian version"));
     uint64_t taxi = w.add(1, -1300, 300, 5, STANIER);
     w.ents[taxi].parts = {0x11111111u, 0x2E381AF0u, 0x2B262ED7u};
     w.playerVeh = taxi;
     run(w, h, 800);
-    selectItem(h, 0, "ViceJobs", "Stop jobs");
+    selectItem(h, 0, "ViceLyfe", "Stop jobs");
     run(w, h, 2500);
     h.hotkey('N');
     run(w, h, 13000);
-    check("taxi job", eval(m2, "local j = VICEJOBS.job() return j and j.kind") == "taxi", eval(m2, "local j = VICEJOBS.job() return j and j.kind"));
-    selectItem(h, 0, "ViceJobs: diagnostics", "Vehicle report");
+    check("taxi job", eval(m2, "local j = VICELYFE.job() return j and j.kind") == "taxi", eval(m2, "local j = VICELYFE.job() return j and j.kind"));
+    selectItem(h, 0, "ViceLyfe: diagnostics", "Vehicle report");
     check("vehicle report: taxi", noted(w, "Taxi: yes (TAXI parts: 2, parts list complete)"));
-    selectItem(h, 0, "ViceJobs", "Stop jobs");
+    selectItem(h, 0, "ViceLyfe", "Stop jobs");
     run(w, h, 200);
-    check("menu ends the job and the duty", eval(m2, "return VICEJOBS.job() == nil and VICEJOBS.duty() == nil") == "true");
+    check("menu ends the job and the duty", eval(m2, "return VICELYFE.job() == nil and VICELYFE.duty() == nil") == "true");
 
     check("mod still on", m2.on, m2.error);
     for (auto& l : w.logs) if (l.find("error") != std::string::npos) printf("  log: %s\n", l.c_str());

@@ -1,4 +1,4 @@
-# ViceJobs translation: ko. Each line: English text<TAB>translation. Keep %s, %d, %.1f in the same order.
+# ViceLyfe translation: ko. Each line: English text<TAB>translation. Keep %s, %d, %.1f in the same order.
 near: 	근처: 
 nearby street	근처 거리
 Ambulance	구급차
@@ -71,14 +71,14 @@ Wait for a call from dispatch.	상황실의 호출을 기다리세요.
 Hold the horn for 3 s to stop.	끝내려면 경적을 3초 누르세요.
 JOBS UNAVAILABLE	일을 받을 수 없음
 while you are wanted by the police	경찰에 수배 중인 동안
-[ViceJobs] Get into an ambulance or a taxi as the driver.	[ViceJobs] 구급차나 택시에 운전자로 타세요.
-[ViceJobs] This is the civilian version of the car. Fares only in a taxi with a TAXI sign on the roof (Stanier G2, Minivan).	[ViceJobs] 민간용 차량입니다. 지붕에 TAXI 표시가 있는 택시에서만 운행합니다 (Stanier G2, Minivan).
-[ViceJobs] Jobs: an ambulance, a taxi with a TAXI sign on the roof (Stanier G2, Minivan) or a tow truck.	[ViceJobs] 일: 구급차, 지붕에 TAXI 표시가 있는 택시 (Stanier G2, Minivan) 또는 견인차.
+[ViceLyfe] Get into an ambulance or a taxi as the driver.	[ViceLyfe] 구급차나 택시에 운전자로 타세요.
+[ViceLyfe] This is the civilian version of the car. Fares only in a taxi with a TAXI sign on the roof (Stanier G2, Minivan).	[ViceLyfe] 민간용 차량입니다. 지붕에 TAXI 표시가 있는 택시에서만 운행합니다 (Stanier G2, Minivan).
+[ViceLyfe] Jobs: an ambulance, a taxi with a TAXI sign on the roof (Stanier G2, Minivan) or a tow truck.	[ViceLyfe] 일: 구급차, 지붕에 TAXI 표시가 있는 택시 (Stanier G2, Minivan) 또는 견인차.
 Dispatch: no jobs	상황실: 일이 없습니다
 You are wanted by the police.	경찰에 수배 중입니다.
 Dispatch is holding calls	상황실이 호출을 보류 중
 you are wanted	수배 중
-[ViceJobs] You have no job or shift.	[ViceJobs] 일도 근무도 없습니다.
+[ViceLyfe] You have no job or shift.	[ViceLyfe] 일도 근무도 없습니다.
 [Test] The ped sat in seat %d after %.1f s (TASK_ENTER_VEHICLE works).	[Test] 캐릭터가 %d번 좌석에 %.1f초 후 앉았습니다 (TASK_ENTER_VEHICLE 작동).
 [Test] The ped did not get in within 22 s: moving them inside (SET_PED_INTO_VEHICLE).	[Test] 캐릭터가 22초 안에 타지 않아 안으로 옮깁니다 (SET_PED_INTO_VEHICLE).
 [Test] The ped gets out.	[Test] 캐릭터가 내립니다.
@@ -105,19 +105,19 @@ cash and BuckMe	현금과 BuckMe
 [Bank] The wallet reached $20,000 (game limit): the rest went to BuckMe.	[Bank] 지갑이 $20,000(게임 한도)에 도달: 나머지는 BuckMe로 갔습니다.
 [Bank] The wallet reached $20,000 (game limit), and BuckMe did not accept the rest.	[Bank] 지갑이 $20,000(게임 한도)에 도달했고 BuckMe가 나머지를 받지 않았습니다.
 [Bank] Transfer %s failed: %s. You can retry it in the menu (Diagnostics).	[Bank] 송금 %s 실패: %s. 메뉴(진단)에서 다시 시도할 수 있습니다.
-[Bank] The ViceJobsBank.asi plugin is not running: %s is waiting to be paid. Install it with the ViceJobs installer.	[Bank] ViceJobsBank.asi 플러그인이 작동하지 않습니다: %s 지급 대기 중. ViceJobs 설치 프로그램으로 설치하세요.
+[Bank] The ViceLyfeBank.asi plugin is not running: %s is waiting to be paid. Install it with the ViceLyfe installer.	[Bank] ViceLyfeBank.asi 플러그인이 작동하지 않습니다: %s 지급 대기 중. ViceLyfe 설치 프로그램으로 설치하세요.
  +%s waiting	 +%s 대기
 , %d failed	, 실패 %d
 Payouts off: no plugin	지급 꺼짐: 플러그인 없음
 Payouts: waiting	지급: 대기 중
 Payouts: inactive	지급: 비활성
 BuckMe %s, cash %s	BuckMe %s, 현금 %s
-[Bank] The ViceJobsBank.asi plugin is not running (no fresh bank_status.txt). It should be in the mods folder next to ViceMenu.asi.	[Bank] ViceJobsBank.asi 플러그인이 작동하지 않습니다 (최신 bank_status.txt 없음). mods 폴더의 ViceMenu.asi 옆에 있어야 합니다.
+[Bank] The ViceLyfeBank.asi plugin is not running (no fresh bank_status.txt). It should be in the mods folder next to ViceMenu.asi.	[Bank] ViceLyfeBank.asi 플러그인이 작동하지 않습니다 (최신 bank_status.txt 없음). mods 폴더의 ViceMenu.asi 옆에 있어야 합니다.
 [Bank] Plugin %s: %s%s | BuckMe %s, cash %s, cash payouts: %s	[Bank] 플러그인 %s: %s%s | BuckMe %s, 현금 %s, 현금 지급: %s
 yes	예
 no	아니요
 [Bank] Waiting %d (%s), failed %d, paid in total %s.	[Bank] 대기 %d (%s), 실패 %d, 총 지급 %s.
-ViceJobs: key %s does not work in ViceMenu; keeping N	ViceJobs: %s 키는 ViceMenu에서 작동하지 않아 N을 유지합니다
+ViceLyfe: key %s does not work in ViceMenu; keeping N	ViceLyfe: %s 키는 ViceMenu에서 작동하지 않아 N을 유지합니다
 On duty: %s, waiting	근무 중: %s, 대기
 Free: honk in a job vehicle	대기: 업무 차량에서 경적
 connecting to dispatch	상황실 연결 중
@@ -129,12 +129,12 @@ towing to the impound lot	보관소로 견인 중
 driving to the hospital	병원으로 이동 중
 driving to the destination	목적지로 이동 중
 passenger getting out	승객 하차 중
-[ViceJobs] Get out of the vehicle first.	[ViceJobs] 먼저 차량에서 내리세요.
-[ViceJobs] ViceMenu does not know this vehicle.	[ViceJobs] ViceMenu가 이 차량을 모릅니다.
-[ViceJobs] The game did not create the vehicle (details in ViceHook.log).	[ViceJobs] 게임이 차량을 만들지 않았습니다 (자세한 내용은 ViceHook.log).
+[ViceLyfe] Get out of the vehicle first.	[ViceLyfe] 먼저 차량에서 내리세요.
+[ViceLyfe] ViceMenu does not know this vehicle.	[ViceLyfe] ViceMenu가 이 차량을 모릅니다.
+[ViceLyfe] The game did not create the vehicle (details in ViceHook.log).	[ViceLyfe] 게임이 차량을 만들지 않았습니다 (자세한 내용은 ViceHook.log).
 Version	버전
-[ViceJobs] No hospital is closer than 600 m (nearest: %s).	[ViceJobs] 600m 안에 병원이 없습니다 (가장 가까운 곳: %s).
-[ViceJobs] Drop-off saved: %s (15 m radius).	[ViceJobs] 진입로 저장: %s (반경 15m).
+[ViceLyfe] No hospital is closer than 600 m (nearest: %s).	[ViceLyfe] 600m 안에 병원이 없습니다 (가장 가까운 곳: %s).
+[ViceLyfe] Drop-off saved: %s (15 m radius).	[ViceLyfe] 진입로 저장: %s (반경 15m).
 [Diagnostics] You are not in a vehicle.	[진단] 차량에 타고 있지 않습니다.
 [Diagnostics] Model %s (0x%X), type: %s, driver: %s	[진단] 모델 %s (0x%X), 종류: %s, 운전자: %s
 none	없음
@@ -152,12 +152,12 @@ incomplete	불완전
 [Diagnostics] The waypoint did not work (details in ViceHook.log).	[진단] 웨이포인트가 작동하지 않았습니다 (자세한 내용은 ViceHook.log).
 not working	작동 안 함
 [Diagnostics] Report saved in ViceHook.log.	[진단] 보고서를 ViceHook.log에 저장했습니다.
-ViceJobs: settings	ViceJobs: 설정
-ViceJobs: ambulance	ViceJobs: 구급차
-ViceJobs: taxi	ViceJobs: 택시
-ViceJobs: tow truck	ViceJobs: 견인차
-ViceJobs: recent jobs	ViceJobs: 최근 일
-ViceJobs: diagnostics	ViceJobs: 진단
+ViceLyfe: settings	ViceLyfe: 설정
+ViceLyfe: ambulance	ViceLyfe: 구급차
+ViceLyfe: taxi	ViceLyfe: 택시
+ViceLyfe: tow truck	ViceLyfe: 견인차
+ViceLyfe: recent jobs	ViceLyfe: 최근 일
+ViceLyfe: diagnostics	ViceLyfe: 진단
 %g mi	%g마일
 Pay multiplier	수입 배수
 Earned: %s	수입: %s
@@ -208,7 +208,7 @@ GPS route test	GPS 경로 테스트
 Blip test	마커 테스트
 Passenger test	승객 테스트
 Banner and sound test	문구와 소리 테스트
-[Diagnostics] An old ViceJobsBank plugin is running (%s): restart the game to load the new one.	[진단] 이전 ViceJobsBank 플러그인이 실행 중 (%s): 새 버전을 불러오려면 게임을 다시 시작하세요.
+[Diagnostics] An old ViceLyfeBank plugin is running (%s): restart the game to load the new one.	[진단] 이전 ViceLyfeBank 플러그인이 실행 중 (%s): 새 버전을 불러오려면 게임을 다시 시작하세요.
 On-screen banner test	화면 문구 테스트
 Passenger voice test	승객 음성 테스트
 [Diagnostics] Get into a vehicle with a passenger.	[진단] 승객이 있는 차량에 타세요.
@@ -219,10 +219,10 @@ Door test (next door)	문 테스트 (다음 문)
 [Diagnostics] Door %d open.	[진단] %d번 문 열림.
 Clear learned roads	기억한 도로 지우기
 [Diagnostics] Learned roads cleared.	[진단] 기억한 도로를 지웠습니다.
-ViceJobs: error (details in ViceHook.log): 	ViceJobs: 오류 (자세한 내용은 ViceHook.log): 
-ViceJobs: too many errors, mod paused. Send ViceHook.log to the author; Reload Lua mods will start it again.	ViceJobs: 오류가 너무 많아 모드를 멈췄습니다. ViceHook.log를 제작자에게 보내세요; Reload Lua mods로 다시 시작됩니다.
-[Bank] Earnings from ViceJobs 0.1.0 (%s) go to %s.	[Bank] ViceJobs 0.1.0 수입(%s)은 %s(으)로 갑니다.
-ViceJobs %s: honk (%s) in an ambulance or a taxi to start jobs.	ViceJobs %s: 일을 시작하려면 구급차나 택시에서 경적(%s)을 울리세요.
+ViceLyfe: error (details in ViceHook.log): 	ViceLyfe: 오류 (자세한 내용은 ViceHook.log): 
+ViceLyfe: too many errors, mod paused. Send ViceHook.log to the author; Reload Lua mods will start it again.	ViceLyfe: 오류가 너무 많아 모드를 멈췄습니다. ViceHook.log를 제작자에게 보내세요; Reload Lua mods로 다시 시작됩니다.
+[Bank] Earnings from ViceLyfe 0.1.0 (%s) go to %s.	[Bank] ViceLyfe 0.1.0 수입(%s)은 %s(으)로 갑니다.
+ViceLyfe %s: honk (%s) in an ambulance or a taxi to start jobs.	ViceLyfe %s: 일을 시작하려면 구급차나 택시에서 경적(%s)을 울리세요.
 Road accident, driver with a head injury	교통사고, 머리를 다친 운전자
 Pedestrian hit by a car	보행자 교통사고
 Person collapsed on the sidewalk	인도에서 쓰러짐

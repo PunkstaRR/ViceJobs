@@ -1,6 +1,6 @@
-// ViceJobsBank.asi: pays ViceJobs' earnings into the game's own money, BuckMe (the phone's bank app) or pocket cash.
+// ViceLyfeBank.asi: pays ViceLyfe' earnings into the game's own money, BuckMe (the phone's bank app) or pocket cash.
 // A ViceHook plugin (put it beside ViceHook.dll and ViceMenu.asi, in the mods folder). The Lua mod can't reach the
-// game's money (there is no native for it), so it asks this plugin through files in mods\scripts\vicejobs\ (ipc.hpp).
+// game's money (there is no native for it), so it asks this plugin through files in mods\scripts\vicelyfe\ (ipc.hpp).
 // The game side is bank_game.c, a port of Kerosene's wallet (MIT): build 1.0.2.1 only, checked before anything runs.
 #include <windows.h>
 
@@ -17,14 +17,14 @@
 
 namespace {
 
-constexpr const char* kVersion = "0.7.2";
+constexpr const char* kVersion = "0.5.0";
 constexpr uint64_t kPlayerPedId = 0x6471F11FF69D8A77ull;  // PLAYER::PLAYER_PED_ID (verified-medium in ViceHook's NativeDB)
 
 HMODULE g_module;
-std::wstring g_dir;  // mods\scripts\vicejobs\ (ViceHook answers GetModuleFileName with the mods folder for its copies)
+std::wstring g_dir;  // mods\scripts\vicelyfe\ (ViceHook answers GetModuleFileName with the mods folder for its copies)
 
 void log(const char* fmt, ...) {
-    char text[600] = "ViceJobsBank: ";
+    char text[600] = "ViceLyfeBank: ";
     va_list ap;
     va_start(ap, fmt);
     vsnprintf(text + 14, sizeof(text) - 14, fmt, ap);
@@ -46,13 +46,13 @@ bool isDir(const std::wstring& path) {
     return a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY);
 }
 
-// ViceJobs' folder: scripts\vicejobs\ beside this .asi (ViceHook answers GetModuleFileName with the mods folder for the
+// ViceLyfe' folder: scripts\vicelyfe\ beside this .asi (ViceHook answers GetModuleFileName with the mods folder for the
 // copy it loads); if ViceHook couldn't hook that and we see the copy in %TEMP%, the one beside ViceHook.dll.
 std::wstring modFolder() {
-    const std::wstring mine = folderOf(g_module) + L"scripts\\vicejobs\\";
+    const std::wstring mine = folderOf(g_module) + L"scripts\\vicelyfe\\";
     if (isDir(mine)) return mine;
     const std::wstring hook = folderOf(GetModuleHandleW(L"ViceHook.dll"));
-    if (!hook.empty() && isDir(hook + L"scripts\\vicejobs\\")) return hook + L"scripts\\vicejobs\\";
+    if (!hook.empty() && isDir(hook + L"scripts\\vicelyfe\\")) return hook + L"scripts\\vicelyfe\\";
     return mine;
 }
 
@@ -172,7 +172,7 @@ bool pay(const vjb::Request& q, vjb::Result* res) {
     res->amount = q.amount;
     int64_t bal[4] = {0, 0, 0, 0};
     const bool known = vjb_balances(bal) == VJB_OK;
-    const char* where = "bank";  // where the money went, for ViceJobs' note: bank, or bank because cash couldn't take it
+    const char* where = "bank";  // where the money went, for ViceLyfe' note: bank, or bank because cash couldn't take it
     if (q.target == "cash") {
         if (known && bal[0] + q.amount > VJB_WALLET_CAP) {
             log("transfer %s: the wallet would pass $20,000, so BuckMe instead", q.id.c_str());

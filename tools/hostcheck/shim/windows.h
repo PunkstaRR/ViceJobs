@@ -1,5 +1,5 @@
 // Minimal Linux stand-in for the parts of <windows.h> that ViceHook's menu/luahost.cpp and menu/settings.h use,
-// so the real Lua host can run ViceJobs offline. Paths: backslashes become slashes.
+// so the real Lua host can run ViceLyfe offline. Paths: backslashes become slashes.
 #pragma once
 #include <dirent.h>
 #include <strings.h>

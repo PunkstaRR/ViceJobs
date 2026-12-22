@@ -1,5 +1,5 @@
-# ViceJobs: helipads for the air ambulance. One a line: x y z|name
-# Positions were read in game: land on the pad, ViceMenu > Lua mods > ViceJobs > Air ambulance > Save helipad here, then
+# ViceLyfe: helipads for the air ambulance. One a line: x y z|name
+# Positions were read in game: land on the pad, ViceMenu > Lua mods > ViceLyfe > Air ambulance > Save helipad here, then
 # Export helipads (ViceHook.log, helipads_export.txt) and paste the lines here. Lines starting with # are ignored.
 # The air ambulance lands on these pads: accident drop-offs, and the pickups and drop-offs of donor and ICU transfers.
 # Without a pad it lands at the nearest hospital entrance.

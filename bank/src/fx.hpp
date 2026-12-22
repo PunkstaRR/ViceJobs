@@ -1,13 +1,13 @@
-// ViceJobs effects: the commands ViceJobs (Lua) writes to fx.txt for this plugin, the horn input it reads back from
+// ViceLyfe effects: the commands ViceLyfe (Lua) writes to fx.txt for this plugin, the horn input it reads back from
 // input.txt, and the sounds the plugin plays. Pure C++17 (no Windows, no game), so bank/tests/ipc_test.cpp runs it.
 //
-// fx.txt, written by ViceJobs: one command per line, "<seq> <verb> <args>", seq rising (ticks * 16 + n). The plugin
+// fx.txt, written by ViceLyfe: one command per line, "<seq> <verb> <args>", seq rising (ticks * 16 + n). The plugin
 // runs each line with a seq above the last it ran once, in order. Verbs:
 //   banner <ms> <style> <title>|<line>|<line>   centre-screen message; style info, radio, done, fail, status
 //   sound <name>                                start, radio, done, fail, status
 //   speak <seat> <mood>                         the ped in that seat of the player's vehicle says a line
 //                                                (mood scared, angry, thanks, greet)
-//   delete <a> <b>                              deletes a ped ViceJobs no longer needs (its two cells, hex)
+//   delete <a> <b>                              deletes a ped ViceLyfe no longer needs (its two cells, hex)
 // input.txt, written by the plugin: "horn=<0|1> since=<ticks> key=<name> pad=<0|1>" whenever the horn goes down or up.
 #pragma once
 #include <cctype>
@@ -96,7 +96,7 @@ inline bool parseBanner(const std::string& args, Banner* b) {
     return !b->title.empty();
 }
 
-// The horn key ViceJobs uses (save.txt "horn=") as a Windows virtual-key code.
+// The horn key ViceLyfe uses (save.txt "horn=") as a Windows virtual-key code.
 inline int hornVk(const std::string& name) {
     if (name.size() == 1 && name[0] >= 'A' && name[0] <= 'Z') return name[0];
     if (name == "PAGEUP") return 0x21;
@@ -121,7 +121,7 @@ inline void hornFromSave(const std::string& save, std::string* key, bool* pad) {
 }
 
 inline std::string formatInput(bool down, uint64_t since, const std::string& key, bool pad) {
-    return "# ViceJobsBank: horn (read by ViceJobs)\nhorn=" + std::string(down ? "1" : "0") +
+    return "# ViceLyfeBank: horn (read by ViceLyfe)\nhorn=" + std::string(down ? "1" : "0") +
            " since=" + std::to_string(since) + " key=" + key + " pad=" + (pad ? "1" : "0") + "\n";
 }
 
@@ -188,7 +188,7 @@ struct Synth {
     }
 };
 
-// "safe <id> <x> <y> <z>": ViceJobs asks for the nearest pavement around a point (where the passenger will stand).
+// "safe <id> <x> <y> <z>": ViceLyfe asks for the nearest pavement around a point (where the passenger will stand).
 struct SafeReq {
     int id = 0;
     float x = 0, y = 0, z = 0;
@@ -205,7 +205,7 @@ inline std::string formatSafe(int id, bool ok, float x, float y, float z) {
     return buf;
 }
 
-// "fuel <a hex> <b hex> <factor>": while ViceJobs is on duty in that vehicle (sent every 2 s; the plugin stops after
+// "fuel <a hex> <b hex> <factor>": while ViceLyfe is on duty in that vehicle (sent every 2 s; the plugin stops after
 // 6 s without one), the tank empties at factor x the game's rate.
 struct FuelReq {
     uint64_t a = 0, b = 0;

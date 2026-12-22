@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 - ViceJobs becomes ViceLyfe (needs testing in game)
+
+The mod is renamed **ViceLyfe** and its version numbers restart at 0.5.0 for this line. It carries everything of ViceJobs 0.7.4.2 below (air ambulance jobs, VIP transfers, accident locations, the pad rules) and nothing else is new. The entries further down are the ViceJobs history under their old numbers. Needs ViceHook 0.20.0 or newer.
+
+- **New names.** Mod folder `scripts\vicelyfe\` (was `scripts\vicejobs\`), plugin `ViceLyfeBank.asi` (was `ViceJobsBank.asi`, rebuilt from source: `bank/prebuilt/`, 27 plugin tests pass), installer `ViceLyfe-0.5.0-installer.zip` with `Install ViceLyfe.bat`, and every menu, banner, log line (`ViceLyfe:`) and document says ViceLyfe.
+- **Moving over from ViceJobs.** The installer copies your old `save.txt`, `roads.txt` and `blip.txt` into the new folder (earnings, settings, saved pads and learned roads), then lists what to delete: the old `scripts\vicejobs` folder and `ViceJobsBank.asi`. Delete both, or the two mods will run side by side. Not tested on Windows from here.
+- **Repository.** Links point to github.com/PunkstaRR/ViceLyfe: rename the repository on GitHub to match.
+
 ## 0.7.4.2 (needs testing in game)
 
 - **Installer package.** `ViceJobs-0.7.4.2-installer.zip` is the default download again: `Install ViceJobs.bat` finds your `mods` folder (the one with `ViceMenu.asi`), copies the mod and `ViceJobsBank.asi`, and keeps your save. Its sources are in `installer/`; `tools/make_installer.sh` builds it. The messages say ViceHook 0.20.0 (was 0.9.0). Not tested on Windows from here.

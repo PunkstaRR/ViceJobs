@@ -1,4 +1,4 @@
-/* ViceJobsBank: the game's money (BuckMe and cash) for GTA VI Xbox Series 1.0.2.1 under VODKA / larp / VIctory.
+/* ViceLyfeBank: the game's money (BuckMe and cash) for GTA VI Xbox Series 1.0.2.1 under VODKA / larp / VIctory.
  *
  * A port to C of Kerosene's src/wallet.cpp (https://github.com/ACDevkit/Kerosene, MIT, Copyright (c) 2026 ACDevkit
  * and the Kerosene contributors; see LICENSE-Kerosene). Kerosene credits:

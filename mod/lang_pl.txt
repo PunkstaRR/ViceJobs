@@ -1,4 +1,4 @@
-# ViceJobs translation: pl. Each line: English text<TAB>translation. Keep %s, %d, %.1f in the same order.
+# ViceLyfe translation: pl. Each line: English text<TAB>translation. Keep %s, %d, %.1f in the same order.
 near: 	przy: 
 nearby street	ulica w pobliżu
 Ambulance	Karetka
@@ -71,14 +71,14 @@ Wait for a call from dispatch.	Czekaj na zgłoszenie z centrali.
 Hold the horn for 3 s to stop.	Przytrzymaj klakson 3 s, aby zakończyć.
 JOBS UNAVAILABLE	ZLECENIA NIE DZIAŁAJĄ
 while you are wanted by the police	gdy jesteś poszukiwany przez policję
-[ViceJobs] Get into an ambulance or a taxi as the driver.	[ViceJobs] Wsiądź do karetki lub taksówki jako kierowca.
-[ViceJobs] This is the civilian version of the car. Fares only in a taxi with a TAXI sign on the roof (Stanier G2, Minivan).	[ViceJobs] To cywilna wersja auta. Kursy tylko w taksówce z szyldem TAXI na dachu (Stanier G2, Minivan).
-[ViceJobs] Jobs: an ambulance, a taxi with a TAXI sign on the roof (Stanier G2, Minivan) or a tow truck.	[ViceJobs] Zlecenia: karetka, taksówka z szyldem TAXI na dachu (Stanier G2, Minivan) albo laweta.
+[ViceLyfe] Get into an ambulance or a taxi as the driver.	[ViceLyfe] Wsiądź do karetki lub taksówki jako kierowca.
+[ViceLyfe] This is the civilian version of the car. Fares only in a taxi with a TAXI sign on the roof (Stanier G2, Minivan).	[ViceLyfe] To cywilna wersja auta. Kursy tylko w taksówce z szyldem TAXI na dachu (Stanier G2, Minivan).
+[ViceLyfe] Jobs: an ambulance, a taxi with a TAXI sign on the roof (Stanier G2, Minivan) or a tow truck.	[ViceLyfe] Zlecenia: karetka, taksówka z szyldem TAXI na dachu (Stanier G2, Minivan) albo laweta.
 Dispatch: no jobs	Centrala: brak zleceń
 You are wanted by the police.	Jesteś poszukiwany przez policję.
 Dispatch is holding calls	Centrala wstrzymuje zgłoszenia
 you are wanted	jesteś poszukiwany
-[ViceJobs] You have no job or shift.	[ViceJobs] Nie masz zlecenia ani dyżuru.
+[ViceLyfe] You have no job or shift.	[ViceLyfe] Nie masz zlecenia ani dyżuru.
 [Test] The ped sat in seat %d after %.1f s (TASK_ENTER_VEHICLE works).	[Test] Postać usiadła na miejscu %d po %.1f s (TASK_ENTER_VEHICLE działa).
 [Test] The ped did not get in within 22 s: moving them inside (SET_PED_INTO_VEHICLE).	[Test] Postać nie wsiadła sama w 22 s: przenoszę ją do środka (SET_PED_INTO_VEHICLE).
 [Test] The ped gets out.	[Test] Postać wysiada.
@@ -105,19 +105,19 @@ cash and BuckMe	gotówka i BuckMe
 [Bank] The wallet reached $20,000 (game limit): the rest went to BuckMe.	[Bank] Portfel doszedł do $20 000 (limit gry): reszta poszła na BuckMe.
 [Bank] The wallet reached $20,000 (game limit), and BuckMe did not accept the rest.	[Bank] Portfel doszedł do $20 000 (limit gry), a BuckMe nie przyjęło reszty.
 [Bank] Transfer %s failed: %s. You can retry it in the menu (Diagnostics).	[Bank] Przelew %s nie wyszedł: %s. Ponowisz go w menu (Diagnostyka).
-[Bank] The ViceJobsBank.asi plugin is not running: %s is waiting to be paid. Install it with the ViceJobs installer.	[Bank] Wtyczka ViceJobsBank.asi nie działa: %s czeka na przelew. Zainstaluj ją instalatorem ViceJobs.
+[Bank] The ViceLyfeBank.asi plugin is not running: %s is waiting to be paid. Install it with the ViceLyfe installer.	[Bank] Wtyczka ViceLyfeBank.asi nie działa: %s czeka na przelew. Zainstaluj ją instalatorem ViceLyfe.
  +%s waiting	 +%s czeka
 , %d failed	, nieudane: %d
 Payouts off: no plugin	Wypłaty wył.: brak wtyczki
 Payouts: waiting	Wypłaty: czekają
 Payouts: inactive	Wypłaty: nieaktywne
 BuckMe %s, cash %s	BuckMe %s, gotówka %s
-[Bank] The ViceJobsBank.asi plugin is not running (no fresh bank_status.txt). It should be in the mods folder next to ViceMenu.asi.	[Bank] Wtyczka ViceJobsBank.asi nie działa (brak świeżego bank_status.txt). Powinna leżeć w folderze mods obok ViceMenu.asi.
+[Bank] The ViceLyfeBank.asi plugin is not running (no fresh bank_status.txt). It should be in the mods folder next to ViceMenu.asi.	[Bank] Wtyczka ViceLyfeBank.asi nie działa (brak świeżego bank_status.txt). Powinna leżeć w folderze mods obok ViceMenu.asi.
 [Bank] Plugin %s: %s%s | BuckMe %s, cash %s, cash payouts: %s	[Bank] Wtyczka %s: %s%s | BuckMe %s, gotówka %s, wypłata gotówki: %s
 yes	tak
 no	nie
 [Bank] Waiting %d (%s), failed %d, paid in total %s.	[Bank] Czeka %d (%s), nieudane %d, przelano razem %s.
-ViceJobs: key %s does not work in ViceMenu; keeping N	ViceJobs: klawisz %s nie działa w ViceMenu; zostaje N
+ViceLyfe: key %s does not work in ViceMenu; keeping N	ViceLyfe: klawisz %s nie działa w ViceMenu; zostaje N
 On duty: %s, waiting	Dyżur: %s, czekasz
 Free: honk in a job vehicle	Wolny: zatrąb w aucie pracy
 connecting to dispatch	łączenie z centralą
@@ -129,12 +129,12 @@ towing to the impound lot	holowanie na parking policyjny
 driving to the hospital	jazda do szpitala
 driving to the destination	kurs do celu
 passenger getting out	pasażer wysiada
-[ViceJobs] Get out of the vehicle first.	[ViceJobs] Najpierw wysiądź z pojazdu.
-[ViceJobs] ViceMenu does not know this vehicle.	[ViceJobs] ViceMenu nie zna tego pojazdu.
-[ViceJobs] The game did not create the vehicle (details in ViceHook.log).	[ViceJobs] Gra nie utworzyła pojazdu (szczegóły w ViceHook.log).
+[ViceLyfe] Get out of the vehicle first.	[ViceLyfe] Najpierw wysiądź z pojazdu.
+[ViceLyfe] ViceMenu does not know this vehicle.	[ViceLyfe] ViceMenu nie zna tego pojazdu.
+[ViceLyfe] The game did not create the vehicle (details in ViceHook.log).	[ViceLyfe] Gra nie utworzyła pojazdu (szczegóły w ViceHook.log).
 Version	Wersja
-[ViceJobs] No hospital is closer than 600 m (nearest: %s).	[ViceJobs] Żaden szpital nie jest bliżej niż 600 m (najbliższy: %s).
-[ViceJobs] Drop-off saved: %s (15 m radius).	[ViceJobs] Zapisano podjazd: %s (promień 15 m).
+[ViceLyfe] No hospital is closer than 600 m (nearest: %s).	[ViceLyfe] Żaden szpital nie jest bliżej niż 600 m (najbliższy: %s).
+[ViceLyfe] Drop-off saved: %s (15 m radius).	[ViceLyfe] Zapisano podjazd: %s (promień 15 m).
 [Diagnostics] You are not in a vehicle.	[Diagnostyka] Nie jesteś w pojeździe.
 [Diagnostics] Model %s (0x%X), type: %s, driver: %s	[Diagnostyka] Model %s (0x%X), rodzaj: %s, kierowca: %s
 none	brak
@@ -152,12 +152,12 @@ incomplete	niepełna
 [Diagnostics] The waypoint did not work (details in ViceHook.log).	[Diagnostyka] Waypoint nie zadziałał (szczegóły w ViceHook.log).
 not working	nie działa
 [Diagnostics] Report saved in ViceHook.log.	[Diagnostyka] Raport zapisany w ViceHook.log.
-ViceJobs: settings	ViceJobs: ustawienia
-ViceJobs: ambulance	ViceJobs: karetka
-ViceJobs: taxi	ViceJobs: taksówka
-ViceJobs: tow truck	ViceJobs: laweta
-ViceJobs: recent jobs	ViceJobs: ostatnie zlecenia
-ViceJobs: diagnostics	ViceJobs: diagnostyka
+ViceLyfe: settings	ViceLyfe: ustawienia
+ViceLyfe: ambulance	ViceLyfe: karetka
+ViceLyfe: taxi	ViceLyfe: taksówka
+ViceLyfe: tow truck	ViceLyfe: laweta
+ViceLyfe: recent jobs	ViceLyfe: ostatnie zlecenia
+ViceLyfe: diagnostics	ViceLyfe: diagnostyka
 %g mi	%g mili
 Pay multiplier	Mnożnik zarobku
 Earned: %s	Zarobiono: %s
@@ -208,7 +208,7 @@ GPS route test	Test trasy GPS
 Blip test	Test znacznika
 Passenger test	Test pasażera
 Banner and sound test	Test napisu i dźwięku
-[Diagnostics] An old ViceJobsBank plugin is running (%s): restart the game to load the new one.	[Diagnostyka] Działa stara wtyczka ViceJobsBank (%s): uruchom grę ponownie, żeby wczytać nową.
+[Diagnostics] An old ViceLyfeBank plugin is running (%s): restart the game to load the new one.	[Diagnostyka] Działa stara wtyczka ViceLyfeBank (%s): uruchom grę ponownie, żeby wczytać nową.
 On-screen banner test	Test napisu na środku ekranu
 Passenger voice test	Test głosu pasażera
 [Diagnostics] Get into a vehicle with a passenger.	[Diagnostyka] Wsiądź do pojazdu z pasażerem.
@@ -219,10 +219,10 @@ Door test (next door)	Test drzwi (kolejne)
 [Diagnostics] Door %d open.	[Diagnostyka] Otwarte drzwi %d.
 Clear learned roads	Wyczyść zapamiętane drogi
 [Diagnostics] Learned roads cleared.	[Diagnostyka] Zapamiętane drogi wyczyszczone.
-ViceJobs: error (details in ViceHook.log): 	ViceJobs: błąd (szczegóły w ViceHook.log): 
-ViceJobs: too many errors, mod paused. Send ViceHook.log to the author; Reload Lua mods will start it again.	ViceJobs: za dużo błędów, mod wstrzymany. Wyślij ViceHook.log autorowi; Reload Lua mods uruchomi go znowu.
-[Bank] Earnings from ViceJobs 0.1.0 (%s) go to %s.	[Bank] Zarobki z ViceJobs 0.1.0 (%s) idą na %s.
-ViceJobs %s: honk (%s) in an ambulance or a taxi to start jobs.	ViceJobs %s: w karetce lub taksówce zatrąb (%s), aby włączyć zlecenia.
+ViceLyfe: error (details in ViceHook.log): 	ViceLyfe: błąd (szczegóły w ViceHook.log): 
+ViceLyfe: too many errors, mod paused. Send ViceHook.log to the author; Reload Lua mods will start it again.	ViceLyfe: za dużo błędów, mod wstrzymany. Wyślij ViceHook.log autorowi; Reload Lua mods uruchomi go znowu.
+[Bank] Earnings from ViceLyfe 0.1.0 (%s) go to %s.	[Bank] Zarobki z ViceLyfe 0.1.0 (%s) idą na %s.
+ViceLyfe %s: honk (%s) in an ambulance or a taxi to start jobs.	ViceLyfe %s: w karetce lub taksówce zatrąb (%s), aby włączyć zlecenia.
 Road accident, driver with a head injury	Wypadek drogowy, kierowca z urazem głowy
 Pedestrian hit by a car	Potrącenie pieszego
 Person collapsed on the sidewalk	Zasłabnięcie na chodniku
@@ -283,7 +283,7 @@ trailer damage: %d%%	uszkodzenia naczepy: %d%%
 , freshness %d%%	, świeżość %d%%
 CARGO DELIVERED	ŁADUNEK DOSTARCZONY
 Freight: 	Ładunek: 
-ViceJobs: truck	ViceJobs: ciężarówka
+ViceLyfe: truck	ViceLyfe: ciężarówka
 Truck (preview)	Ciężarówka (wstępna)
 Save impound drop-off here	Zapisz parking policyjny tu
 Own impound drop-offs: %d (3 m)	Własne parkingi: %d (3 m)
@@ -295,12 +295,12 @@ Trailer	Naczepa
 Spawn trailer behind	Spawn naczepy z tyłu
 Hook up the trailer	Podepnij naczepę
 Unhook the trailer	Odepnij naczepę
-[ViceJobs] No trailer within 18 m.	[ViceJobs] Brak naczepy w promieniu 18 m.
-[ViceJobs] No trailer to unhook.	[ViceJobs] Brak naczepy do odpięcia.
+[ViceLyfe] No trailer within 18 m.	[ViceLyfe] Brak naczepy w promieniu 18 m.
+[ViceLyfe] No trailer to unhook.	[ViceLyfe] Brak naczepy do odpięcia.
 Freight points: %d	Punkty ładunków: %d
 Honk in the tractor for cargo	Klakson w ciągniku: zlecenie
-[ViceJobs] No impound lot is closer than 600 m (nearest: %s).	[ViceJobs] Brak parkingu policyjnego bliżej niż 600 m (najbliższy: %s).
-[ViceJobs] Impound drop-off saved: %s (3 m radius).	[ViceJobs] Zapisano miejsce odstawienia: %s (promień 3 m).
+[ViceLyfe] No impound lot is closer than 600 m (nearest: %s).	[ViceLyfe] Brak parkingu policyjnego bliżej niż 600 m (najbliższy: %s).
+[ViceLyfe] Impound drop-off saved: %s (3 m radius).	[ViceLyfe] Zapisano miejsce odstawienia: %s (promień 3 m).
 Truck deliveries: %d	Dostawy ciężarówką: %d
 general cargo	drobnicę
 a container	kontener
@@ -320,14 +320,14 @@ Flatbed	Platforma
 Car carrier	Autolaweta
 Lowboy	Niskopodwoziowa
 Logging	Do drewna
-ViceJobs: car trailers	ViceJobs: przyczepy
+ViceLyfe: car trailers	ViceLyfe: przyczepy
 Car trailers	Przyczepy do aut
 Jobs for cars with a hitch	Zlecenia dla aut z hakiem
 Does this car have a hitch?	Czy to auto ma hak?
-[ViceJobs] Get into the car first.	[ViceJobs] Najpierw wsiądź do auta.
-[ViceJobs] Hitch: %s (%d parts read)	[ViceJobs] Hak: %s (odczytano części: %d)
-[ViceJobs] Spawn a semi-trailer first (or hook one up).	[ViceJobs] Najpierw zespawnuj naczepę.
-[ViceJobs] The game gives no parts for this trailer.	[ViceJobs] Gra nie podaje części tej naczepy.
-[ViceJobs] Saved: this trailer is a %s (%d parts).	[ViceJobs] Zapisano: ta naczepa to %s (części: %d).
-[ViceJobs] New medical point saved: %s (15 m radius).	[ViceJobs] Zapisano nowy punkt medyczny: %s (promień 15 m).
+[ViceLyfe] Get into the car first.	[ViceLyfe] Najpierw wsiądź do auta.
+[ViceLyfe] Hitch: %s (%d parts read)	[ViceLyfe] Hak: %s (odczytano części: %d)
+[ViceLyfe] Spawn a semi-trailer first (or hook one up).	[ViceLyfe] Najpierw zespawnuj naczepę.
+[ViceLyfe] The game gives no parts for this trailer.	[ViceLyfe] Gra nie podaje części tej naczepy.
+[ViceLyfe] Saved: this trailer is a %s (%d parts).	[ViceLyfe] Zapisano: ta naczepa to %s (części: %d).
+[ViceLyfe] New medical point saved: %s (15 m radius).	[ViceLyfe] Zapisano nowy punkt medyczny: %s (promień 15 m).
 building materials	materiały budowlane

@@ -1,4 +1,4 @@
-# ViceJobs: places on the map (accident scenes, taxi fares and destinations). One place a line: x y|name|area
+# ViceLyfe: places on the map (accident scenes, taxi fares and destinations). One place a line: x y|name|area
 # Positions: "GTA VI Landmarks Data" (CC BY 4.0) by gtadb.org and contributors, https://map.gtadb.org, as collected in
 # Kerosene's data/locations.txt (MIT): reformatted and filtered by tools/make_places.py. Approximate: the mod snaps them
 # to a road where it can. Lines starting with # are ignored; add your own places in the same format.

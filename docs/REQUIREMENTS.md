@@ -49,11 +49,12 @@ these areas is not finished until its tests are green and nothing here was remov
 
 1. Add the missing case to the test for that row (or a new row) and make the test fail first.
 2. Fix it. Run `texlua tools/test.lua`, `texlua tools/fuzz.lua 4` and `texlua tools/check_requirements.lua`.
-3. In game, the log lines to send back start with `ViceJobs:`; for pads the `ViceJobs: pad` lines (the report is written automatically when a pad is given up on)
-   while standing near the pad, for the bag use Bag preview and the `ViceJobs: BAG` line.
+3. In game, the log lines to send back start with `ViceLyfe:`; for pads the `ViceLyfe: pad` lines (the report is written automatically when a pad is given up on)
+   while standing near the pad, for the bag use Bag preview and the `ViceLyfe: BAG` line.
 | 38 | There is no plain Accident call type: every accident is critical; an old save's call type moves to the new numbering | air ambulance: there is no plain Accident call type: an old save's choice moves over, every accident is critical |
 | 39 | Accident locations can be saved, removed, exported and used alone ("Saved only"); saved ones skip the room check | accident locations: Save accident location here, Remove last, Export, and Saved only uses nothing else |
 | 40 | A saved VIP pad where a shipped named pad stands is dropped, so the name shows | VIP transfer: a saved pad where a shipped named pad stands is dropped, so the shipped name shows |
 | 41 | A waiting VIP is put on the real ground (not the recorded pad height) and held until it is seen | waiting passenger: the ped is put on the real ground, a metre under where the pad was recorded, and let go at once |
 | 42 | Hospital staff are put on the real ground the same way | air ambulance: staff made early are held, put on the real ground when it is seen, and let go |
 | 43 | Police cars the game would not make are tried again, three times at most | air ambulance: police cars the game would not make are tried again, only the empty spots, at most three times |
+| 44 | The mod name, folder id, version and the Bank plugin agree (ViceLyfe, scripts\vicelyfe, same version) | rename: the manifest, the mod and the plugin agree on the name ViceLyfe and the version |

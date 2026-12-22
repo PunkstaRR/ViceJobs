@@ -1,4 +1,4 @@
-// ViceJobsBank <-> ViceJobs (the Lua mod): three small text files in mods\scripts\vicejobs\, written whole (temp file,
+// ViceLyfeBank <-> ViceLyfe (the Lua mod): three small text files in mods\scripts\vicelyfe\, written whole (temp file,
 // then renamed), so neither side ever reads half a file.
 //   bank_requests.txt  (Lua -> plugin)  "<id> <amount> <target>" per transfer still waiting; target: bank | cash
 //   bank_results.txt   (plugin -> Lua)  "<id> ok <amount> <before> <after> <where>" or "<id> fail <reason>": a journal of
@@ -12,7 +12,7 @@
 
 namespace vjb {
 
-constexpr int64_t kMaxTransfer = 10000000;  // a ViceJobs payout is $10-$500; anything bigger is a broken file
+constexpr int64_t kMaxTransfer = 10000000;  // a ViceLyfe payout is $10-$500; anything bigger is a broken file
 constexpr size_t kKeepResults = 300;        // the journal keeps the newest results (and every one still requested)
 
 struct Request {
@@ -123,7 +123,7 @@ inline std::string formatResult(const Result& r) {
 }
 
 inline std::string formatResults(const std::vector<Result>& results, const std::string& version) {
-    std::string s = "# ViceJobsBank " + version + ": transfers done (id ok amount before after where | id fail reason)\n";
+    std::string s = "# ViceLyfeBank " + version + ": transfers done (id ok amount before after where | id fail reason)\n";
     for (const Result& r : results) s += formatResult(r) + "\n";
     return s;
 }
@@ -157,7 +157,7 @@ inline std::string oneLine(std::string s) {
 
 inline std::string formatStatus(const std::string& version, uint64_t ticks, const std::string& state, const std::string& why,
                                 int64_t cash, int64_t bank, bool credit) {
-    return "# ViceJobsBank status (read by ViceJobs)\nversion=" + version + "\nticks=" + std::to_string(ticks) +
+    return "# ViceLyfeBank status (read by ViceLyfe)\nversion=" + version + "\nticks=" + std::to_string(ticks) +
            "\nstate=" + state + "\nwhy=" + oneLine(why) + "\ncash=" + std::to_string(cash) + "\nbank=" + std::to_string(bank) +
            "\ncredit=" + (credit ? "1" : "0") + "\nfx=1\n";
 }

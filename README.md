@@ -1,14 +1,14 @@
-# ViceJobs
+# ViceLyfe
 
 **Ambulance, taxi and tow truck side jobs for GTA VI story mode, started with the horn like in GTA V.**
 
-[Download the latest release](https://github.com/PunkstaRR/ViceJobs/releases/latest) · [Changelog](CHANGELOG.md) · [Report a problem](https://github.com/PunkstaRR/ViceJobs/issues)
+[Download the latest release](https://github.com/PunkstaRR/ViceLyfe/releases/latest) · [Changelog](CHANGELOG.md) · [Report a problem](https://github.com/PunkstaRR/ViceLyfe/issues)
 
-> **Maintained here.** ViceJobs was created by Picerus (MIT licence, see `LICENSE`). The original repository is no longer available, so development continues in this repository from version 0.7.2, with air ambulance jobs and VIP transfers added in 0.7.4. Requires ViceHook 0.20.0 or newer.
+> **ViceLyfe** is the continuation of ViceJobs, created by Picerus (MIT licence, see `LICENSE`). The original repository is no longer available, so development continues here: it starts from ViceJobs 0.7.2, adds air ambulance jobs and VIP transfers, and restarts its version numbers at 0.5.0 under the new name. Requires ViceHook 0.20.0 or newer.
 
-ViceJobs is a mod for GTA VI (Xbox Series build **1.0.2.1**) running under **VODKA** (or larp / VIctory). It runs on **ViceHook** and **ViceMenu**. Earnings go straight into the game, to your **BuckMe** account or your character's **cash**.
+ViceLyfe is a mod for GTA VI (Xbox Series build **1.0.2.1**) running under **VODKA** (or larp / VIctory). It runs on **ViceHook** and **ViceMenu**. Earnings go straight into the game, to your **BuckMe** account or your character's **cash**.
 
-**This repository and its releases contain no game files, game code or game assets.** ViceJobs is not affiliated with or endorsed by Take-Two Interactive or Rockstar Games.
+**This repository and its releases contain no game files, game code or game assets.** ViceLyfe is not affiliated with or endorsed by Take-Two Interactive or Rockstar Games.
 
 ## Features
 
@@ -65,26 +65,28 @@ ViceJobs is a mod for GTA VI (Xbox Series build **1.0.2.1**) running under **VOD
 
 ## Installation
 
-Download the files from the [latest release](https://github.com/PunkstaRR/ViceJobs/releases/latest) and check them against `SHA256SUMS.txt`:
+Download the files from the [latest release](https://github.com/PunkstaRR/ViceLyfe/releases/latest) and check them against `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\ViceJobs-*-installer.zip
+Get-FileHash -Algorithm SHA256 .\ViceLyfe-*-installer.zip
 ```
 
-**A. Installer (easiest).** Extract `ViceJobs-<version>-installer.zip` and double-click `Install ViceJobs.bat`. The installer finds the `mods` folder that holds `ViceMenu.asi` (beside `vodka.exe`). It copies the Lua mod and the `ViceJobsBank.asi` plugin there. If it cannot find the folder, drag your `mods` folder onto `Install ViceJobs.bat`.
+**A. Installer (easiest).** Extract `ViceLyfe-<version>-installer.zip` and double-click `Install ViceLyfe.bat`. The installer finds the `mods` folder that holds `ViceMenu.asi` (beside `vodka.exe`). It copies the Lua mod and the `ViceLyfeBank.asi` plugin there. If it cannot find the folder, drag your `mods` folder onto `Install ViceLyfe.bat`.
 
-**B. Manual.** Extract `vicejobs-<version>.zip` into the `mods` folder beside `vodka.exe`, and put `ViceJobsBank.asi` next to `ViceMenu.asi` (a copy is in this repository: `bank/prebuilt/ViceJobsBank.asi`, with its SHA-256). You should end up with:
+**B. Manual.** Extract `vicelyfe-<version>.zip` into the `mods` folder beside `vodka.exe`, and put `ViceLyfeBank.asi` next to `ViceMenu.asi` (a copy is in this repository: `bank/prebuilt/ViceLyfeBank.asi`, with its SHA-256). You should end up with:
 
 ```
 mods\ViceMenu.asi
-mods\ViceJobsBank.asi
-mods\scripts\vicejobs\main.lua
-mods\scripts\vicejobs\lang_en.txt   (and the other languages)
+mods\ViceLyfeBank.asi
+mods\scripts\vicelyfe\main.lua
+mods\scripts\vicelyfe\lang_en.txt   (and the other languages)
 ```
 
-Start the game and press **F4** → **Lua mods**. **ViceJobs** should be listed, and a welcome note appears in the corner.
+Start the game and press **F4** → **Lua mods**. **ViceLyfe** should be listed, and a welcome note appears in the corner.
 
-> **Updating:** close the game completely before installing and start it again afterwards. The plugin (`ViceJobsBank.asi`) loads only when the game starts. The Insert key does not replace a plugin that is already loaded. Your earnings, settings and learned roads are kept.
+> **Coming from ViceJobs:** use the installer; it copies your old save, roads and blip files into the new `scripts\vicelyfe` folder. Then delete the old `scripts\vicejobs` folder and `ViceJobsBank.asi` from `mods`, or both mods will run.
+>
+> **Updating:** close the game completely before installing and start it again afterwards. The plugin (`ViceLyfeBank.asi`) loads only when the game starts. The Insert key does not replace a plugin that is already loaded. Your earnings, settings and learned roads are kept.
 
 ## How to play
 
@@ -93,7 +95,7 @@ Start the game and press **F4** → **Lua mods**. **ViceJobs** should be listed,
 | **N** (horn) | In an ambulance, taxi or tow truck: turns jobs on. Dispatch sends a call after a few seconds. |
 | Hold **N** 3 s | Cancels the job or ends the shift. |
 | **L3** (pad) | Same as N (experimental, can be turned off). |
-| **F4** | ViceMenu → Lua mods → ViceJobs: status, earnings, settings, recent jobs, diagnostics. |
+| **F4** | ViceMenu → Lua mods → ViceLyfe: status, earnings, settings, recent jobs, diagnostics. |
 
 1. Get into an ambulance or a taxi as the driver and honk.
 2. Wait for the dispatch call. A GPS route leads you to the patient or customer.
@@ -111,11 +113,11 @@ Pay goes to **BuckMe** by default (check it in the phone's BuckMe app). You can 
 - **Taxi:** $10 plus $22 per mile, reduced by collisions (never below 30% of the fare), plus a tip of up to 30% for a quick, clean trip, times the pay multiplier (1× by default).
 - **Tow truck:** $180 plus $40 per mile towed, up to $300, reduced by the car's damage (nothing at 80%).
 
-Payments go through the `ViceJobsBank.asi` plugin, which uses the game's own wallet code. Every transfer has its own id and is logged, so none is paid twice, even after a crash. If the plugin is missing, the transfer waits until it is installed.
+Payments go through the `ViceLyfeBank.asi` plugin, which uses the game's own wallet code. Every transfer has its own id and is logged, so none is paid twice, even after a crash. If the plugin is missing, the transfer waits until it is installed.
 
 ## Settings
 
-ViceMenu → Lua mods → ViceJobs → Settings:
+ViceMenu → Lua mods → ViceLyfe → Settings:
 
 - **Language:** Automatic (like VODKA) or any of the 13 languages.
 - **Horn key** (N, E, H, G, Q, B, Page Up) and **horn from the pad** (L3).
@@ -125,7 +127,7 @@ ViceMenu → Lua mods → ViceJobs → Settings:
 - **Learn roads while driving:** see below.
 - **Save the nearest hospital's drop-off here:** marks your own hospital entrance (15 m radius); away from the hospitals it adds a new medical point (a clinic) with its own drop-off.
 
-Each job has its own page in ViceMenu → Lua mods → ViceJobs:
+Each job has its own page in ViceMenu → Lua mods → ViceLyfe:
 
 - **Ambulance:** scene distance (from / up to), pay multiplier, spawn an ambulance (two liveries), save your own hospital drop-off.
 - **Taxi:** customer distance and fare length (from / up to), pay multiplier, fares in any ordinary car, spawn a taxi with its TAXI sign.
@@ -140,14 +142,14 @@ Each job has its own page in ViceMenu → Lua mods → ViceJobs:
 
 ## Troubleshooting
 
-Open **ViceMenu → Lua mods → ViceJobs → Diagnostics**:
+Open **ViceMenu → Lua mods → ViceLyfe → Diagnostics**:
 
-1. **Bank plugin status** should say `ready` and show your BuckMe and cash balances. "Not running" means `ViceJobsBank.asi` is not in `mods` next to `ViceMenu.asi`, or the game was not restarted after installing.
+1. **Bank plugin status** should say `ready` and show your BuckMe and cash balances. "Not running" means `ViceLyfeBank.asi` is not in `mods` next to `ViceMenu.asi`, or the game was not restarted after installing.
 2. **Test transfer $1** should show "transfer booked" and add $1 in the BuckMe app.
 3. **Banner and sound test** should show the gold "job complete" screen and play a short tune.
 4. **Passenger test** shows a ped who gets in and out.
 
-If something still does not work, choose **Save a report to ViceHook.log** and attach `ViceHook.log` (next to `ViceHook.dll`) to an [issue](https://github.com/PunkstaRR/ViceJobs/issues).
+If something still does not work, choose **Save a report to ViceHook.log** and attach `ViceHook.log` (next to `ViceHook.dll`) to an [issue](https://github.com/PunkstaRR/ViceLyfe/issues).
 
 ## Building from source
 
@@ -158,7 +160,7 @@ If something still does not work, choose **Save a report to ViceHook.log** and a
 
 ## Credits and licenses
 
-ViceJobs is MIT licensed (see [LICENSE](LICENSE)). It builds on the work of others, listed in full in [NOTICE.md](NOTICE.md):
+ViceLyfe is MIT licensed (see [LICENSE](LICENSE)). It builds on the work of others, listed in full in [NOTICE.md](NOTICE.md):
 
 - [ViceHook](https://github.com/0x000NULL/vicehook) (MIT): plugin SDK, Lua host and test template.
 - [Kerosene](https://github.com/ACDevkit/Kerosene) (MIT): the wallet code ported for payouts, and the fuel and vehicle part research.

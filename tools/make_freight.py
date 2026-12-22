@@ -70,7 +70,7 @@ def main():
             types.append("build")
         if types:
             out.append("%.1f %.1f|%s|%s|%s" % (x, y, ",".join(types), name, area.split(",")[-1].strip()))
-    print("# ViceJobs: truck loading and delivery points. One a line: x y|types|name|area (types: tools/make_freight.py).")
+    print("# ViceLyfe: truck loading and delivery points. One a line: x y|types|name|area (types: tools/make_freight.py).")
     print('# Positions: "GTA VI Landmarks Data" (CC BY 4.0) by gtadb.org and contributors, as collected in Kerosene\'s')
     print("# data/locations.txt (MIT). Approximate: the mod parks the trailer at the nearest known curb. Add your own lines.")
     for l in sorted(set(out)):

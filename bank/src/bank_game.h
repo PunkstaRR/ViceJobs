@@ -1,4 +1,4 @@
-/* ViceJobsBank: the game's money containers (see bank_game.c). C interface, shared by the MSVC-target C file that
+/* ViceLyfeBank: the game's money containers (see bank_game.c). C interface, shared by the MSVC-target C file that
  * touches the game and the MinGW C++ plugin around it. */
 #pragma once
 #include <stdint.h>

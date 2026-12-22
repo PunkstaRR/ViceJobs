@@ -1,4 +1,4 @@
-# ViceJobs: VIP helipads, a line each: x y z|name  (read from the game by hand; Save helipad here on the VIP transfers page)
+# ViceLyfe: VIP helipads, a line each: x y z|name  (read from the game by hand; Save helipad here on the VIP transfers page)
 # Names in the form 'Place (VIP n)' are the nearest named place in Kerosene's location list (gtadb.org, CC BY 4.0), within 100 m;
 # the others are still 'VIP helipad n'. Names must be unique.
 -852.7 4432.4 20.6|Sundown Private Airfield (VIP 1)

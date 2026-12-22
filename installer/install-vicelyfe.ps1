@@ -1,15 +1,15 @@
-# ViceJobs installer (Lua mod for ViceMenu / ViceHook 0.20.0+). Run "Install ViceJobs.bat" (double-click) or:
-#   powershell -ExecutionPolicy Bypass -File install-vicejobs.ps1 [mods_folder ...] [-Zip vicejobs-X.Y.Z.zip]
-#                                                                 [-Plugin ViceJobsBank.asi]
+# ViceLyfe installer (Lua mod for ViceMenu / ViceHook 0.20.0+). Run "Install ViceLyfe.bat" (double-click) or:
+#   powershell -ExecutionPolicy Bypass -File install-vicelyfe.ps1 [mods_folder ...] [-Zip vicelyfe-X.Y.Z.zip]
+#                                                                 [-Plugin ViceLyfeBank.asi]
 #
-# Copies the mod into scripts\vicejobs\ and the ViceJobsBank.asi payout plugin (next to ViceMenu.asi) in every mods
+# Copies the mod into scripts\vicelyfe\ and the ViceLyfeBank.asi payout plugin (next to ViceMenu.asi) in every mods
 # folder that holds ViceMenu.asi:
 #   VODKA   the mods folder next to vodka.exe (searched on the drives), %LARP_MODS_DIR%
 #   larp    %LOCALAPPDATA%\larp\mods, the mods folder next to larp.exe
 #   VIctory %LOCALAPPDATA%\victory\mods;  darner  %DARNER_HOME%\mods, %LOCALAPPDATA%\darner\mods
 # You can also give the mods folder (or drag it onto the .bat file). Files the mod writes (save.txt, roads.txt,
-# blip.txt, bank_*.txt) stay: only the mod's own files are overwritten. Nothing outside scripts\vicejobs\ and
-# ViceJobsBank.asi is touched.
+# blip.txt, bank_*.txt) stay: only the mod's own files are overwritten. Nothing outside scripts\vicelyfe\ and
+# ViceLyfeBank.asi is touched, except that an older ViceJobs save.txt, roads.txt and blip.txt are copied into scripts\vicelyfe\ once.
 [CmdletBinding()]
 param(
     [Parameter(Position = 0, ValueFromRemainingArguments = $true)][string[]]$ModsFolder = @(),
@@ -27,9 +27,9 @@ function Say([string]$t) { Write-Host $t }
 
 # ---- mod package ------------------------------------------------------------------------------------------------
 if (-not $Zip) {
-    $found = Get-ChildItem -LiteralPath $PSScriptRoot -Filter 'vicejobs-*.zip' -File |
-        Sort-Object { [version]($_.BaseName -replace '^vicejobs-', '') } -Descending | Select-Object -First 1
-    if (-not $found) { Say "No vicejobs-X.Y.Z.zip next to the installer ($PSScriptRoot)."; exit 1 }
+    $found = Get-ChildItem -LiteralPath $PSScriptRoot -Filter 'vicelyfe-*.zip' -File |
+        Sort-Object { [version]($_.BaseName -replace '^vicelyfe-', '') } -Descending | Select-Object -First 1
+    if (-not $found) { Say "No vicelyfe-X.Y.Z.zip next to the installer ($PSScriptRoot)."; exit 1 }
     $Zip = $found.FullName
 }
 $Zip = (Resolve-Path -LiteralPath $Zip).Path
@@ -37,15 +37,15 @@ $archive = [IO.Compression.ZipFile]::OpenRead($Zip)
 try {
     $entries = @($archive.Entries | Where-Object { $_.FullName -and -not $_.FullName.EndsWith('/') } | ForEach-Object { $_.FullName })
 } finally { $archive.Dispose() }
-$bad = @($entries | Where-Object { $_ -notmatch '^scripts/vicejobs/[^:\\]+$' -or $_ -match '(^|/)\.\.(/|$)' })
-if ($entries.Count -eq 0 -or $bad.Count -gt 0 -or ($entries -notcontains 'scripts/vicejobs/main.lua')) {
-    Say "$Zip is not a ViceJobs package (every file in scripts/vicejobs/, with main.lua)."
+$bad = @($entries | Where-Object { $_ -notmatch '^scripts/vicelyfe/[^:\\]+$' -or $_ -match '(^|/)\.\.(/|$)' })
+if ($entries.Count -eq 0 -or $bad.Count -gt 0 -or ($entries -notcontains 'scripts/vicelyfe/main.lua')) {
+    Say "$Zip is not a ViceLyfe package (every file in scripts/vicelyfe/, with main.lua)."
     exit 1
 }
 Say "Package: $Zip ($($entries.Count) files)"
 
 # ---- payout plugin (BuckMe / cash) ---------------------------------------------------------------------------
-if (-not $Plugin) { $Plugin = Join-Path $PSScriptRoot 'ViceJobsBank.asi' }
+if (-not $Plugin) { $Plugin = Join-Path $PSScriptRoot 'ViceLyfeBank.asi' }
 if (Test-Path -LiteralPath $Plugin -PathType Leaf) {
     $Plugin = (Resolve-Path -LiteralPath $Plugin).Path
     $head = New-Object byte[] 2
@@ -54,7 +54,7 @@ if (Test-Path -LiteralPath $Plugin -PathType Leaf) {
     if ($head[0] -ne 0x4D -or $head[1] -ne 0x5A) { Say "$Plugin is not an .asi plugin (a DLL file)."; exit 1 }
     Say "Payout plugin: $Plugin"
 } else {
-    Say "No ViceJobsBank.asi next to the installer: the mod works, but earnings will not reach BuckMe or cash."
+    Say "No ViceLyfeBank.asi next to the installer: the mod works, but earnings will not reach BuckMe or cash."
     $Plugin = ''
 }
 
@@ -126,6 +126,7 @@ if (-not $NoSearch -and $ModsFolder.Count -eq 0) {
 # ---- install -------------------------------------------------------------------------------------------------
 $ok = 0
 $noMenu = @()
+$oldItems = @()
 foreach ($t in $targets.Keys) {
     if (-not (Test-Path -LiteralPath (Join-Path $t 'ViceMenu.asi'))) { $noMenu += "$t ($($targets[$t]))"; continue }
     $archive = [IO.Compression.ZipFile]::OpenRead($Zip)
@@ -137,13 +138,28 @@ foreach ($t in $targets.Keys) {
             [IO.Compression.ZipFileExtensions]::ExtractToFile($e, $dest, $true)
         }
     } finally { $archive.Dispose() }
-    Say "Installed: $(Join-Path $t 'scripts' | Join-Path -ChildPath 'vicejobs')   [$($targets[$t])]"
+    # Coming from ViceJobs: copy its save data (earnings, settings, learned roads) over once; nothing is deleted.
+    $oldDir = Join-Path (Join-Path $t 'scripts') 'vicejobs'
+    $newDir = Join-Path (Join-Path $t 'scripts') 'vicelyfe'
+    if (Test-Path -LiteralPath $oldDir -PathType Container) {
+        foreach ($f in 'save.txt', 'roads.txt', 'blip.txt') {
+            $from = Join-Path $oldDir $f
+            $to = Join-Path $newDir $f
+            if ((Test-Path -LiteralPath $from -PathType Leaf) -and -not (Test-Path -LiteralPath $to)) {
+                Copy-Item -LiteralPath $from -Destination $to
+                Say "Copied your ViceJobs $f to ViceLyfe."
+            }
+        }
+        $oldItems += $oldDir
+    }
+    if (Test-Path -LiteralPath (Join-Path $t 'ViceJobsBank.asi')) { $oldItems += (Join-Path $t 'ViceJobsBank.asi') }
+    Say "Installed: $(Join-Path $t 'scripts' | Join-Path -ChildPath 'vicelyfe')   [$($targets[$t])]"
     if ($Plugin) {
         try {
-            Copy-Item -LiteralPath $Plugin -Destination (Join-Path $t 'ViceJobsBank.asi') -Force
-            Say "Installed: $(Join-Path $t 'ViceJobsBank.asi') (payouts to BuckMe / cash)"
+            Copy-Item -LiteralPath $Plugin -Destination (Join-Path $t 'ViceLyfeBank.asi') -Force
+            Say "Installed: $(Join-Path $t 'ViceLyfeBank.asi') (payouts to BuckMe / cash)"
         } catch {
-            Say "Could not copy ViceJobsBank.asi to $t ($($_.Exception.Message)). Is the game still running? Close it, or copy the file there yourself."
+            Say "Could not copy ViceLyfeBank.asi to $t ($($_.Exception.Message)). Is the game still running? Close it, or copy the file there yourself."
         }
     }
     $ok++
@@ -156,13 +172,18 @@ if ($noMenu.Count -gt 0) {
 }
 Say ''
 if ($ok -eq 0) {
-    Say 'ViceJobs was not installed: no mods folder with ViceMenu.asi found.'
+    Say 'ViceLyfe was not installed: no mods folder with ViceMenu.asi found.'
     Say '1. Install ViceHook 0.20.0 or newer (its install.bat copies ViceHook.dll and ViceMenu.asi into the mods folder).'
-    Say '2. Run this installer again, or drag the mods folder (next to vodka.exe) onto "Install ViceJobs.bat".'
+    Say '2. Run this installer again, or drag the mods folder (next to vodka.exe) onto "Install ViceLyfe.bat".'
     exit 1
 }
-Say "Done ($ok). In game: F4 (ViceMenu) > Lua mods > ViceJobs."
-Say 'If the game is running: close it and start it again, so the ViceJobsBank.asi plugin loads.'
+if ($oldItems.Count -gt 0) {
+    Say ''
+    Say 'ViceJobs is still installed. Close the game and delete these, or ViceJobs and ViceLyfe will both run:'
+    $oldItems | ForEach-Object { Say "  $_" }
+}
+Say "Done ($ok). In game: F4 (ViceMenu) > Lua mods > ViceLyfe."
+Say 'If the game is running: close it and start it again, so the ViceLyfeBank.asi plugin loads.'
 Say 'Play: get into an ambulance, taxi, tow truck, helicopter (air ambulance) or a Volatus (VIP transfer) as the driver and honk (N, raise the landing gear in a helicopter). The game shows the GPS route.'
-Say 'Check payouts: ViceMenu > Lua mods > ViceJobs > Diagnostics > Bank plugin status / Test transfer $1.'
+Say 'Check payouts: ViceMenu > Lua mods > ViceLyfe > Diagnostics > Bank plugin status / Test transfer $1.'
 exit 0

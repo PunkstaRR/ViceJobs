@@ -11,7 +11,7 @@ permissions:
   contents: write
 jobs:
   real-host:
-    # ViceJobs in ViceMenu's real Lua host (menu/luahost.cpp), built on Linux, for each supported ViceHook.
+    # ViceLyfe in ViceMenu's real Lua host (menu/luahost.cpp), built on Linux, for each supported ViceHook.
     runs-on: ubuntu-24.04
     strategy:
       matrix:
@@ -21,7 +21,7 @@ jobs:
       - name: ViceHook Lua host ${{ matrix.vicehook }}
         run: tools/hostcheck/run.sh ${{ matrix.vicehook }}
   plugin:
-    # ViceJobsBank.asi (Windows x64) with llvm-mingw; the file protocol tests run natively.
+    # ViceLyfeBank.asi (Windows x64) with llvm-mingw; the file protocol tests run natively.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -29,8 +29,8 @@ jobs:
         run: bash bank/build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: vicejobsbank
-          path: bank/build/ViceJobsBank.asi
+          name: vicelyfebank
+          path: bank/build/ViceLyfeBank.asi
   build:
     needs: [real-host, plugin]
     runs-on: ubuntu-24.04
@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/download-artifact@v4
         with:
-          name: vicejobsbank
+          name: vicelyfebank
           path: bank/build
       - name: Lua 5.4
         run: sudo apt-get update && sudo apt-get install -y lua5.4
@@ -60,10 +60,10 @@ jobs:
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: vicejobs
+          name: vicelyfe
           path: |
             dist/*.zip
-            dist/ViceJobsBank.asi
+            dist/ViceLyfeBank.asi
             dist/SHA256SUMS.txt
       - name: Release
         if: steps.rel.outputs.publish == 'yes'
@@ -77,9 +77,9 @@ jobs:
           ## Install
 
           1. Close the game.
-          2. Download \`ViceJobs-$v-installer.zip\`, extract it and run \`Install ViceJobs.bat\` (needs [ViceHook](https://github.com/0x000NULL/vicehook/releases) 0.9.0+).
-          3. Start the game through VODKA and press F4 → Lua mods → ViceJobs.
+          2. Download \`ViceLyfe-$v-installer.zip\`, extract it and run \`Install ViceLyfe.bat\` (needs [ViceHook](https://github.com/0x000NULL/vicehook/releases) 0.9.0+).
+          3. Start the game through VODKA and press F4 → Lua mods → ViceLyfe.
 
-          Manual: extract \`vicejobs-$v.zip\` into the \`mods\` folder next to \`vodka.exe\` and put \`ViceJobsBank.asi\` next to \`ViceMenu.asi\`. Check the files against \`SHA256SUMS.txt\`.
+          Manual: extract \`vicelyfe-$v.zip\` into the \`mods\` folder next to \`vodka.exe\` and put \`ViceLyfeBank.asi\` next to \`ViceMenu.asi\`. Check the files against \`SHA256SUMS.txt\`.
           NOTES
-          gh release create "v$v" dist/*.zip dist/ViceJobsBank.asi dist/SHA256SUMS.txt --target "$GITHUB_SHA" --title "ViceJobs $v" --notes-file notes.md
+          gh release create "v$v" dist/*.zip dist/ViceLyfeBank.asi dist/SHA256SUMS.txt --target "$GITHUB_SHA" --title "ViceLyfe $v" --notes-file notes.md

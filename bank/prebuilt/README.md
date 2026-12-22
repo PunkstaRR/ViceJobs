@@ -1,7 +1,7 @@
-# Prebuilt ViceJobsBank.asi
+# Prebuilt ViceLyfeBank.asi
 
-`ViceJobsBank.asi` here is the Bank plugin from the original ViceJobs 0.7.2 release (it reports its version as 0.7.2). It is unchanged by ViceJobs 0.7.4.x. Put it in the `mods` folder next to `ViceMenu.asi`.
+`ViceLyfeBank.asi` is the Bank plugin of ViceLyfe 0.5.0, built from `bank/src` with `bank/build.sh` (llvm-mingw 20261202) on 2026-12-22. It is the plugin of ViceJobs 0.7.2 (by Picerus) with the names changed (files in `mods\scripts\vicelyfe\`, version 0.5.0); the payout code is unchanged. Put it in the `mods` folder next to `ViceMenu.asi`.
 
-SHA-256: see `ViceJobsBank.asi.sha256`.
+SHA-256: see `ViceLyfeBank.asi.sha256`. The plugin's own 27 file-protocol tests pass. To check it yourself, run `bank/build.sh` and compare `bank/build/ViceLyfeBank.asi` with this file; the build is reproducible.
 
-Rebuilt from `bank/src` with `bank/build.sh` (llvm-mingw 20261202) on 2026-12-22, the result is byte for byte identical to this file (same SHA-256), and the plugin's own 27 file-protocol tests pass. To check it yourself, run `bank/build.sh` and compare `bank/build/ViceJobsBank.asi` with this file.
+The original ViceJobs plugin (`ViceJobsBank.asi`, 0.7.2, SHA-256 `97060d88d3697cb8f4aea95ad8b2e02fe1eef217446fe8a7f8b90bb423c96621`) was verified to build byte for byte from the same sources before the rename. ViceLyfe does not use it: it reads `scripts\vicejobs\`.

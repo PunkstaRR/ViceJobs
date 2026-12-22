@@ -1,6 +1,6 @@
-// ViceJobs effects in the game: centre-screen messages and the "job done" flash through ViceHook's overlay (GTA VI has
+// ViceLyfe effects in the game: centre-screen messages and the "job done" flash through ViceHook's overlay (GTA VI has
 // no script drawing natives), sounds through winmm, the passenger's spoken lines through the game's own ambient speech,
-// and the horn key held down (ViceJobs cancels on a 3 s hold) read with ViceHook's keyboard handler and pad state.
+// and the horn key held down (ViceLyfe cancels on a 3 s hold) read with ViceHook's keyboard handler and pad state.
 #include <windows.h>
 
 #include <cmath>
@@ -51,7 +51,7 @@ void log(const char* fmt, ...) {
     va_start(ap, fmt);
     vsnprintf(buf, sizeof buf, fmt, ap);
     va_end(ap);
-    logLine((std::string("ViceJobsBank: ") + buf).c_str());
+    logLine((std::string("ViceLyfeBank: ") + buf).c_str());
 }
 
 bool fileTime(const std::wstring& path, FILETIME* out) {
@@ -308,7 +308,7 @@ void onKey(DWORD key, WORD, BYTE, BOOL, BOOL, BOOL, BOOL isUpNow) {
 }
 
 void tickHorn(uint64_t now) {
-    if (now >= g_nextSaveCheck) {  // the horn key and pad setting, from ViceJobs' save.txt when it changes
+    if (now >= g_nextSaveCheck) {  // the horn key and pad setting, from ViceLyfe' save.txt when it changes
         g_nextSaveCheck = now + 2000;
         FILETIME t;
         if (fileTime(g_dir + L"save.txt", &t) && CompareFileTime(&t, &g_saveTime) != 0) {
@@ -382,7 +382,7 @@ void run(const vjfx::Cmd& c, uint64_t now) {
         if (b.style == "fail") g_flashStart = now, g_flashColor = 0xE0303000;
     } else if (c.verb == "sound") {
         play(c.args);
-    } else if (c.verb == "delete") {  // "<a hex> <b hex>": a ped ViceJobs no longer needs, far from the player
+    } else if (c.verb == "delete") {  // "<a hex> <b hex>": a ped ViceLyfe no longer needs, far from the player
         Ent e;
         if (std::sscanf(c.args.c_str(), "%llx %llx", reinterpret_cast<unsigned long long*>(&e.a),
                         reinterpret_cast<unsigned long long*>(&e.b)) == 2)
@@ -410,7 +410,7 @@ void poll(uint64_t now) {
     g_fxTime = t;
     std::string text;
     if (!readText(g_dir + L"fx.txt", &text)) return;
-    // Numbers lower than the newest seen: ViceJobs started over (a Lua reload with an older fx.txt). Only its
+    // Numbers lower than the newest seen: ViceLyfe started over (a Lua reload with an older fx.txt). Only its
     // newest command is taken, not the whole file again.
     const uint64_t top = vjfx::maxSeq(text);
     if (top && top < g_lastSeq) {
@@ -525,7 +525,7 @@ void draw(uint64_t now) {
 
 }  // namespace
 
-// lang.txt for ViceJobs: VODKA's language (launcher-config.json in %APPDATA%\\app.skuza.vodka) and Windows'.
+// lang.txt for ViceLyfe: VODKA's language (launcher-config.json in %APPDATA%\\app.skuza.vodka) and Windows'.
 void writeLanguage() {
     std::string launcher, json;
     wchar_t appdata[MAX_PATH] = {};

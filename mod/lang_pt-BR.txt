@@ -1,4 +1,4 @@
-# ViceJobs translation: pt-BR. Each line: English text<TAB>translation. Keep %s, %d, %.1f in the same order.
+# ViceLyfe translation: pt-BR. Each line: English text<TAB>translation. Keep %s, %d, %.1f in the same order.
 near: 	perto de: 
 nearby street	rua próxima
 Ambulance	Ambulância
@@ -71,14 +71,14 @@ Wait for a call from dispatch.	Aguarde um chamado da central.
 Hold the horn for 3 s to stop.	Segure a buzina por 3 s para encerrar.
 JOBS UNAVAILABLE	TRABALHOS INDISPONÍVEIS
 while you are wanted by the police	enquanto você é procurado pela polícia
-[ViceJobs] Get into an ambulance or a taxi as the driver.	[ViceJobs] Entre em uma ambulância ou táxi como motorista.
-[ViceJobs] This is the civilian version of the car. Fares only in a taxi with a TAXI sign on the roof (Stanier G2, Minivan).	[ViceJobs] Esta é a versão civil do carro. Corridas só em táxi com placa TAXI no teto (Stanier G2, Minivan).
-[ViceJobs] Jobs: an ambulance, a taxi with a TAXI sign on the roof (Stanier G2, Minivan) or a tow truck.	[ViceJobs] Trabalhos: ambulância, táxi com placa TAXI no teto (Stanier G2, Minivan) ou guincho.
+[ViceLyfe] Get into an ambulance or a taxi as the driver.	[ViceLyfe] Entre em uma ambulância ou táxi como motorista.
+[ViceLyfe] This is the civilian version of the car. Fares only in a taxi with a TAXI sign on the roof (Stanier G2, Minivan).	[ViceLyfe] Esta é a versão civil do carro. Corridas só em táxi com placa TAXI no teto (Stanier G2, Minivan).
+[ViceLyfe] Jobs: an ambulance, a taxi with a TAXI sign on the roof (Stanier G2, Minivan) or a tow truck.	[ViceLyfe] Trabalhos: ambulância, táxi com placa TAXI no teto (Stanier G2, Minivan) ou guincho.
 Dispatch: no jobs	Central: nenhum trabalho
 You are wanted by the police.	Você é procurado pela polícia.
 Dispatch is holding calls	A central suspendeu os chamados
 you are wanted	você é procurado
-[ViceJobs] You have no job or shift.	[ViceJobs] Você não tem trabalho nem turno.
+[ViceLyfe] You have no job or shift.	[ViceLyfe] Você não tem trabalho nem turno.
 [Test] The ped sat in seat %d after %.1f s (TASK_ENTER_VEHICLE works).	[Test] O personagem sentou no assento %d após %.1f s (TASK_ENTER_VEHICLE funciona).
 [Test] The ped did not get in within 22 s: moving them inside (SET_PED_INTO_VEHICLE).	[Test] O personagem não entrou em 22 s: colocando-o dentro (SET_PED_INTO_VEHICLE).
 [Test] The ped gets out.	[Test] O personagem desce.
@@ -105,19 +105,19 @@ cash and BuckMe	dinheiro e BuckMe
 [Bank] The wallet reached $20,000 (game limit): the rest went to BuckMe.	[Bank] A carteira chegou a $20.000 (limite do jogo): o resto foi para o BuckMe.
 [Bank] The wallet reached $20,000 (game limit), and BuckMe did not accept the rest.	[Bank] A carteira chegou a $20.000 (limite do jogo) e o BuckMe não aceitou o resto.
 [Bank] Transfer %s failed: %s. You can retry it in the menu (Diagnostics).	[Bank] A transferência %s falhou: %s. Você pode repeti-la no menu (Diagnóstico).
-[Bank] The ViceJobsBank.asi plugin is not running: %s is waiting to be paid. Install it with the ViceJobs installer.	[Bank] O plugin ViceJobsBank.asi não está funcionando: %s aguarda pagamento. Instale-o com o instalador do ViceJobs.
+[Bank] The ViceLyfeBank.asi plugin is not running: %s is waiting to be paid. Install it with the ViceLyfe installer.	[Bank] O plugin ViceLyfeBank.asi não está funcionando: %s aguarda pagamento. Instale-o com o instalador do ViceLyfe.
  +%s waiting	 +%s aguardando
 , %d failed	, %d falhas
 Payouts off: no plugin	Pagamentos off: sem plugin
 Payouts: waiting	Pagamentos: aguardando
 Payouts: inactive	Pagamentos: inativos
 BuckMe %s, cash %s	BuckMe %s, dinheiro %s
-[Bank] The ViceJobsBank.asi plugin is not running (no fresh bank_status.txt). It should be in the mods folder next to ViceMenu.asi.	[Bank] O plugin ViceJobsBank.asi não está funcionando (sem bank_status.txt recente). Ele deve ficar na pasta mods ao lado do ViceMenu.asi.
+[Bank] The ViceLyfeBank.asi plugin is not running (no fresh bank_status.txt). It should be in the mods folder next to ViceMenu.asi.	[Bank] O plugin ViceLyfeBank.asi não está funcionando (sem bank_status.txt recente). Ele deve ficar na pasta mods ao lado do ViceMenu.asi.
 [Bank] Plugin %s: %s%s | BuckMe %s, cash %s, cash payouts: %s	[Bank] Plugin %s: %s%s | BuckMe %s, dinheiro %s, pagamento em dinheiro: %s
 yes	sim
 no	não
 [Bank] Waiting %d (%s), failed %d, paid in total %s.	[Bank] Aguardando %d (%s), falhas %d, pago no total %s.
-ViceJobs: key %s does not work in ViceMenu; keeping N	ViceJobs: a tecla %s não funciona no ViceMenu; fica N
+ViceLyfe: key %s does not work in ViceMenu; keeping N	ViceLyfe: a tecla %s não funciona no ViceMenu; fica N
 On duty: %s, waiting	Em serviço: %s, aguardando
 Free: honk in a job vehicle	Livre: buzine no veículo
 connecting to dispatch	conectando à central
@@ -129,12 +129,12 @@ towing to the impound lot	rebocando ao pátio
 driving to the hospital	indo ao hospital
 driving to the destination	indo ao destino
 passenger getting out	passageiro descendo
-[ViceJobs] Get out of the vehicle first.	[ViceJobs] Saia do veículo primeiro.
-[ViceJobs] ViceMenu does not know this vehicle.	[ViceJobs] O ViceMenu não conhece este veículo.
-[ViceJobs] The game did not create the vehicle (details in ViceHook.log).	[ViceJobs] O jogo não criou o veículo (detalhes em ViceHook.log).
+[ViceLyfe] Get out of the vehicle first.	[ViceLyfe] Saia do veículo primeiro.
+[ViceLyfe] ViceMenu does not know this vehicle.	[ViceLyfe] O ViceMenu não conhece este veículo.
+[ViceLyfe] The game did not create the vehicle (details in ViceHook.log).	[ViceLyfe] O jogo não criou o veículo (detalhes em ViceHook.log).
 Version	Versão
-[ViceJobs] No hospital is closer than 600 m (nearest: %s).	[ViceJobs] Nenhum hospital está a menos de 600 m (mais próximo: %s).
-[ViceJobs] Drop-off saved: %s (15 m radius).	[ViceJobs] Entrada salva: %s (raio de 15 m).
+[ViceLyfe] No hospital is closer than 600 m (nearest: %s).	[ViceLyfe] Nenhum hospital está a menos de 600 m (mais próximo: %s).
+[ViceLyfe] Drop-off saved: %s (15 m radius).	[ViceLyfe] Entrada salva: %s (raio de 15 m).
 [Diagnostics] You are not in a vehicle.	[Diagnóstico] Você não está em um veículo.
 [Diagnostics] Model %s (0x%X), type: %s, driver: %s	[Diagnóstico] Modelo %s (0x%X), tipo: %s, motorista: %s
 none	nenhum
@@ -152,12 +152,12 @@ incomplete	incompleta
 [Diagnostics] The waypoint did not work (details in ViceHook.log).	[Diagnóstico] O waypoint não funcionou (detalhes em ViceHook.log).
 not working	não funciona
 [Diagnostics] Report saved in ViceHook.log.	[Diagnóstico] Relatório salvo em ViceHook.log.
-ViceJobs: settings	ViceJobs: configurações
-ViceJobs: ambulance	ViceJobs: ambulância
-ViceJobs: taxi	ViceJobs: táxi
-ViceJobs: tow truck	ViceJobs: guincho
-ViceJobs: recent jobs	ViceJobs: últimos trabalhos
-ViceJobs: diagnostics	ViceJobs: diagnóstico
+ViceLyfe: settings	ViceLyfe: configurações
+ViceLyfe: ambulance	ViceLyfe: ambulância
+ViceLyfe: taxi	ViceLyfe: táxi
+ViceLyfe: tow truck	ViceLyfe: guincho
+ViceLyfe: recent jobs	ViceLyfe: últimos trabalhos
+ViceLyfe: diagnostics	ViceLyfe: diagnóstico
 %g mi	%g milhas
 Pay multiplier	Multiplicador de ganhos
 Earned: %s	Ganho: %s
@@ -208,7 +208,7 @@ GPS route test	Teste de rota GPS
 Blip test	Teste de marcador
 Passenger test	Teste de passageiro
 Banner and sound test	Teste de texto e som
-[Diagnostics] An old ViceJobsBank plugin is running (%s): restart the game to load the new one.	[Diagnóstico] Um plugin ViceJobsBank antigo está rodando (%s): reinicie o jogo para carregar o novo.
+[Diagnostics] An old ViceLyfeBank plugin is running (%s): restart the game to load the new one.	[Diagnóstico] Um plugin ViceLyfeBank antigo está rodando (%s): reinicie o jogo para carregar o novo.
 On-screen banner test	Teste de texto na tela
 Passenger voice test	Teste de voz do passageiro
 [Diagnostics] Get into a vehicle with a passenger.	[Diagnóstico] Entre em um veículo com um passageiro.
@@ -219,10 +219,10 @@ Door test (next door)	Teste de portas
 [Diagnostics] Door %d open.	[Diagnóstico] Porta %d aberta.
 Clear learned roads	Apagar estradas memorizadas
 [Diagnostics] Learned roads cleared.	[Diagnóstico] Estradas memorizadas apagadas.
-ViceJobs: error (details in ViceHook.log): 	ViceJobs: erro (detalhes em ViceHook.log): 
-ViceJobs: too many errors, mod paused. Send ViceHook.log to the author; Reload Lua mods will start it again.	ViceJobs: erros demais, mod pausado. Envie o ViceHook.log ao autor; Reload Lua mods o inicia de novo.
-[Bank] Earnings from ViceJobs 0.1.0 (%s) go to %s.	[Bank] Os ganhos do ViceJobs 0.1.0 (%s) vão para %s.
-ViceJobs %s: honk (%s) in an ambulance or a taxi to start jobs.	ViceJobs %s: buzine (%s) em uma ambulância ou táxi para ligar os trabalhos.
+ViceLyfe: error (details in ViceHook.log): 	ViceLyfe: erro (detalhes em ViceHook.log): 
+ViceLyfe: too many errors, mod paused. Send ViceHook.log to the author; Reload Lua mods will start it again.	ViceLyfe: erros demais, mod pausado. Envie o ViceHook.log ao autor; Reload Lua mods o inicia de novo.
+[Bank] Earnings from ViceLyfe 0.1.0 (%s) go to %s.	[Bank] Os ganhos do ViceLyfe 0.1.0 (%s) vão para %s.
+ViceLyfe %s: honk (%s) in an ambulance or a taxi to start jobs.	ViceLyfe %s: buzine (%s) em uma ambulância ou táxi para ligar os trabalhos.
 Road accident, driver with a head injury	Acidente de trânsito, motorista com ferimento na cabeça
 Pedestrian hit by a car	Pedestre atropelado
 Person collapsed on the sidewalk	Desmaio na calçada

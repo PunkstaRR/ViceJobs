@@ -1,6 +1,6 @@
--- Every test named in docs/REQUIREMENTS.md must exist in tests/test_vicejobs.lua.
+-- Every test named in docs/REQUIREMENTS.md must exist in tests/test_vicelyfe.lua.
 local function read(p) local f = assert(io.open(p, "rb")) local s = f:read("a") f:close() return s end
-local tests = read("tests/test_vicejobs.lua")
+local tests = read("tests/test_vicelyfe.lua")
 local doc = read("docs/REQUIREMENTS.md")
 local bad, n = 0, 0
 for line in doc:gmatch("[^\n]+") do

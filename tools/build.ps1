@@ -1,10 +1,10 @@
-# Builds ViceJobs' release files into dist\ (Windows PowerShell 5.1 or PowerShell 7, Windows or Linux):
-#   dist\vicejobs-<version>.zip            the Lua mod: every file under scripts/vicejobs/, the layout ViceMenu reads
+# Builds ViceLyfe' release files into dist\ (Windows PowerShell 5.1 or PowerShell 7, Windows or Linux):
+#   dist\vicelyfe-<version>.zip            the Lua mod: every file under scripts/vicelyfe/, the layout ViceMenu reads
 #                                          (beside ViceMenu.asi) and ViceHook's installer takes (install.bat -Mod <zip>)
-#   dist\ViceJobsBank.asi                  the payout plugin (built by bank/build.sh), for the mods folder
-#   dist\ViceJobs-<version>-installer.zip the one-click installer (Install ViceJobs.bat) with both inside
+#   dist\ViceLyfeBank.asi                  the payout plugin (built by bank/build.sh), for the mods folder
+#   dist\ViceLyfe-<version>-installer.zip the one-click installer (Install ViceLyfe.bat) with both inside
 # Runs the offline tests first (tools/test.lua, then tools/fuzz.lua with -Fuzz seeds) with a Lua 5.4.
-#   pwsh tools/build.ps1 [-Lua lua5.4] [-SkipTests] [-Fuzz 10] [-Plugin bank/build/ViceJobsBank.asi] [-NoPlugin]
+#   pwsh tools/build.ps1 [-Lua lua5.4] [-SkipTests] [-Fuzz 10] [-Plugin bank/build/ViceLyfeBank.asi] [-NoPlugin]
 [CmdletBinding()]
 param([string]$Lua = 'lua', [switch]$SkipTests, [int]$Fuzz = 10, [string]$Plugin = '', [switch]$NoPlugin)
 $ErrorActionPreference = 'Stop'
@@ -23,7 +23,7 @@ if ($luaText -notmatch "local VERSION = `"$([regex]::Escape($version))`"") { thr
 $pluginText = Get-Content -LiteralPath (Join-Path $root 'bank/src/plugin.cpp') -Raw
 if ($pluginText -notmatch "kVersion = `"$([regex]::Escape($version))`"") { throw "bank/src/plugin.cpp's kVersion is not $version (manifest.ini)" }
 if (-not $NoPlugin) {
-    if (-not $Plugin) { $Plugin = Join-Path $root 'bank/build/ViceJobsBank.asi' }
+    if (-not $Plugin) { $Plugin = Join-Path $root 'bank/build/ViceLyfeBank.asi' }
     if (-not (Test-Path -LiteralPath $Plugin -PathType Leaf)) { throw "No ${Plugin}: build it with bank/build.sh, or give -NoPlugin" }
     $Plugin = (Resolve-Path -LiteralPath $Plugin).Path
 }
@@ -68,20 +68,20 @@ try {
 } finally { $zip.Dispose() }
 
 # 2. The plugin, as the mods folder takes it.
-$pluginOut = Join-Path $dist 'ViceJobsBank.asi'
+$pluginOut = Join-Path $dist 'ViceLyfeBank.asi'
 if (Test-Path -LiteralPath $pluginOut) { Remove-Item -LiteralPath $pluginOut }
 if ($Plugin) { Copy-Item -LiteralPath $Plugin -Destination $pluginOut }
 
 # 3. The installer zip: one folder with the .bat, the script, the mod zip, the plugin and the docs.
-$top = "ViceJobs-$version"
-$instZip = Join-Path $dist "ViceJobs-$version-installer.zip"
+$top = "ViceLyfe-$version"
+$instZip = Join-Path $dist "ViceLyfe-$version-installer.zip"
 if (Test-Path -LiteralPath $instZip) { Remove-Item -LiteralPath $instZip }
 $zip = [IO.Compression.ZipFile]::Open($instZip, 'Create')
 try {
-    Add-File $zip (Join-Path $root 'installer/Install ViceJobs.bat') "$top/Install ViceJobs.bat"
-    Add-File $zip (Join-Path $root 'installer/install-vicejobs.ps1') "$top/install-vicejobs.ps1"
+    Add-File $zip (Join-Path $root 'installer/Install ViceLyfe.bat') "$top/Install ViceLyfe.bat"
+    Add-File $zip (Join-Path $root 'installer/install-vicelyfe.ps1') "$top/install-vicelyfe.ps1"
     Add-File $zip $modZip "$top/$id-$version.zip"
-    if ($Plugin) { Add-File $zip $Plugin "$top/ViceJobsBank.asi" }
+    if ($Plugin) { Add-File $zip $Plugin "$top/ViceLyfeBank.asi" }
     foreach ($doc in 'README.md', 'LICENSE', 'NOTICE.md') { Add-File $zip (Join-Path $root $doc) "$top/$doc" }
 } finally { $zip.Dispose() }
 

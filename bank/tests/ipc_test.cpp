@@ -1,5 +1,5 @@
 #include <cmath>
-// The file protocol between ViceJobs (Lua) and ViceJobsBank, natively on Linux: g++ -std=c++17 tests/ipc_test.cpp
+// The file protocol between ViceLyfe (Lua) and ViceLyfeBank, natively on Linux: g++ -std=c++17 tests/ipc_test.cpp
 #include <cstdio>
 #include <string>
 

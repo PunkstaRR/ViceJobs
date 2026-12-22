@@ -1,8 +1,8 @@
-# Third-party material in ViceJobs
+# Third-party material in ViceLyfe
 
 - **tools/fake-game.lua, tools/natives.lua, tools/test.lua, tools/package.ps1**: from ViceHook's `template-lua`
   (https://github.com/0x000NULL/vicehook), MIT License, Copyright (c) 2026 Ethan Aldrich (full text in
-  `tools/LICENSE-vicehook-template`). ViceJobs changed `fake-game.lua` in one place: `fake.load` keeps the mod's
+  `tools/LICENSE-vicehook-template`). ViceLyfe changed `fake-game.lua` in one place: `fake.load` keeps the mod's
   global table in `fake.env` for the tests. `natives.lua` lists GTA VI natives from the ScriptHook VI NativeDB
   (CC BY 4.0), as ViceHook ships it.
 - **bank/src/bank_game.c**: a port to C of Kerosene's `src/wallet.cpp` (https://github.com/ACDevkit/Kerosene), MIT
@@ -12,7 +12,7 @@
   worldsmith contributors, GPL-3.0-or-later) for the method of paying through the game's transaction call, with
   addresses found by woxa99. Only that method is theirs: the code ported here is Kerosene's own, MIT.
 - **bank/sdk/** (`main.h`, `types.h`, `ViceHook.lib`): ViceHook's plugin SDK, MIT License, Copyright (c) 2026 Ethan
-  Aldrich (`bank/sdk/LICENSE-ViceHook`). `ViceJobsBank.asi` is built with llvm-mingw (https://github.com/mstorsjo/llvm-mingw)
+  Aldrich (`bank/sdk/LICENSE-ViceHook`). `ViceLyfeBank.asi` is built with llvm-mingw (https://github.com/mstorsjo/llvm-mingw)
   and links its runtime statically: LLVM libc++, libc++abi and libunwind (Apache-2.0 WITH LLVM-exception) and the
   mingw-w64 runtime (ZPL-2.1 and public domain).
 - **Hospital positions in mod/main.lua**: the game's own place table of 1.0.2.1 ("Hospital St. Vitus", "Tratamento
@@ -39,7 +39,7 @@
 - **The sidewalk query** (`PATHFIND::GET_SAFE_COORD_FOR_PED` 0x75BE663549E37178, its arguments for build 1.0.2.1):
   from ViceHook's native table (MIT).
 - **The language list and where VODKA keeps its language** (`launcher-config.json`, `"language"`): from VODKA by
-  skuza (https://github.com/skuza-oss/vodka). The translations in `mod/lang_*.txt` are ViceJobs' own.
+  skuza (https://github.com/skuza-oss/vodka). The translations in `mod/lang_*.txt` are ViceLyfe' own.
 
-GTA VI, Grand Theft Auto and their logos are trademarks of Take-Two Interactive Software. ViceJobs is not affiliated
+GTA VI, Grand Theft Auto and their logos are trademarks of Take-Two Interactive Software. ViceLyfe is not affiliated
 with or endorsed by Take-Two or Rockstar Games and contains no game files.

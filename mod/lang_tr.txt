@@ -1,4 +1,4 @@
-# ViceJobs translation: tr. Each line: English text<TAB>translation. Keep %s, %d, %.1f in the same order.
+# ViceLyfe translation: tr. Each line: English text<TAB>translation. Keep %s, %d, %.1f in the same order.
 near: 	yakın: 
 nearby street	yakındaki sokak
 Ambulance	Ambulans
@@ -71,14 +71,14 @@ Wait for a call from dispatch.	Merkezden çağrı bekle.
 Hold the horn for 3 s to stop.	Bitirmek için korneyi 3 sn basılı tut.
 JOBS UNAVAILABLE	İŞLER KULLANILAMIYOR
 while you are wanted by the police	polis seni ararken
-[ViceJobs] Get into an ambulance or a taxi as the driver.	[ViceJobs] Ambulansa veya taksiye sürücü olarak bin.
-[ViceJobs] This is the civilian version of the car. Fares only in a taxi with a TAXI sign on the roof (Stanier G2, Minivan).	[ViceJobs] Bu aracın sivil sürümü. Yolculuklar sadece tavanında TAXI tabelası olan takside (Stanier G2, Minivan).
-[ViceJobs] Jobs: an ambulance, a taxi with a TAXI sign on the roof (Stanier G2, Minivan) or a tow truck.	[ViceJobs] İşler: ambulans, tavanında TAXI tabelası olan taksi (Stanier G2, Minivan) veya çekici.
+[ViceLyfe] Get into an ambulance or a taxi as the driver.	[ViceLyfe] Ambulansa veya taksiye sürücü olarak bin.
+[ViceLyfe] This is the civilian version of the car. Fares only in a taxi with a TAXI sign on the roof (Stanier G2, Minivan).	[ViceLyfe] Bu aracın sivil sürümü. Yolculuklar sadece tavanında TAXI tabelası olan takside (Stanier G2, Minivan).
+[ViceLyfe] Jobs: an ambulance, a taxi with a TAXI sign on the roof (Stanier G2, Minivan) or a tow truck.	[ViceLyfe] İşler: ambulans, tavanında TAXI tabelası olan taksi (Stanier G2, Minivan) veya çekici.
 Dispatch: no jobs	Merkez: iş yok
 You are wanted by the police.	Polis seni arıyor.
 Dispatch is holding calls	Merkez çağrıları bekletiyor
 you are wanted	aranıyorsun
-[ViceJobs] You have no job or shift.	[ViceJobs] İşin veya vardiyan yok.
+[ViceLyfe] You have no job or shift.	[ViceLyfe] İşin veya vardiyan yok.
 [Test] The ped sat in seat %d after %.1f s (TASK_ENTER_VEHICLE works).	[Test] Karakter %d numaralı koltuğa %.1f sn sonra oturdu (TASK_ENTER_VEHICLE çalışıyor).
 [Test] The ped did not get in within 22 s: moving them inside (SET_PED_INTO_VEHICLE).	[Test] Karakter 22 sn içinde binmedi: içeri taşınıyor (SET_PED_INTO_VEHICLE).
 [Test] The ped gets out.	[Test] Karakter iniyor.
@@ -105,19 +105,19 @@ cash and BuckMe	nakit ve BuckMe
 [Bank] The wallet reached $20,000 (game limit): the rest went to BuckMe.	[Bank] Cüzdan $20.000'a ulaştı (oyun sınırı): kalanı BuckMe'ye gitti.
 [Bank] The wallet reached $20,000 (game limit), and BuckMe did not accept the rest.	[Bank] Cüzdan $20.000'a ulaştı (oyun sınırı) ve BuckMe kalanı kabul etmedi.
 [Bank] Transfer %s failed: %s. You can retry it in the menu (Diagnostics).	[Bank] %s transferi başarısız: %s. Menüden tekrar deneyebilirsin (Tanılama).
-[Bank] The ViceJobsBank.asi plugin is not running: %s is waiting to be paid. Install it with the ViceJobs installer.	[Bank] ViceJobsBank.asi eklentisi çalışmıyor: %s ödeme bekliyor. ViceJobs yükleyicisiyle kur.
+[Bank] The ViceLyfeBank.asi plugin is not running: %s is waiting to be paid. Install it with the ViceLyfe installer.	[Bank] ViceLyfeBank.asi eklentisi çalışmıyor: %s ödeme bekliyor. ViceLyfe yükleyicisiyle kur.
  +%s waiting	 +%s bekliyor
 , %d failed	, %d başarısız
 Payouts off: no plugin	Ödemeler kapalı: eklenti yok
 Payouts: waiting	Ödemeler: bekliyor
 Payouts: inactive	Ödemeler: etkin değil
 BuckMe %s, cash %s	BuckMe %s, nakit %s
-[Bank] The ViceJobsBank.asi plugin is not running (no fresh bank_status.txt). It should be in the mods folder next to ViceMenu.asi.	[Bank] ViceJobsBank.asi eklentisi çalışmıyor (güncel bank_status.txt yok). mods klasöründe ViceMenu.asi'nin yanında olmalı.
+[Bank] The ViceLyfeBank.asi plugin is not running (no fresh bank_status.txt). It should be in the mods folder next to ViceMenu.asi.	[Bank] ViceLyfeBank.asi eklentisi çalışmıyor (güncel bank_status.txt yok). mods klasöründe ViceMenu.asi'nin yanında olmalı.
 [Bank] Plugin %s: %s%s | BuckMe %s, cash %s, cash payouts: %s	[Bank] Eklenti %s: %s%s | BuckMe %s, nakit %s, nakit ödeme: %s
 yes	evet
 no	hayır
 [Bank] Waiting %d (%s), failed %d, paid in total %s.	[Bank] Bekleyen %d (%s), başarısız %d, toplam ödenen %s.
-ViceJobs: key %s does not work in ViceMenu; keeping N	ViceJobs: %s tuşu ViceMenu'de çalışmıyor; N kalıyor
+ViceLyfe: key %s does not work in ViceMenu; keeping N	ViceLyfe: %s tuşu ViceMenu'de çalışmıyor; N kalıyor
 On duty: %s, waiting	Vardiyada: %s, bekleniyor
 Free: honk in a job vehicle	Boşta: iş aracında korna
 connecting to dispatch	merkeze bağlanılıyor
@@ -129,12 +129,12 @@ towing to the impound lot	otoparka çekiliyor
 driving to the hospital	hastaneye gidiliyor
 driving to the destination	hedefe gidiliyor
 passenger getting out	yolcu iniyor
-[ViceJobs] Get out of the vehicle first.	[ViceJobs] Önce araçtan in.
-[ViceJobs] ViceMenu does not know this vehicle.	[ViceJobs] ViceMenu bu aracı tanımıyor.
-[ViceJobs] The game did not create the vehicle (details in ViceHook.log).	[ViceJobs] Oyun aracı oluşturmadı (ayrıntılar ViceHook.log içinde).
+[ViceLyfe] Get out of the vehicle first.	[ViceLyfe] Önce araçtan in.
+[ViceLyfe] ViceMenu does not know this vehicle.	[ViceLyfe] ViceMenu bu aracı tanımıyor.
+[ViceLyfe] The game did not create the vehicle (details in ViceHook.log).	[ViceLyfe] Oyun aracı oluşturmadı (ayrıntılar ViceHook.log içinde).
 Version	Sürüm
-[ViceJobs] No hospital is closer than 600 m (nearest: %s).	[ViceJobs] 600 m'den yakın hastane yok (en yakın: %s).
-[ViceJobs] Drop-off saved: %s (15 m radius).	[ViceJobs] Giriş kaydedildi: %s (15 m yarıçap).
+[ViceLyfe] No hospital is closer than 600 m (nearest: %s).	[ViceLyfe] 600 m'den yakın hastane yok (en yakın: %s).
+[ViceLyfe] Drop-off saved: %s (15 m radius).	[ViceLyfe] Giriş kaydedildi: %s (15 m yarıçap).
 [Diagnostics] You are not in a vehicle.	[Tanılama] Bir araçta değilsin.
 [Diagnostics] Model %s (0x%X), type: %s, driver: %s	[Tanılama] Model %s (0x%X), tür: %s, sürücü: %s
 none	yok
@@ -152,12 +152,12 @@ incomplete	eksik
 [Diagnostics] The waypoint did not work (details in ViceHook.log).	[Tanılama] Yol noktası çalışmadı (ayrıntılar ViceHook.log içinde).
 not working	çalışmıyor
 [Diagnostics] Report saved in ViceHook.log.	[Tanılama] Rapor ViceHook.log dosyasına kaydedildi.
-ViceJobs: settings	ViceJobs: ayarlar
-ViceJobs: ambulance	ViceJobs: ambulans
-ViceJobs: taxi	ViceJobs: taksi
-ViceJobs: tow truck	ViceJobs: çekici
-ViceJobs: recent jobs	ViceJobs: son işler
-ViceJobs: diagnostics	ViceJobs: tanılama
+ViceLyfe: settings	ViceLyfe: ayarlar
+ViceLyfe: ambulance	ViceLyfe: ambulans
+ViceLyfe: taxi	ViceLyfe: taksi
+ViceLyfe: tow truck	ViceLyfe: çekici
+ViceLyfe: recent jobs	ViceLyfe: son işler
+ViceLyfe: diagnostics	ViceLyfe: tanılama
 %g mi	%g mil
 Pay multiplier	Kazanç çarpanı
 Earned: %s	Kazanılan: %s
@@ -208,7 +208,7 @@ GPS route test	GPS rota testi
 Blip test	İşaret testi
 Passenger test	Yolcu testi
 Banner and sound test	Yazı ve ses testi
-[Diagnostics] An old ViceJobsBank plugin is running (%s): restart the game to load the new one.	[Tanılama] Eski bir ViceJobsBank eklentisi çalışıyor (%s): yenisini yüklemek için oyunu yeniden başlat.
+[Diagnostics] An old ViceLyfeBank plugin is running (%s): restart the game to load the new one.	[Tanılama] Eski bir ViceLyfeBank eklentisi çalışıyor (%s): yenisini yüklemek için oyunu yeniden başlat.
 On-screen banner test	Ekran yazısı testi
 Passenger voice test	Yolcu sesi testi
 [Diagnostics] Get into a vehicle with a passenger.	[Tanılama] Yolcusu olan bir araca bin.
@@ -219,10 +219,10 @@ Door test (next door)	Kapı testi (sonraki)
 [Diagnostics] Door %d open.	[Tanılama] Kapı %d açık.
 Clear learned roads	Hatırlanan yolları sil
 [Diagnostics] Learned roads cleared.	[Tanılama] Hatırlanan yollar silindi.
-ViceJobs: error (details in ViceHook.log): 	ViceJobs: hata (ayrıntılar ViceHook.log içinde): 
-ViceJobs: too many errors, mod paused. Send ViceHook.log to the author; Reload Lua mods will start it again.	ViceJobs: çok fazla hata, mod duraklatıldı. ViceHook.log'u yazara gönder; Reload Lua mods onu yeniden başlatır.
-[Bank] Earnings from ViceJobs 0.1.0 (%s) go to %s.	[Bank] ViceJobs 0.1.0 kazançları (%s) şuraya gidiyor: %s.
-ViceJobs %s: honk (%s) in an ambulance or a taxi to start jobs.	ViceJobs %s: işleri başlatmak için ambulansta veya takside korna çal (%s).
+ViceLyfe: error (details in ViceHook.log): 	ViceLyfe: hata (ayrıntılar ViceHook.log içinde): 
+ViceLyfe: too many errors, mod paused. Send ViceHook.log to the author; Reload Lua mods will start it again.	ViceLyfe: çok fazla hata, mod duraklatıldı. ViceHook.log'u yazara gönder; Reload Lua mods onu yeniden başlatır.
+[Bank] Earnings from ViceLyfe 0.1.0 (%s) go to %s.	[Bank] ViceLyfe 0.1.0 kazançları (%s) şuraya gidiyor: %s.
+ViceLyfe %s: honk (%s) in an ambulance or a taxi to start jobs.	ViceLyfe %s: işleri başlatmak için ambulansta veya takside korna çal (%s).
 Road accident, driver with a head injury	Trafik kazası, kafasından yaralı sürücü
 Pedestrian hit by a car	Yayaya araç çarptı
 Person collapsed on the sidewalk	Kaldırımda fenalaşma

@@ -1,5 +1,5 @@
 -- fake-game.lua: ViceHook's Lua API without the game, for testing a mod offline with stock Lua 5.4.
--- (From ViceHook's template-lua, MIT; ViceJobs adds fake.env, the mod's global table, in fake.load.)
+-- (From ViceHook's template-lua, MIT; ViceLyfe adds fake.env, the mod's global table, in fake.load.)
 --
 -- Every function of `vh` (ViceHook's docs/lua-api.md) is here, with the same checks: native names come from
 -- tools/natives.lua (the list ViceHook was built with), file names must be plain names in the mod's folder, and the
@@ -328,7 +328,7 @@ function fake.load(dir)
   end
   fake.mod = mod
   local text = assert(readFile(dir .. "/main.lua"), "no " .. dir .. "/main.lua")
-  fake.env = sandbox(api())  -- ViceJobs: tests read the mod's globals (VICEJOBS) through fake.env
+  fake.env = sandbox(api())  -- ViceLyfe: tests read the mod's globals (VICELYFE) through fake.env
   local chunk = assert(load(text, "@" .. dir .. "/main.lua", "t", fake.env))
   chunk()
 end

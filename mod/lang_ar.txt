@@ -1,4 +1,4 @@
-# ViceJobs translation: ar. Each line: English text<TAB>translation. Keep %s, %d, %.1f in the same order.
+# ViceLyfe translation: ar. Each line: English text<TAB>translation. Keep %s, %d, %.1f in the same order.
 near: 	قرب: 
 nearby street	شارع قريب
 Ambulance	إسعاف
@@ -71,14 +71,14 @@ Wait for a call from dispatch.	انتظر بلاغًا من المركز.
 Hold the horn for 3 s to stop.	اضغط البوق 3 ث للإنهاء.
 JOBS UNAVAILABLE	المهام غير متاحة
 while you are wanted by the police	ما دامت الشرطة تطاردك
-[ViceJobs] Get into an ambulance or a taxi as the driver.	[ViceJobs] اركب إسعافًا أو تاكسي كسائق.
-[ViceJobs] This is the civilian version of the car. Fares only in a taxi with a TAXI sign on the roof (Stanier G2, Minivan).	[ViceJobs] هذه النسخة المدنية من السيارة. الرحلات فقط في تاكسي عليه لافتة TAXI على السقف (Stanier G2، Minivan).
-[ViceJobs] Jobs: an ambulance, a taxi with a TAXI sign on the roof (Stanier G2, Minivan) or a tow truck.	[ViceJobs] المهام: إسعاف، تاكسي عليه لافتة TAXI على السقف (Stanier G2، Minivan) أو شاحنة سحب.
+[ViceLyfe] Get into an ambulance or a taxi as the driver.	[ViceLyfe] اركب إسعافًا أو تاكسي كسائق.
+[ViceLyfe] This is the civilian version of the car. Fares only in a taxi with a TAXI sign on the roof (Stanier G2, Minivan).	[ViceLyfe] هذه النسخة المدنية من السيارة. الرحلات فقط في تاكسي عليه لافتة TAXI على السقف (Stanier G2، Minivan).
+[ViceLyfe] Jobs: an ambulance, a taxi with a TAXI sign on the roof (Stanier G2, Minivan) or a tow truck.	[ViceLyfe] المهام: إسعاف، تاكسي عليه لافتة TAXI على السقف (Stanier G2، Minivan) أو شاحنة سحب.
 Dispatch: no jobs	المركز: لا مهام
 You are wanted by the police.	الشرطة تطاردك.
 Dispatch is holding calls	المركز يوقف البلاغات
 you are wanted	أنت مطلوب
-[ViceJobs] You have no job or shift.	[ViceJobs] ليست لديك مهمة ولا مناوبة.
+[ViceLyfe] You have no job or shift.	[ViceLyfe] ليست لديك مهمة ولا مناوبة.
 [Test] The ped sat in seat %d after %.1f s (TASK_ENTER_VEHICLE works).	[Test] جلست الشخصية في المقعد %d بعد %.1f ث (TASK_ENTER_VEHICLE يعمل).
 [Test] The ped did not get in within 22 s: moving them inside (SET_PED_INTO_VEHICLE).	[Test] لم تركب الشخصية خلال 22 ث: أنقلها إلى الداخل (SET_PED_INTO_VEHICLE).
 [Test] The ped gets out.	[Test] الشخصية تنزل.
@@ -105,19 +105,19 @@ cash and BuckMe	نقدًا وBuckMe
 [Bank] The wallet reached $20,000 (game limit): the rest went to BuckMe.	[Bank] بلغت المحفظة $20,000 (حد اللعبة): ذهب الباقي إلى BuckMe.
 [Bank] The wallet reached $20,000 (game limit), and BuckMe did not accept the rest.	[Bank] بلغت المحفظة $20,000 (حد اللعبة)، ولم يقبل BuckMe الباقي.
 [Bank] Transfer %s failed: %s. You can retry it in the menu (Diagnostics).	[Bank] فشل التحويل %s: %s. يمكنك إعادته من القائمة (التشخيص).
-[Bank] The ViceJobsBank.asi plugin is not running: %s is waiting to be paid. Install it with the ViceJobs installer.	[Bank] إضافة ViceJobsBank.asi لا تعمل: %s بانتظار الدفع. ثبّتها بمثبّت ViceJobs.
+[Bank] The ViceLyfeBank.asi plugin is not running: %s is waiting to be paid. Install it with the ViceLyfe installer.	[Bank] إضافة ViceLyfeBank.asi لا تعمل: %s بانتظار الدفع. ثبّتها بمثبّت ViceLyfe.
  +%s waiting	 +%s بانتظار
 , %d failed	، فاشلة %d
 Payouts off: no plugin	الدفعات متوقفة: لا إضافة
 Payouts: waiting	الدفعات: بانتظار
 Payouts: inactive	الدفعات: غير نشطة
 BuckMe %s, cash %s	BuckMe %s، نقدًا %s
-[Bank] The ViceJobsBank.asi plugin is not running (no fresh bank_status.txt). It should be in the mods folder next to ViceMenu.asi.	[Bank] إضافة ViceJobsBank.asi لا تعمل (لا يوجد bank_status.txt حديث). يجب أن تكون في مجلد mods بجانب ViceMenu.asi.
+[Bank] The ViceLyfeBank.asi plugin is not running (no fresh bank_status.txt). It should be in the mods folder next to ViceMenu.asi.	[Bank] إضافة ViceLyfeBank.asi لا تعمل (لا يوجد bank_status.txt حديث). يجب أن تكون في مجلد mods بجانب ViceMenu.asi.
 [Bank] Plugin %s: %s%s | BuckMe %s, cash %s, cash payouts: %s	[Bank] الإضافة %s: %s%s | BuckMe %s، نقدًا %s، الدفع نقدًا: %s
 yes	نعم
 no	لا
 [Bank] Waiting %d (%s), failed %d, paid in total %s.	[Bank] بانتظار %d (%s)، فاشلة %d، المدفوع إجمالًا %s.
-ViceJobs: key %s does not work in ViceMenu; keeping N	ViceJobs: المفتاح %s لا يعمل في ViceMenu؛ يبقى N
+ViceLyfe: key %s does not work in ViceMenu; keeping N	ViceLyfe: المفتاح %s لا يعمل في ViceMenu؛ يبقى N
 On duty: %s, waiting	في المناوبة: %s، بانتظار
 Free: honk in a job vehicle	متاح: اضغط البوق
 connecting to dispatch	الاتصال بالمركز
@@ -129,12 +129,12 @@ towing to the impound lot	السحب إلى الحجز
 driving to the hospital	في الطريق إلى المستشفى
 driving to the destination	في الطريق إلى الوجهة
 passenger getting out	الراكب ينزل
-[ViceJobs] Get out of the vehicle first.	[ViceJobs] انزل من المركبة أولًا.
-[ViceJobs] ViceMenu does not know this vehicle.	[ViceJobs] لا يعرف ViceMenu هذه المركبة.
-[ViceJobs] The game did not create the vehicle (details in ViceHook.log).	[ViceJobs] لم تُنشئ اللعبة المركبة (التفاصيل في ViceHook.log).
+[ViceLyfe] Get out of the vehicle first.	[ViceLyfe] انزل من المركبة أولًا.
+[ViceLyfe] ViceMenu does not know this vehicle.	[ViceLyfe] لا يعرف ViceMenu هذه المركبة.
+[ViceLyfe] The game did not create the vehicle (details in ViceHook.log).	[ViceLyfe] لم تُنشئ اللعبة المركبة (التفاصيل في ViceHook.log).
 Version	الإصدار
-[ViceJobs] No hospital is closer than 600 m (nearest: %s).	[ViceJobs] لا يوجد مستشفى أقرب من 600 م (الأقرب: %s).
-[ViceJobs] Drop-off saved: %s (15 m radius).	[ViceJobs] حُفظ المدخل: %s (نصف قطر 15 م).
+[ViceLyfe] No hospital is closer than 600 m (nearest: %s).	[ViceLyfe] لا يوجد مستشفى أقرب من 600 م (الأقرب: %s).
+[ViceLyfe] Drop-off saved: %s (15 m radius).	[ViceLyfe] حُفظ المدخل: %s (نصف قطر 15 م).
 [Diagnostics] You are not in a vehicle.	[التشخيص] لست في مركبة.
 [Diagnostics] Model %s (0x%X), type: %s, driver: %s	[التشخيص] الطراز %s (0x%X)، النوع: %s، السائق: %s
 none	لا شيء
@@ -152,12 +152,12 @@ incomplete	ناقصة
 [Diagnostics] The waypoint did not work (details in ViceHook.log).	[التشخيص] لم تعمل نقطة الطريق (التفاصيل في ViceHook.log).
 not working	لا يعمل
 [Diagnostics] Report saved in ViceHook.log.	[التشخيص] حُفظ التقرير في ViceHook.log.
-ViceJobs: settings	ViceJobs: الإعدادات
-ViceJobs: ambulance	ViceJobs: الإسعاف
-ViceJobs: taxi	ViceJobs: التاكسي
-ViceJobs: tow truck	ViceJobs: شاحنة السحب
-ViceJobs: recent jobs	ViceJobs: آخر المهام
-ViceJobs: diagnostics	ViceJobs: التشخيص
+ViceLyfe: settings	ViceLyfe: الإعدادات
+ViceLyfe: ambulance	ViceLyfe: الإسعاف
+ViceLyfe: taxi	ViceLyfe: التاكسي
+ViceLyfe: tow truck	ViceLyfe: شاحنة السحب
+ViceLyfe: recent jobs	ViceLyfe: آخر المهام
+ViceLyfe: diagnostics	ViceLyfe: التشخيص
 %g mi	%g ميل
 Pay multiplier	مضاعف الأجر
 Earned: %s	المكسب: %s
@@ -208,7 +208,7 @@ GPS route test	اختبار مسار GPS
 Blip test	اختبار العلامة
 Passenger test	اختبار الراكب
 Banner and sound test	اختبار النص والصوت
-[Diagnostics] An old ViceJobsBank plugin is running (%s): restart the game to load the new one.	[التشخيص] تعمل إضافة ViceJobsBank قديمة (%s): أعد تشغيل اللعبة لتحميل الجديدة.
+[Diagnostics] An old ViceLyfeBank plugin is running (%s): restart the game to load the new one.	[التشخيص] تعمل إضافة ViceLyfeBank قديمة (%s): أعد تشغيل اللعبة لتحميل الجديدة.
 On-screen banner test	اختبار النص على الشاشة
 Passenger voice test	اختبار صوت الراكب
 [Diagnostics] Get into a vehicle with a passenger.	[التشخيص] اركب مركبة فيها راكب.
@@ -219,10 +219,10 @@ Door test (next door)	اختبار الأبواب (التالي)
 [Diagnostics] Door %d open.	[التشخيص] الباب %d مفتوح.
 Clear learned roads	امسح الطرق المحفوظة
 [Diagnostics] Learned roads cleared.	[التشخيص] مُسحت الطرق المحفوظة.
-ViceJobs: error (details in ViceHook.log): 	ViceJobs: خطأ (التفاصيل في ViceHook.log): 
-ViceJobs: too many errors, mod paused. Send ViceHook.log to the author; Reload Lua mods will start it again.	ViceJobs: أخطاء كثيرة، أُوقف المود مؤقتًا. أرسل ViceHook.log إلى المؤلف؛ Reload Lua mods يعيد تشغيله.
-[Bank] Earnings from ViceJobs 0.1.0 (%s) go to %s.	[Bank] أرباح ViceJobs 0.1.0 (%s) تذهب إلى %s.
-ViceJobs %s: honk (%s) in an ambulance or a taxi to start jobs.	ViceJobs %s: اضغط البوق (%s) في إسعاف أو تاكسي لتشغيل المهام.
+ViceLyfe: error (details in ViceHook.log): 	ViceLyfe: خطأ (التفاصيل في ViceHook.log): 
+ViceLyfe: too many errors, mod paused. Send ViceHook.log to the author; Reload Lua mods will start it again.	ViceLyfe: أخطاء كثيرة، أُوقف المود مؤقتًا. أرسل ViceHook.log إلى المؤلف؛ Reload Lua mods يعيد تشغيله.
+[Bank] Earnings from ViceLyfe 0.1.0 (%s) go to %s.	[Bank] أرباح ViceLyfe 0.1.0 (%s) تذهب إلى %s.
+ViceLyfe %s: honk (%s) in an ambulance or a taxi to start jobs.	ViceLyfe %s: اضغط البوق (%s) في إسعاف أو تاكسي لتشغيل المهام.
 Road accident, driver with a head injury	حادث سير، سائق مصاب في رأسه
 Pedestrian hit by a car	دهس أحد المشاة
 Person collapsed on the sidewalk	إغماء على الرصيف

@@ -1,4 +1,4 @@
-# ViceJobs translation: ru. Each line: English text<TAB>translation. Keep %s, %d, %.1f in the same order.
+# ViceLyfe translation: ru. Each line: English text<TAB>translation. Keep %s, %d, %.1f in the same order.
 near: 	рядом: 
 nearby street	ближайшая улица
 Ambulance	Скорая
@@ -71,14 +71,14 @@ Wait for a call from dispatch.	Ждите вызова от диспетчера
 Hold the horn for 3 s to stop.	Удерживайте клаксон 3 с, чтобы закончить.
 JOBS UNAVAILABLE	ЗАКАЗЫ НЕДОСТУПНЫ
 while you are wanted by the police	пока вас разыскивает полиция
-[ViceJobs] Get into an ambulance or a taxi as the driver.	[ViceJobs] Сядьте в скорую или такси на место водителя.
-[ViceJobs] This is the civilian version of the car. Fares only in a taxi with a TAXI sign on the roof (Stanier G2, Minivan).	[ViceJobs] Это гражданская версия машины. Поездки только в такси с табличкой TAXI на крыше (Stanier G2, Minivan).
-[ViceJobs] Jobs: an ambulance, a taxi with a TAXI sign on the roof (Stanier G2, Minivan) or a tow truck.	[ViceJobs] Заказы: скорая, такси с табличкой TAXI на крыше (Stanier G2, Minivan) или эвакуатор.
+[ViceLyfe] Get into an ambulance or a taxi as the driver.	[ViceLyfe] Сядьте в скорую или такси на место водителя.
+[ViceLyfe] This is the civilian version of the car. Fares only in a taxi with a TAXI sign on the roof (Stanier G2, Minivan).	[ViceLyfe] Это гражданская версия машины. Поездки только в такси с табличкой TAXI на крыше (Stanier G2, Minivan).
+[ViceLyfe] Jobs: an ambulance, a taxi with a TAXI sign on the roof (Stanier G2, Minivan) or a tow truck.	[ViceLyfe] Заказы: скорая, такси с табличкой TAXI на крыше (Stanier G2, Minivan) или эвакуатор.
 Dispatch: no jobs	Диспетчер: нет заказов
 You are wanted by the police.	Вас разыскивает полиция.
 Dispatch is holding calls	Диспетчер приостановил вызовы
 you are wanted	вас разыскивают
-[ViceJobs] You have no job or shift.	[ViceJobs] У вас нет заказа и смены.
+[ViceLyfe] You have no job or shift.	[ViceLyfe] У вас нет заказа и смены.
 [Test] The ped sat in seat %d after %.1f s (TASK_ENTER_VEHICLE works).	[Test] Персонаж сел на место %d через %.1f с (TASK_ENTER_VEHICLE работает).
 [Test] The ped did not get in within 22 s: moving them inside (SET_PED_INTO_VEHICLE).	[Test] Персонаж не сел за 22 с: переношу его внутрь (SET_PED_INTO_VEHICLE).
 [Test] The ped gets out.	[Test] Персонаж выходит.
@@ -105,19 +105,19 @@ cash and BuckMe	наличные и BuckMe
 [Bank] The wallet reached $20,000 (game limit): the rest went to BuckMe.	[Bank] Кошелёк достиг $20 000 (лимит игры): остаток ушёл на BuckMe.
 [Bank] The wallet reached $20,000 (game limit), and BuckMe did not accept the rest.	[Bank] Кошелёк достиг $20 000 (лимит игры), а BuckMe не принял остаток.
 [Bank] Transfer %s failed: %s. You can retry it in the menu (Diagnostics).	[Bank] Перевод %s не прошёл: %s. Его можно повторить в меню (Диагностика).
-[Bank] The ViceJobsBank.asi plugin is not running: %s is waiting to be paid. Install it with the ViceJobs installer.	[Bank] Плагин ViceJobsBank.asi не работает: %s ждёт выплаты. Установите его установщиком ViceJobs.
+[Bank] The ViceLyfeBank.asi plugin is not running: %s is waiting to be paid. Install it with the ViceLyfe installer.	[Bank] Плагин ViceLyfeBank.asi не работает: %s ждёт выплаты. Установите его установщиком ViceLyfe.
  +%s waiting	 +%s ждёт
 , %d failed	, неудачных: %d
 Payouts off: no plugin	Выплаты выкл.: нет плагина
 Payouts: waiting	Выплаты: ожидание
 Payouts: inactive	Выплаты: неактивны
 BuckMe %s, cash %s	BuckMe %s, нал. %s
-[Bank] The ViceJobsBank.asi plugin is not running (no fresh bank_status.txt). It should be in the mods folder next to ViceMenu.asi.	[Bank] Плагин ViceJobsBank.asi не работает (нет свежего bank_status.txt). Он должен лежать в папке mods рядом с ViceMenu.asi.
+[Bank] The ViceLyfeBank.asi plugin is not running (no fresh bank_status.txt). It should be in the mods folder next to ViceMenu.asi.	[Bank] Плагин ViceLyfeBank.asi не работает (нет свежего bank_status.txt). Он должен лежать в папке mods рядом с ViceMenu.asi.
 [Bank] Plugin %s: %s%s | BuckMe %s, cash %s, cash payouts: %s	[Bank] Плагин %s: %s%s | BuckMe %s, наличные %s, выплата наличными: %s
 yes	да
 no	нет
 [Bank] Waiting %d (%s), failed %d, paid in total %s.	[Bank] Ждут %d (%s), неудачных %d, всего выплачено %s.
-ViceJobs: key %s does not work in ViceMenu; keeping N	ViceJobs: клавиша %s не работает в ViceMenu; остаётся N
+ViceLyfe: key %s does not work in ViceMenu; keeping N	ViceLyfe: клавиша %s не работает в ViceMenu; остаётся N
 On duty: %s, waiting	На смене: %s, ждём
 Free: honk in a job vehicle	Свободен: посигнальте
 connecting to dispatch	связь с диспетчером
@@ -129,12 +129,12 @@ towing to the impound lot	везём на штрафстоянку
 driving to the hospital	едем в больницу
 driving to the destination	едем к цели
 passenger getting out	пассажир выходит
-[ViceJobs] Get out of the vehicle first.	[ViceJobs] Сначала выйдите из машины.
-[ViceJobs] ViceMenu does not know this vehicle.	[ViceJobs] ViceMenu не знает эту машину.
-[ViceJobs] The game did not create the vehicle (details in ViceHook.log).	[ViceJobs] Игра не создала машину (подробности в ViceHook.log).
+[ViceLyfe] Get out of the vehicle first.	[ViceLyfe] Сначала выйдите из машины.
+[ViceLyfe] ViceMenu does not know this vehicle.	[ViceLyfe] ViceMenu не знает эту машину.
+[ViceLyfe] The game did not create the vehicle (details in ViceHook.log).	[ViceLyfe] Игра не создала машину (подробности в ViceHook.log).
 Version	Версия
-[ViceJobs] No hospital is closer than 600 m (nearest: %s).	[ViceJobs] Ни одна больница не ближе 600 м (ближайшая: %s).
-[ViceJobs] Drop-off saved: %s (15 m radius).	[ViceJobs] Подъезд сохранён: %s (радиус 15 м).
+[ViceLyfe] No hospital is closer than 600 m (nearest: %s).	[ViceLyfe] Ни одна больница не ближе 600 м (ближайшая: %s).
+[ViceLyfe] Drop-off saved: %s (15 m radius).	[ViceLyfe] Подъезд сохранён: %s (радиус 15 м).
 [Diagnostics] You are not in a vehicle.	[Диагностика] Вы не в машине.
 [Diagnostics] Model %s (0x%X), type: %s, driver: %s	[Диагностика] Модель %s (0x%X), тип: %s, водитель: %s
 none	нет
@@ -152,12 +152,12 @@ incomplete	неполный
 [Diagnostics] The waypoint did not work (details in ViceHook.log).	[Диагностика] Точка маршрута не сработала (подробности в ViceHook.log).
 not working	не работает
 [Diagnostics] Report saved in ViceHook.log.	[Диагностика] Отчёт сохранён в ViceHook.log.
-ViceJobs: settings	ViceJobs: настройки
-ViceJobs: ambulance	ViceJobs: скорая
-ViceJobs: taxi	ViceJobs: такси
-ViceJobs: tow truck	ViceJobs: эвакуатор
-ViceJobs: recent jobs	ViceJobs: последние заказы
-ViceJobs: diagnostics	ViceJobs: диагностика
+ViceLyfe: settings	ViceLyfe: настройки
+ViceLyfe: ambulance	ViceLyfe: скорая
+ViceLyfe: taxi	ViceLyfe: такси
+ViceLyfe: tow truck	ViceLyfe: эвакуатор
+ViceLyfe: recent jobs	ViceLyfe: последние заказы
+ViceLyfe: diagnostics	ViceLyfe: диагностика
 %g mi	%g мили
 Pay multiplier	Множитель заработка
 Earned: %s	Заработано: %s
@@ -208,7 +208,7 @@ GPS route test	Тест маршрута GPS
 Blip test	Тест метки
 Passenger test	Тест пассажира
 Banner and sound test	Проверка надписи и звука
-[Diagnostics] An old ViceJobsBank plugin is running (%s): restart the game to load the new one.	[Диагностика] Работает старый плагин ViceJobsBank (%s): перезапустите игру, чтобы загрузить новый.
+[Diagnostics] An old ViceLyfeBank plugin is running (%s): restart the game to load the new one.	[Диагностика] Работает старый плагин ViceLyfeBank (%s): перезапустите игру, чтобы загрузить новый.
 On-screen banner test	Проверка надписи на экране
 Passenger voice test	Проверка голоса пассажира
 [Diagnostics] Get into a vehicle with a passenger.	[Диагностика] Сядьте в машину с пассажиром.
@@ -219,10 +219,10 @@ Door test (next door)	Тест дверей (следующая)
 [Diagnostics] Door %d open.	[Диагностика] Дверь %d открыта.
 Clear learned roads	Очистить запомненные дороги
 [Diagnostics] Learned roads cleared.	[Диагностика] Запомненные дороги очищены.
-ViceJobs: error (details in ViceHook.log): 	ViceJobs: ошибка (подробности в ViceHook.log): 
-ViceJobs: too many errors, mod paused. Send ViceHook.log to the author; Reload Lua mods will start it again.	ViceJobs: слишком много ошибок, мод приостановлен. Отправьте ViceHook.log автору; Reload Lua mods запустит его снова.
-[Bank] Earnings from ViceJobs 0.1.0 (%s) go to %s.	[Bank] Заработок из ViceJobs 0.1.0 (%s) идёт на %s.
-ViceJobs %s: honk (%s) in an ambulance or a taxi to start jobs.	ViceJobs %s: посигнальте (%s) в скорой или такси, чтобы включить заказы.
+ViceLyfe: error (details in ViceHook.log): 	ViceLyfe: ошибка (подробности в ViceHook.log): 
+ViceLyfe: too many errors, mod paused. Send ViceHook.log to the author; Reload Lua mods will start it again.	ViceLyfe: слишком много ошибок, мод приостановлен. Отправьте ViceHook.log автору; Reload Lua mods запустит его снова.
+[Bank] Earnings from ViceLyfe 0.1.0 (%s) go to %s.	[Bank] Заработок из ViceLyfe 0.1.0 (%s) идёт на %s.
+ViceLyfe %s: honk (%s) in an ambulance or a taxi to start jobs.	ViceLyfe %s: посигнальте (%s) в скорой или такси, чтобы включить заказы.
 Road accident, driver with a head injury	ДТП, водитель с травмой головы
 Pedestrian hit by a car	Сбит пешеход
 Person collapsed on the sidewalk	Человеку стало плохо на тротуаре

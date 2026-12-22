@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something in ViceJobs does not work as described
+about: Something in ViceLyfe does not work as described
 labels: bug
 ---
 
@@ -8,6 +8,6 @@ labels: bug
 
 **Steps:** ambulance or taxi, what you did, where on the map:
 
-**Versions:** ViceJobs (ViceMenu → Lua mods → ViceJobs → Diagnostics, first line), ViceHook, VODKA:
+**Versions:** ViceLyfe (ViceMenu → Lua mods → ViceLyfe → Diagnostics, first line), ViceHook, VODKA:
 
-**ViceHook.log:** in ViceJobs → Diagnostics choose "Save a report to ViceHook.log", then attach `ViceHook.log` (next to `ViceHook.dll`).
+**ViceHook.log:** in ViceLyfe → Diagnostics choose "Save a report to ViceHook.log", then attach `ViceHook.log` (next to `ViceHook.dll`).

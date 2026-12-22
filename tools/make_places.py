@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds mod/places.txt: the map places ViceJobs sends you to (accident scenes, taxi fares and destinations).
+"""Builds mod/places.txt: the map places ViceLyfe sends you to (accident scenes, taxi fares and destinations).
 
     python3 tools/make_places.py LOCATIONS.txt [SPAWNLIST.h]
 
@@ -30,7 +30,7 @@ NOGO_WORDS = {"airfield": 400, "airport": 700, "air station": 600, "air force": 
 NOGO_DISTRICTS = {"Airport": 450}   # every airport place: together they cover the airport
 ISLAND_RADIUS = 250
 
-HEADER = """# ViceJobs: places on the map (accident scenes, taxi fares and destinations). One place a line: x y|name|area
+HEADER = """# ViceLyfe: places on the map (accident scenes, taxi fares and destinations). One place a line: x y|name|area
 # Positions: "GTA VI Landmarks Data" (CC BY 4.0) by gtadb.org and contributors, https://map.gtadb.org, as collected in
 # Kerosene's data/locations.txt (MIT): reformatted and filtered by tools/make_places.py. Approximate: the mod snaps them
 # to a road where it can. Lines starting with # are ignored; add your own places in the same format.
@@ -158,7 +158,7 @@ def main(locations, spawnlist=None):
         return any((px - z[0]) ** 2 + (py - z[1]) ** 2 < z[2] ** 2 for z in nogo if not z[5])
     rows = sorted({r for r in rows if not blocked(r)}, key=lambda r: (r.split("|")[2], r.split("|")[1]))
     with open("mod/nogo.txt", "w", encoding="utf-8", newline="\n") as out:
-        out.write("# ViceJobs: no-go zones (islands, keys, airports, airfields, military sites, prisons): no job starts\n"
+        out.write("# ViceLyfe: no-go zones (islands, keys, airports, airfields, military sites, prisons): no job starts\n"
                   "# or ends within the radius. One zone a line: x y radius|name|area|island. An island zone counts only while\n"
                   "# no road the mod learnt leads onto it (keys on the highway are fine). Made by tools/make_places.py from\n"
                   "# the same data as places.txt; add your own in the same format.\n")

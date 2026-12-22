@@ -1,4 +1,4 @@
-# ViceJobs translation: zh-CN. Each line: English text<TAB>translation. Keep %s, %d, %.1f in the same order.
+# ViceLyfe translation: zh-CN. Each line: English text<TAB>translation. Keep %s, %d, %.1f in the same order.
 near: 	附近：
 nearby street	附近街道
 Ambulance	救护车
@@ -71,14 +71,14 @@ Wait for a call from dispatch.	等待调度中心的呼叫。
 Hold the horn for 3 s to stop.	按住喇叭 3 秒结束。
 JOBS UNAVAILABLE	任务不可用
 while you are wanted by the police	在你被警方通缉期间
-[ViceJobs] Get into an ambulance or a taxi as the driver.	[ViceJobs] 以司机身份坐进救护车或出租车。
-[ViceJobs] This is the civilian version of the car. Fares only in a taxi with a TAXI sign on the roof (Stanier G2, Minivan).	[ViceJobs] 这是民用版车辆。只能用车顶有 TAXI 标志的出租车载客（Stanier G2、Minivan）。
-[ViceJobs] Jobs: an ambulance, a taxi with a TAXI sign on the roof (Stanier G2, Minivan) or a tow truck.	[ViceJobs] 任务：救护车、车顶有 TAXI 标志的出租车（Stanier G2、Minivan）或拖车。
+[ViceLyfe] Get into an ambulance or a taxi as the driver.	[ViceLyfe] 以司机身份坐进救护车或出租车。
+[ViceLyfe] This is the civilian version of the car. Fares only in a taxi with a TAXI sign on the roof (Stanier G2, Minivan).	[ViceLyfe] 这是民用版车辆。只能用车顶有 TAXI 标志的出租车载客（Stanier G2、Minivan）。
+[ViceLyfe] Jobs: an ambulance, a taxi with a TAXI sign on the roof (Stanier G2, Minivan) or a tow truck.	[ViceLyfe] 任务：救护车、车顶有 TAXI 标志的出租车（Stanier G2、Minivan）或拖车。
 Dispatch: no jobs	调度中心：没有任务
 You are wanted by the police.	你正被警方通缉。
 Dispatch is holding calls	调度中心暂停呼叫
 you are wanted	你被通缉了
-[ViceJobs] You have no job or shift.	[ViceJobs] 你没有任务也没有值班。
+[ViceLyfe] You have no job or shift.	[ViceLyfe] 你没有任务也没有值班。
 [Test] The ped sat in seat %d after %.1f s (TASK_ENTER_VEHICLE works).	[Test] 角色在 %d 号座位坐下，用时 %.1f 秒（TASK_ENTER_VEHICLE 有效）。
 [Test] The ped did not get in within 22 s: moving them inside (SET_PED_INTO_VEHICLE).	[Test] 角色 22 秒内没有上车：将其移入车内（SET_PED_INTO_VEHICLE）。
 [Test] The ped gets out.	[Test] 角色下车。
@@ -105,19 +105,19 @@ cash and BuckMe	现金和 BuckMe
 [Bank] The wallet reached $20,000 (game limit): the rest went to BuckMe.	[Bank] 钱包已达 $20,000（游戏上限）：其余存入了 BuckMe。
 [Bank] The wallet reached $20,000 (game limit), and BuckMe did not accept the rest.	[Bank] 钱包已达 $20,000（游戏上限），BuckMe 也不接受其余部分。
 [Bank] Transfer %s failed: %s. You can retry it in the menu (Diagnostics).	[Bank] 转账 %s 失败：%s。可在菜单中重试（诊断）。
-[Bank] The ViceJobsBank.asi plugin is not running: %s is waiting to be paid. Install it with the ViceJobs installer.	[Bank] ViceJobsBank.asi 插件未运行：%s 等待支付。请用 ViceJobs 安装程序安装。
+[Bank] The ViceLyfeBank.asi plugin is not running: %s is waiting to be paid. Install it with the ViceLyfe installer.	[Bank] ViceLyfeBank.asi 插件未运行：%s 等待支付。请用 ViceLyfe 安装程序安装。
  +%s waiting	 +%s 等待
 , %d failed	，失败 %d
 Payouts off: no plugin	支付关闭：无插件
 Payouts: waiting	支付：等待中
 Payouts: inactive	支付：未激活
 BuckMe %s, cash %s	BuckMe %s，现金 %s
-[Bank] The ViceJobsBank.asi plugin is not running (no fresh bank_status.txt). It should be in the mods folder next to ViceMenu.asi.	[Bank] ViceJobsBank.asi 插件未运行（没有最新的 bank_status.txt）。它应放在 mods 文件夹中 ViceMenu.asi 旁边。
+[Bank] The ViceLyfeBank.asi plugin is not running (no fresh bank_status.txt). It should be in the mods folder next to ViceMenu.asi.	[Bank] ViceLyfeBank.asi 插件未运行（没有最新的 bank_status.txt）。它应放在 mods 文件夹中 ViceMenu.asi 旁边。
 [Bank] Plugin %s: %s%s | BuckMe %s, cash %s, cash payouts: %s	[Bank] 插件 %s：%s%s | BuckMe %s，现金 %s，现金支付：%s
 yes	是
 no	否
 [Bank] Waiting %d (%s), failed %d, paid in total %s.	[Bank] 等待 %d（%s），失败 %d，共支付 %s。
-ViceJobs: key %s does not work in ViceMenu; keeping N	ViceJobs：按键 %s 在 ViceMenu 中无效；保留 N
+ViceLyfe: key %s does not work in ViceMenu; keeping N	ViceLyfe：按键 %s 在 ViceMenu 中无效；保留 N
 On duty: %s, waiting	值班中：%s，等待
 Free: honk in a job vehicle	空闲：在工作车里按喇叭
 connecting to dispatch	正在连接调度中心
@@ -129,12 +129,12 @@ towing to the impound lot	拖往扣车场
 driving to the hospital	前往医院
 driving to the destination	前往目的地
 passenger getting out	乘客下车中
-[ViceJobs] Get out of the vehicle first.	[ViceJobs] 请先下车。
-[ViceJobs] ViceMenu does not know this vehicle.	[ViceJobs] ViceMenu 不认识这辆车。
-[ViceJobs] The game did not create the vehicle (details in ViceHook.log).	[ViceJobs] 游戏没有生成车辆（详情见 ViceHook.log）。
+[ViceLyfe] Get out of the vehicle first.	[ViceLyfe] 请先下车。
+[ViceLyfe] ViceMenu does not know this vehicle.	[ViceLyfe] ViceMenu 不认识这辆车。
+[ViceLyfe] The game did not create the vehicle (details in ViceHook.log).	[ViceLyfe] 游戏没有生成车辆（详情见 ViceHook.log）。
 Version	版本
-[ViceJobs] No hospital is closer than 600 m (nearest: %s).	[ViceJobs] 600 米内没有医院（最近：%s）。
-[ViceJobs] Drop-off saved: %s (15 m radius).	[ViceJobs] 已保存入口：%s（半径 15 米）。
+[ViceLyfe] No hospital is closer than 600 m (nearest: %s).	[ViceLyfe] 600 米内没有医院（最近：%s）。
+[ViceLyfe] Drop-off saved: %s (15 m radius).	[ViceLyfe] 已保存入口：%s（半径 15 米）。
 [Diagnostics] You are not in a vehicle.	[诊断] 你不在车上。
 [Diagnostics] Model %s (0x%X), type: %s, driver: %s	[诊断] 车型 %s（0x%X），类型：%s，司机：%s
 none	无
@@ -152,12 +152,12 @@ incomplete	不完整
 [Diagnostics] The waypoint did not work (details in ViceHook.log).	[诊断] 路径点无效（详情见 ViceHook.log）。
 not working	无效
 [Diagnostics] Report saved in ViceHook.log.	[诊断] 报告已保存到 ViceHook.log。
-ViceJobs: settings	ViceJobs：设置
-ViceJobs: ambulance	ViceJobs：救护车
-ViceJobs: taxi	ViceJobs：出租车
-ViceJobs: tow truck	ViceJobs：拖车
-ViceJobs: recent jobs	ViceJobs：最近任务
-ViceJobs: diagnostics	ViceJobs：诊断
+ViceLyfe: settings	ViceLyfe：设置
+ViceLyfe: ambulance	ViceLyfe：救护车
+ViceLyfe: taxi	ViceLyfe：出租车
+ViceLyfe: tow truck	ViceLyfe：拖车
+ViceLyfe: recent jobs	ViceLyfe：最近任务
+ViceLyfe: diagnostics	ViceLyfe：诊断
 %g mi	%g 英里
 Pay multiplier	收入倍数
 Earned: %s	收入：%s
@@ -208,7 +208,7 @@ GPS route test	GPS 路线测试
 Blip test	标记测试
 Passenger test	乘客测试
 Banner and sound test	文字和声音测试
-[Diagnostics] An old ViceJobsBank plugin is running (%s): restart the game to load the new one.	[诊断] 正在运行旧版 ViceJobsBank 插件（%s）：请重启游戏以加载新版。
+[Diagnostics] An old ViceLyfeBank plugin is running (%s): restart the game to load the new one.	[诊断] 正在运行旧版 ViceLyfeBank 插件（%s）：请重启游戏以加载新版。
 On-screen banner test	屏幕文字测试
 Passenger voice test	乘客语音测试
 [Diagnostics] Get into a vehicle with a passenger.	[诊断] 请坐进有乘客的车辆。
@@ -219,10 +219,10 @@ Door test (next door)	车门测试（下一扇）
 [Diagnostics] Door %d open.	[诊断] %d 号车门已打开。
 Clear learned roads	清除记住的道路
 [Diagnostics] Learned roads cleared.	[诊断] 已清除记住的道路。
-ViceJobs: error (details in ViceHook.log): 	ViceJobs：错误（详情见 ViceHook.log）：
-ViceJobs: too many errors, mod paused. Send ViceHook.log to the author; Reload Lua mods will start it again.	ViceJobs：错误太多，模组已暂停。请把 ViceHook.log 发给作者；Reload Lua mods 可重新启动。
-[Bank] Earnings from ViceJobs 0.1.0 (%s) go to %s.	[Bank] ViceJobs 0.1.0 的收入（%s）存入 %s。
-ViceJobs %s: honk (%s) in an ambulance or a taxi to start jobs.	ViceJobs %s：在救护车或出租车里按喇叭（%s）即可开启任务。
+ViceLyfe: error (details in ViceHook.log): 	ViceLyfe：错误（详情见 ViceHook.log）：
+ViceLyfe: too many errors, mod paused. Send ViceHook.log to the author; Reload Lua mods will start it again.	ViceLyfe：错误太多，模组已暂停。请把 ViceHook.log 发给作者；Reload Lua mods 可重新启动。
+[Bank] Earnings from ViceLyfe 0.1.0 (%s) go to %s.	[Bank] ViceLyfe 0.1.0 的收入（%s）存入 %s。
+ViceLyfe %s: honk (%s) in an ambulance or a taxi to start jobs.	ViceLyfe %s：在救护车或出租车里按喇叭（%s）即可开启任务。
 Road accident, driver with a head injury	交通事故，司机头部受伤
 Pedestrian hit by a car	行人被撞
 Person collapsed on the sidewalk	有人在人行道上晕倒

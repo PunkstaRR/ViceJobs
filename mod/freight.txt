@@ -1,4 +1,4 @@
-# ViceJobs: truck loading and delivery points. One a line: x y|types|name|area (types: tools/make_freight.py).
+# ViceLyfe: truck loading and delivery points. One a line: x y|types|name|area (types: tools/make_freight.py).
 # Positions: "GTA VI Landmarks Data" (CC BY 4.0) by gtadb.org and contributors, as collected in Kerosene's
 # data/locations.txt (MIT). Approximate: the mod parks the trailer at the nearest known curb. Add your own lines.
 -1009.1 1347.9|shop|Tropical Thrift|Vice City

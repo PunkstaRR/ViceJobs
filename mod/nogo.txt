@@ -1,4 +1,4 @@
-# ViceJobs: no-go zones (islands, keys, airports, airfields, military sites, prisons): no job starts
+# ViceLyfe: no-go zones (islands, keys, airports, airfields, military sites, prisons): no job starts
 # or ends within the radius. One zone a line: x y radius|name|area|island. An island zone counts only while
 # no road the mod learnt leads onto it (keys on the highway are fine). Made by tools/make_places.py from
 # the same data as places.txt; add your own in the same format.

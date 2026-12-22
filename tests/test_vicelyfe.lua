@@ -1,7 +1,7 @@
--- ViceJobs offline tests (no game):  lua tools/test.lua
+-- ViceLyfe offline tests (no game):  lua tools/test.lua
 -- The world from tools/fake-game.lua, extended with what the mod uses: driver and seats, speed, vehicle health,
 -- wanted level, blips, the player's waypoint (GPS route), peds getting in and out (with a delay, as in the game),
--- and the ViceJobsBank.asi plugin (plugin(): answers the bank_*.txt files like the real one).
+-- and the ViceLyfeBank.asi plugin (plugin(): answers the bank_*.txt files like the real one).
 
 local AMB = 0x3B0670BEA7102573
 local SEDAN = 0x1111222233334444
@@ -144,11 +144,11 @@ local function setup(opts)
     return {x = dx * math.cos(h) + dy * math.sin(h), y = -dx * math.sin(h) + dy * math.cos(h), z = w.z - e.pos.z}
   end
   fake.load("mod")
-  fake.env.VICEJOBS.heli.mix = opts.mix or {scene = 1}   -- the other air missions have their own tests
+  fake.env.VICELYFE.heli.mix = opts.mix or {scene = 1}   -- the other air missions have their own tests
 end
 
-local function job() return fake.env.VICEJOBS.job() end
-local function stats() return fake.env.VICEJOBS.stats end
+local function job() return fake.env.VICELYFE.job() end
+local function stats() return fake.env.VICELYFE.stats end
 
 -- Game time: 16 ms frames, each after what happens in the world (a ped sits down, gets out).
 local function run(ms)
@@ -188,11 +188,11 @@ end
 -- A yellow street taxi: a Stanier G2 with TAXI parts.
 local function inTaxi(at) return inCar(STANIER, at, TAXI_PARTS) end
 
--- The ViceJobsBank.asi plugin: reads bank_requests.txt, pays (BuckMe or cash) and appends the result to the journal
+-- The ViceLyfeBank.asi plugin: reads bank_requests.txt, pays (BuckMe or cash) and appends the result to the journal
 -- bank_results.txt, like bank/src/plugin.cpp; writes bank_status.txt with its time. opts.fail: the refusal reason.
 local function plugin(opts)
   opts = opts or {}
-  local res = fake.files["bank_results.txt"] or "# ViceJobsBank 0.2.0: transfers done\n"
+  local res = fake.files["bank_results.txt"] or "# ViceLyfeBank 0.2.0: transfers done\n"
   for line in (fake.files["bank_requests.txt"] or ""):gmatch("[^\n]+") do
     local id, amount, target = line:match("^([%w%-_]+) (%d+) (%a+)$")
     if id and not ("\n" .. res):find("\n" .. id .. " ", 1, true) then
@@ -209,7 +209,7 @@ local function plugin(opts)
   end
   fake.files["bank_results.txt"] = res
   if W.safe == nil and not opts.nofx then W.safe = "none" end
-  fake.files["bank_status.txt"] = string.format("# ViceJobsBank status\nversion=0.3.0\nticks=%d\nstate=%s\nwhy=%s\ncash=%d\nbank=%d\ncredit=1\nfx=%d\n",
+  fake.files["bank_status.txt"] = string.format("# ViceLyfeBank status\nversion=0.3.0\nticks=%d\nstate=%s\nwhy=%s\ncash=%d\nbank=%d\ncredit=1\nfx=%d\n",
     math.floor(fake.now), opts.state or "ready", opts.why or "", W.money.cash, W.money.bank, opts.nofx and 0 or 1)
 end
 
@@ -232,7 +232,7 @@ local function pedPos(p) return fake.env.vh.native("ENTITY::GET_ENTITY_COORDS", 
 -- A message shown to the player: a corner notification or (with the plugin) a centre-screen banner.
 local function shown(text)
   if fake.noted(text) then return true end
-  for _, t in ipairs(fake.env.VICEJOBS.fx.shown) do if t:find(text, 1, true) then return true end end
+  for _, t in ipairs(fake.env.VICELYFE.fx.shown) do if t:find(text, 1, true) then return true end end
   return false
 end
 
@@ -254,7 +254,7 @@ end
 local function callIn()
   fake.press("N")
   run(400)
-  local d = fake.env.VICEJOBS.duty()
+  local d = fake.env.VICELYFE.duty()
   if not d then return nil end
   if job() then return job() end
   fake.now = math.max(fake.now, d.nextAt)
@@ -312,29 +312,29 @@ end
 
 test("the mod loads: pages, keys, places, welcome", function()
   setup()
-  ok(#fake.env.VICEJOBS.places > 900, "places from places.txt: " .. #fake.env.VICEJOBS.places)
-  local labels = fake.labels("ViceJobs")
+  ok(#fake.env.VICELYFE.places > 900, "places from places.txt: " .. #fake.env.VICELYFE.places)
+  local labels = fake.labels("ViceLyfe")
   ok(#labels >= 7, "menu items")
-  ok(fake.item("ViceJobs", "Start jobs"), "dispatch action")
+  ok(fake.item("ViceLyfe", "Start jobs"), "dispatch action")
   ok(fake.keys["N"] ~= nil, "horn on N")
   ok(fake.keys["PAGEDOWN"] == nil, "no cancel key (holding the horn cancels)")
   ok(fake.noted("honk (N) in an ambulance or a taxi to start jobs"), "welcome")
-  ok(#fake.env.VICEJOBS.pedKeys >= 4, "passer-by models")
-  fake.page("ViceJobs: settings")
-  fake.page("ViceJobs: diagnostics")
-  fake.page("ViceJobs: recent jobs")
+  ok(#fake.env.VICELYFE.pedKeys >= 4, "passer-by models")
+  fake.page("ViceLyfe: settings")
+  fake.page("ViceLyfe: diagnostics")
+  fake.page("ViceLyfe: recent jobs")
 end)
 
 test("joaat matches the game", function()
   setup()
-  local J = fake.env.VICEJOBS.joaat
+  local J = fake.env.VICELYFE.joaat
   eq(J("adder"), 0xB779A091, "joaat(adder)")
   eq(J("ADDER"), 0xB779A091, "wielkie litery")
 end)
 
 test("formats: money and distances", function()
   setup()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   eq(V.money(1234567), "$1 234 567")
   eq(V.money(500), "$500")
   eq(V.distText(845), "850 m")
@@ -344,7 +344,7 @@ test("the horn outside a vehicle does nothing", function()
   setup()
   fake.press("N")
   run(1000)
-  ok(job() == nil and fake.env.VICEJOBS.duty() == nil, "no duty")
+  ok(job() == nil and fake.env.VICELYFE.duty() == nil, "no duty")
 end)
 
 test("the horn in an ordinary car: one taxi hint, no job", function()
@@ -354,7 +354,7 @@ test("the horn in an ordinary car: one taxi hint, no job", function()
   run(1000)
   fake.press("N")
   run(1000)
-  ok(fake.env.VICEJOBS.duty() == nil, "no duty")
+  ok(fake.env.VICELYFE.duty() == nil, "no duty")
   local n = 0
   for _, t in ipairs(fake.notes) do if t:find("Jobs: an ambulance, a taxi", 1, true) then n = n + 1 end end
   eq(n, 1, "hint once")
@@ -365,15 +365,15 @@ test("a civilian Stanier G2 (no TAXI parts) is not a taxi", function()
   inCar(STANIER, nil, CIVIL_PARTS)
   fake.press("N")
   run(1000)
-  ok(fake.env.VICEJOBS.duty() == nil, "no duty")
+  ok(fake.env.VICELYFE.duty() == nil, "no duty")
   ok(fake.noted("civilian version"), "civilian version hint")
-  fake.select("ViceJobs: diagnostics", "Vehicle report")
+  fake.select("ViceLyfe: diagnostics", "Vehicle report")
   ok(fake.noted("Taxi: no (civilian version)"), "vehicle report")
 end)
 
 test("taxi: Stanier G2 and Minivan with TAXI parts; when the game gives no parts, the model is enough", function()
   setup()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   eq(V.taxiInfo(fake.vehicle(STANIER, {x = 0, y = 0, z = 0}, 0, TAXI_PARTS)), true, "Stanier G2 Taxi")
   eq(V.taxiInfo(fake.vehicle(MINIVAN, {x = 0, y = 0, z = 0}, 0, MINIVAN_TAXI_PARTS)), true, "Minivan Taxi")
   eq(V.taxiInfo(fake.vehicle(MINIVAN, {x = 0, y = 0, z = 0}, 0, TAXI_PARTS)), false, "Stanier parts on a Minivan")
@@ -390,7 +390,7 @@ test("a passenger (not the driver) gets no job", function()
   W.passengerMode = true
   fake.press("N")
   run(1000)
-  ok(fake.env.VICEJOBS.duty() == nil, "no duty")
+  ok(fake.env.VICELYFE.duty() == nil, "no duty")
 end)
 
 test("a wanted ambulance driver gets no jobs", function()
@@ -399,7 +399,7 @@ test("a wanted ambulance driver gets no jobs", function()
   W.wanted = 2
   fake.press("N")
   run(1000)
-  ok(fake.env.VICEJOBS.duty() == nil, "no duty")
+  ok(fake.env.VICELYFE.duty() == nil, "no duty")
   ok(shown("You are wanted"), "message")
 end)
 
@@ -410,7 +410,7 @@ test("duty: the horn starts jobs, centre banner, a call after a few seconds", fu
   inCar(AMB)
   fake.press("N")
   run(400)
-  local d = fake.env.VICEJOBS.duty()
+  local d = fake.env.VICELYFE.duty()
   ok(d and d.kind == "amb", "ambulance duty")
   ok(fxHas("banner 6000 info AMBULANCE JOBS ON|Wait for a call from dispatch."), "centre banner")
   ok(fxHas("sound start"), "sound")
@@ -418,7 +418,7 @@ test("duty: the horn starts jobs, centre banner, a call after a few seconds", fu
   ok(d.nextAt - fake.now >= 4000 and d.nextAt - fake.now <= 12000, "a call in a few seconds")
   fake.press("N")      -- a short honk on duty changes nothing
   run(800)
-  ok(fake.env.VICEJOBS.duty() == d, "same duty")
+  ok(fake.env.VICELYFE.duty() == d, "same duty")
   fake.now = d.nextAt
   run(400)
   local j = job()
@@ -442,7 +442,7 @@ test("ambulance: full job, pay, the patient gets in at the back, gets out and wa
   ok(shown("x2 bonus"), "bonus")
   ok(j.pickup.d >= 350 and j.pickup.d <= 2600, "scene within ~5 min driving: " .. j.pickup.d)
   local hd = math.huge
-  for _, h in ipairs(fake.env.VICEJOBS.hospitals) do
+  for _, h in ipairs(fake.env.VICELYFE.hospitals) do
     for _, q in ipairs(h.points) do hd = math.min(hd, d2(q, j.pickup)) end
   end
   ok(math.abs(d2(j.dest, j.pickup) - hd) < 1, "nearest hospital (a game data point)")
@@ -452,7 +452,7 @@ test("ambulance: full job, pay, the patient gets in at the back, gets out and wa
   ok(seatedPassenger(v) == nil, "the patient got out")
   local to = W.walkTo and W.walkTo[j.ped]
   ok(to and d2(to, j.hospital) < 1, "the patient walks to the hospital")
-  ok(fake.env.VICEJOBS.duty() == nil, "the next call only after the horn")
+  ok(fake.env.VICELYFE.duty() == nil, "the next call only after the horn")
   ok(shown("Honk to take the next job"), "hint")
   run(30000)
   ok(job() == nil, "nothing comes by itself")
@@ -504,24 +504,24 @@ test("GPS route: comes back when the game removes it, the player's own waypoint 
   W.waypoint = {x = 5000, y = 5000, z = 0}
   run(6000)
   eq(W.waypoint.x, 5000, "the mod does not overwrite the player's point")
-  fake.select("ViceJobs", "Stop jobs")
+  fake.select("ViceLyfe", "Stop jobs")
   run(400)
   ok(W.waypoint and W.waypoint.x == 5000, "cancelling does not remove the player's point")
 end)
 
 test("GPS route off in the settings: no waypoint; the extra marker can be turned on", function()
   setup()
-  fake.select("ViceJobs: settings", "GPS route")
-  eq(fake.env.VICEJOBS.settings.gps, false)
-  fake.select("ViceJobs: settings", "Pink target marker")
-  eq(fake.env.VICEJOBS.settings.blips, true)
+  fake.select("ViceLyfe: settings", "GPS route")
+  eq(fake.env.VICELYFE.settings.gps, false)
+  fake.select("ViceLyfe: settings", "Pink target marker")
+  eq(fake.env.VICELYFE.settings.blips, true)
   inCar(AMB)
   local j = callIn()
   eq(W.waypointsSet, 0, "no waypoint")
   local b = shownBlip()
   ok(b and d2(b, j.pickup) < 6, "marker at the scene")
   fake.restart()
-  eq(fake.env.VICEJOBS.settings.gps, false, "setting after a restart")
+  eq(fake.env.VICELYFE.settings.gps, false, "setting after a restart")
 end)
 
 test("ambulance: hits lower the patient's condition, a message on change, the passenger screams", function()
@@ -563,7 +563,7 @@ end)
 
 test("ambulance: pay formula $80-250, x2 only at 100% condition", function()
   setup()
-  local pay = fake.env.VICEJOBS.ambulancePay
+  local pay = fake.env.VICELYFE.ambulancePay
   for i = 1, 200 do
     local j = {t0 = 0, waitMs = math.random(0, 5000), estPickup = math.random(20, 200), estDrop = math.random(20, 300),
       driven = math.random(0, 9000), straight = math.random(300, 6000), damage = math.random() * 0.24,
@@ -586,7 +586,7 @@ test("ambulance with sirens: police ignore the player and the wanted level goes"
   run(400)
   eq(W.wanted, 0, "poszukiwanie wyczyszczone")
   ok(job() == j, "job goes on")
-  fake.select("ViceJobs", "Stop jobs")
+  fake.select("ViceLyfe", "Stop jobs")
   run(400)
   eq(W.policeIgnore, true, "in an ambulance the police ignore the player even after the job")
 end)
@@ -609,7 +609,7 @@ test("wanted behind the wheel of a taxi: the notice stays on screen, goes after 
   ok(count() >= a + 3, "notice renewed every second: " .. count())
   fake.press("N")
   run(400)
-  ok(fake.env.VICEJOBS.duty() == nil, "the horn does not start jobs")
+  ok(fake.env.VICELYFE.duty() == nil, "the horn does not start jobs")
   W.wanted = 0
   run(1000)
   local b = count()
@@ -617,7 +617,7 @@ test("wanted behind the wheel of a taxi: the notice stays on screen, goes after 
   eq(count(), b, "after escaping the notice does not come back")
   fake.press("N")
   run(400)
-  ok(fake.env.VICEJOBS.duty() ~= nil, "without a wanted level the horn works")
+  ok(fake.env.VICELYFE.duty() ~= nil, "without a wanted level the horn works")
 end)
 
 test("fuel: on duty the plugin gets the 5x lower consumption command, not after duty", function()
@@ -635,7 +635,7 @@ test("fuel: on duty the plugin gets the 5x lower consumption command, not after 
   fake.press("N")
   run(4500)
   ok(fuelCmds() >= 2, "on duty a command every 2 s: " .. fuelCmds())
-  fake.select("ViceJobs", "Stop jobs")
+  fake.select("ViceLyfe", "Stop jobs")
   run(400)
   local n = fuelCmds()
   run(6000)
@@ -647,24 +647,24 @@ end)
 test("language: from VODKA, then from Windows, change in the settings", function()
   setup({lang = "launcher=de\nwindows=pl-PL\n"})
   fake.reload()
-  ok(fake.item("ViceJobs", "Aufträge starten"), "German from VODKA")
+  ok(fake.item("ViceLyfe", "Aufträge starten"), "German from VODKA")
   setup({lang = "launcher=auto\nwindows=ko-KR\n"})
   fake.files["save.txt"] = nil
   fake.reload()
-  ok(fake.item("ViceJobs", "일 시작"), "Korean from Windows")
+  ok(fake.item("ViceLyfe", "일 시작"), "Korean from Windows")
   setup({lang = "launcher=\nwindows=sv-SE\n"})
   fake.reload()
-  ok(fake.item("ViceJobs", "Start jobs"), "unknown language: English")
-  local it = fake.item("ViceJobs: settings", "Language")
+  ok(fake.item("ViceLyfe", "Start jobs"), "unknown language: English")
+  local it = fake.item("ViceLyfe: settings", "Language")
   it.fn(3)     -- Polski
-  ok(fake.item("ViceJobs", "Włącz zlecenia"), "Polish from the settings")
+  ok(fake.item("ViceLyfe", "Włącz zlecenia"), "Polish from the settings")
   ok(fake.files["save.txt"]:find("\nlang=pl", 1, true), "choice saved")
-  fake.page("ViceJobs: ustawienia")
+  fake.page("ViceLyfe: ustawienia")
   fake.reload()
-  ok(fake.item("ViceJobs", "Włącz zlecenia"), "choice kept after reloading")
-  it = fake.item("ViceJobs: ustawienia", "Language")
+  ok(fake.item("ViceLyfe", "Włącz zlecenia"), "choice kept after reloading")
+  it = fake.item("ViceLyfe: ustawienia", "Language")
   it.fn(1)
-  ok(fake.item("ViceJobs", "Start jobs"), "automatic again")
+  ok(fake.item("ViceLyfe", "Start jobs"), "automatic again")
   inTaxi()
   fake.press("N")
   run(400)
@@ -687,7 +687,7 @@ end
 test("tow truck: horn, a parked car to repossess, hook it, tow it to the impound lot, pay", function()
   setup()
   local v, j = towToHook()
-  ok(fake.env.VICEJOBS.models.car[j.car.model], "an ordinary car model")
+  ok(fake.env.VICELYFE.models.car[j.car.model], "an ordinary car model")
   eq(W.locked[j.car], 2, "doors locked")
   ok(W.policeIgnore == true, "police ignore the player")
   drive(v, {x = j.car.pos.x + 6, y = j.car.pos.y})
@@ -697,7 +697,7 @@ test("tow truck: horn, a parked car to repossess, hook it, tow it to the impound
   ok(shown("Car hooked"), "message")
   local lot = j.dest
   local best, bn = math.huge, nil
-  for _, l in ipairs(fake.env.VICEJOBS.impounds) do if d2(l, j.car.pos) < best then best, bn = d2(l, j.car.pos), l.name end end
+  for _, l in ipairs(fake.env.VICELYFE.impounds) do if d2(l, j.car.pos) < best then best, bn = d2(l, j.car.pos), l.name end end
   eq(lot.name, bn, "the nearest impound lot")
   ok(lot.radius <= 25, "a precise drop-off: " .. lot.radius)
   -- tow it: the car follows the truck
@@ -720,8 +720,8 @@ end)
 
 test("tow truck: an owner with a gun (chance from the menu, the same for every owner)", function()
   setup()
-  fake.item("ViceJobs: tow truck", "Armed owner (day)").fn(8)   -- 50 %
-  fake.env.VICEJOBS.settings.armed = 100
+  fake.item("ViceLyfe: tow truck", "Armed owner (day)").fn(8)   -- 50 %
+  fake.env.VICELYFE.settings.armed = 100
   local armedSeen = false
   for _ = 1, 6 do
     local v, j = towToHook()
@@ -733,7 +733,7 @@ test("tow truck: an owner with a gun (chance from the menu, the same for every o
       armedSeen = true
       break
     end
-    fake.select("ViceJobs", "Stop jobs")
+    fake.select("ViceLyfe", "Stop jobs")
     run(2500)
   end
   ok(fake.files["save.txt"]:find("armed=", 1, true), "chance saved")
@@ -770,7 +770,7 @@ end)
 
 test("taxi settings: distances, pay multiplier, any car, spawn", function()
   setup()
-  local page = "ViceJobs: taxi"
+  local page = "ViceLyfe: taxi"
   fake.item(page, "Customer from").fn(4)     -- 0.5 mi
   fake.item(page, "Customer up to").fn(7)      -- 1 mi
   fake.item(page, "Fare from").fn(3)         -- 2 mi
@@ -780,19 +780,19 @@ test("taxi settings: distances, pay multiplier, any car, spawn", function()
   local v = inTaxi()
   local j = callIn()
   ok(j.pickup.d >= 0.5 * 1609.34 - 1 and j.pickup.d <= 1.3 * 1609.34, "customer 0.5-1 mi: " .. j.pickup.d)
-  local pay = fake.env.VICEJOBS.taxiPay
-  fake.env.VICEJOBS.settings.taxiMult = 1
+  local pay = fake.env.VICELYFE.taxiPay
+  fake.env.VICELYFE.settings.taxiMult = 1
   local one = pay({damage = 0, loadDamage = 0, tripStraight = 3 * 1609.34, loadAt = 0, estDrop = 300}, 300000)
-  fake.env.VICEJOBS.settings.taxiMult = 2
+  fake.env.VICELYFE.settings.taxiMult = 2
   local two = pay({damage = 0, loadDamage = 0, tripStraight = 3 * 1609.34, loadAt = 0, estDrop = 300}, 300000)
   ok(math.abs(two - 2 * one) <= 1, "2x pay: " .. one .. " -> " .. two)
-  fake.select("ViceJobs", "Stop jobs")
+  fake.select("ViceLyfe", "Stop jobs")
   run(2500)
   fake.enter(nil)
   inCar(SEDAN)
   fake.press("N")
   run(600)
-  ok(fake.env.VICEJOBS.duty() == nil, "an ordinary car: no fares")
+  ok(fake.env.VICELYFE.duty() == nil, "an ordinary car: no fares")
   fake.item(page, "Any ordinary car").fn(true)
   fake.models[SEDAN].name = "buffalo"
   fake.reload()
@@ -800,19 +800,19 @@ test("taxi settings: distances, pay multiplier, any car, spawn", function()
   run(2500)
   fake.press("N")
   run(600)
-  ok(fake.env.VICEJOBS.duty() ~= nil and fake.env.VICEJOBS.duty().kind == "taxi", "any car: taxi fares")
+  ok(fake.env.VICELYFE.duty() ~= nil and fake.env.VICELYFE.duty().kind == "taxi", "any car: taxi fares")
 end)
 
 test("no-go zones: no pickup or destination on islands, airports or military sites", function()
   setup()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   ok(#V.nogo > 20, "zones loaded: " .. #V.nogo)
   for _, p in ipairs(V.places) do ok(not V.nogo.has(p.x, p.y), "place outside the zones: " .. p.name) end
   local v = inTaxi()
   for _ = 1, 8 do
     local j = callIn()
     if j then ok(not V.nogo.has(j.pickup.x, j.pickup.y), "pickup outside the zones") end
-    fake.select("ViceJobs", "Stop jobs")
+    fake.select("ViceLyfe", "Stop jobs")
     run(2500)
   end
 end)
@@ -854,7 +854,7 @@ end)
 
 test("taxi: collisions lower the pay, but never to zero", function()
   setup()
-  local pay = fake.env.VICEJOBS.taxiPay
+  local pay = fake.env.VICELYFE.taxiPay
   local base = {tripStraight = 3 * 1609.34, estDrop = 300, loadAt = 0, loadDamage = 0}
   local function p(d) base.damage = d return (pay(base, 300000)) end
   local clean, mid, heavy = p(0), p(0.1), p(0.9)
@@ -885,7 +885,7 @@ test("taxi: customer and destination never by a highway", function()
   end
   fake.files["roads.txt"] = "# test\n" .. table.concat(lines, "\n") .. "\n"
   fake.reload()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   local fast = 0
   for _, r in ipairs(V.roads) do if r.fast then fast = fast + 1 end end
   eq(fast, 31, "autostrada rozpoznana")
@@ -894,7 +894,7 @@ test("taxi: customer and destination never by a highway", function()
     local j = callIn()
     if j then
       ok(math.abs(j.pickup.y - 300) > 40, "customer not by the highway: " .. j.pickup.y)
-      fake.select("ViceJobs", "Stop jobs")
+      fake.select("ViceLyfe", "Stop jobs")
       run(2500)
     end
   end
@@ -927,7 +927,7 @@ end)
 
 test("no peds (turned off): a virtual passenger, the job works", function()
   setup()
-  fake.select("ViceJobs: settings", "Passengers as peds")
+  fake.select("ViceLyfe: settings", "Passengers as peds")
   fullAmbulanceRun({virtual = true})
   eq(stats().amb, 1)
   eq(#fake.spawned, 0, "no peds")
@@ -939,7 +939,7 @@ test("leaving the vehicle for 45 s ends the job and the duty", function()
   callIn()
   fake.enter(nil)
   run(46000)
-  ok(job() == nil and fake.env.VICEJOBS.duty() == nil, "koniec")
+  ok(job() == nil and fake.env.VICELYFE.duty() == nil, "koniec")
   ok(shown("You left the vehicle"), "message")
 end)
 
@@ -970,14 +970,14 @@ test("holding the horn 3 s cancels the job and ends the duty", function()
   run(2000)
   ok(job() ~= nil, "2 s is not enough")
   run(1400)
-  ok(job() == nil and fake.env.VICEJOBS.duty() == nil, "cancelled after 3 s")
+  ok(job() == nil and fake.env.VICELYFE.duty() == nil, "cancelled after 3 s")
   ok(shown("JOB CANCELLED"), "message")
   ok(shown("You cancelled the job"), "reason")
   input(false, t0 + 3500)
   run(2500)
   fake.press("N")
   run(400)
-  ok(fake.env.VICEJOBS.duty() ~= nil, "on again with the horn")
+  ok(fake.env.VICELYFE.duty() ~= nil, "on again with the horn")
 end)
 
 test("holding the pad horn (without the plugin) also ends the duty", function()
@@ -985,11 +985,11 @@ test("holding the pad horn (without the plugin) also ends the duty", function()
   inCar(AMB)
   fake.press("N")
   run(400)
-  ok(fake.env.VICEJOBS.duty(), "duty")
+  ok(fake.env.VICELYFE.duty(), "duty")
   run(400)
   W.padHeld = true
   run(3200)
-  ok(fake.env.VICEJOBS.duty() == nil, "duty ended")
+  ok(fake.env.VICELYFE.duty() == nil, "duty ended")
   ok(shown("JOBS OFF"), "message")
 end)
 
@@ -1001,7 +1001,7 @@ test("late to the scene: the job is lost, the next one after the horn", function
   run(400)
   ok(job() == nil, "job lost")
   ok(shown("Too late"), "message")
-  ok(fake.env.VICEJOBS.duty() == nil, "duty ended: the next one after the horn")
+  ok(fake.env.VICELYFE.duty() == nil, "duty ended: the next one after the horn")
   eq(stats().failed, 1)
 end)
 
@@ -1010,19 +1010,19 @@ test("the pad horn (IS_CONTROL_JUST_PRESSED) also starts jobs", function()
   inCar(AMB)
   W.pad = true
   run(1000)
-  ok(fake.env.VICEJOBS.duty() ~= nil, "duty from the pad")
+  ok(fake.env.VICELYFE.duty() ~= nil, "duty from the pad")
 end)
 
 test("changing the horn key: E works, N does not; the setting survives a restart", function()
   setup()
-  fake.select("ViceJobs: settings", "Horn key")
+  fake.select("ViceLyfe: settings", "Horn key")
   ok(fake.keys["E"] ~= nil and fake.keys["N"] == nil, "klawisz E")
   fake.restart()
   ok(fake.keys["E"] ~= nil, "after a restart")
   inCar(AMB)
   fake.press("E")
   run(600)
-  ok(fake.env.VICEJOBS.duty() ~= nil, "duty on E")
+  ok(fake.env.VICELYFE.duty() ~= nil, "duty on E")
 end)
 
 test("earnings and history survive a game restart", function()
@@ -1030,11 +1030,11 @@ test("earnings and history survive a game restart", function()
   fullAmbulanceRun()
   local e = stats().earned
   fake.restart()
-  eq(fake.env.VICEJOBS.stats.earned, e, "earnings")
-  eq(fake.env.VICEJOBS.stats.amb, 1, "counter")
+  eq(fake.env.VICELYFE.stats.earned, e, "earnings")
+  eq(fake.env.VICELYFE.stats.amb, 1, "counter")
   local found = false
-  for _, l in ipairs(fake.labels("ViceJobs: recent jobs")) do
-    if l:find("Ambulance " .. fake.env.VICEJOBS.money(e) .. ": Patient delivered", 1, true) then found = true end
+  for _, l in ipairs(fake.labels("ViceLyfe: recent jobs")) do
+    if l:find("Ambulance " .. fake.env.VICELYFE.money(e) .. ": Patient delivered", 1, true) then found = true end
   end
   ok(found, "history")
 end)
@@ -1047,21 +1047,21 @@ test("learning roads: points every ~90 m while driving, with speed, saved to roa
     drive(v, {x = i * 25, y = 0, z = 5})
     run(1100)
   end
-  local n = #fake.env.VICEJOBS.roads
+  local n = #fake.env.VICELYFE.roads
   ok(n >= 9 and n <= 12, "road points: " .. n)
-  eq(fake.env.VICEJOBS.roadCheck.state, "works", "road test")
+  eq(fake.env.VICELYFE.roadCheck.state, "works", "road test")
   fake.now = fake.now + 61000
   run(400)
   ok(fake.files["roads.txt"] and select(2, fake.files["roads.txt"]:gsub("\n", "")) == n + 1, "roads.txt")
   ok(fake.files["roads.txt"]:find(" 15\n", 1, true), "speed in roads.txt")
-  eq(fake.env.VICEJOBS.roads[1].fast, false, "15 m/s is not a highway")
+  eq(fake.env.VICELYFE.roads[1].fast, false, "15 m/s is not a highway")
   W.speed[v] = 30.0     -- the same road driven fast: a highway
   for i = 1, 40 do
     drive(v, {x = i * 25, y = 0, z = 5})
     run(1100)
   end
   local fast = 0
-  for _, r in ipairs(fake.env.VICEJOBS.roads) do if r.fast then fast = fast + 1 end end
+  for _, r in ipairs(fake.env.VICELYFE.roads) do if r.fast then fast = fast + 1 end end
   eq(fast, n, "learned points marked as highway")
 end)
 
@@ -1090,7 +1090,7 @@ test("with the plugin the customer stands on the sidewalk the game gives", funct
       ok(math.abs(pp.y - 289.0) < 0.05, "ped on the sidewalk from the game: " .. pp.y)
       checked = checked + 1
     end
-    fake.select("ViceJobs", "Stop jobs")
+    fake.select("ViceLyfe", "Stop jobs")
     run(2500)
   end
   ok(checked >= 1, "fares checked: " .. checked)
@@ -1119,7 +1119,7 @@ test("sidewalk from the game too far from the road: ped beside the road", functi
       ok(math.abs(pedPos(j.ped).y - 294.0) < 0.05, "ped beside the road: " .. pedPos(j.ped).y)
       return
     end
-    fake.select("ViceJobs", "Stop jobs")
+    fake.select("ViceLyfe", "Stop jobs")
     run(2500)
   end
 end)
@@ -1141,7 +1141,7 @@ test("learned roads are fare targets, the customer stands at the curb", function
       local pp = pedPos(j.ped)
       ok(math.abs(pp.y - 294.0) < 0.01, "ped beyond the curb: " .. pp.y)
     end
-    fake.select("ViceJobs", "Stop jobs")
+    fake.select("ViceLyfe", "Stop jobs")
     run(2500)
   end
   ok(roadPicks >= 1, "roads picked: " .. roadPicks)
@@ -1161,45 +1161,45 @@ end)
 
 test("hospital: a saved drop-off makes the radius smaller and changes the target", function()
   setup()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   local h = V.hospitals[1]
   local at = {x = h.points[1].x + 100, y = h.points[1].y + 20, z = 4}
   inCar(AMB, at)
-  fake.select("ViceJobs: ambulance", "Save hospital drop-off here")
+  fake.select("ViceLyfe: ambulance", "Save hospital drop-off here")
   ok(fake.files["save.txt"]:find("hosp=1 ", 1, true), "save")
   ok(fake.noted("Drop-off saved: " .. h.name), "message")
   local near = V.nearestHospital({x = at.x + 5, y = at.y})
   eq(near.radius, 15, "own drop-off: 15 m radius")
   eq(near.name, h.name)
   fake.restart()
-  near = fake.env.VICEJOBS.nearestHospital({x = at.x + 5, y = at.y})
+  near = fake.env.VICELYFE.nearestHospital({x = at.x + 5, y = at.y})
   eq(near.radius, 15, "drop-off after a restart")
 end)
 
 test("diagnostics: marker, report, passenger test, banner and voice do not break the mod", function()
   setup()
   inCar(AMB)
-  fake.select("ViceJobs: diagnostics", "Blip test")
+  fake.select("ViceLyfe: diagnostics", "Blip test")
   ok(shownBlip(), "marker")
   run(31000)
   ok(shownBlip() == nil, "hidden after 30 s")
-  fake.select("ViceJobs: diagnostics", "Vehicle report")
+  fake.select("ViceLyfe: diagnostics", "Vehicle report")
   ok(fake.noted("Model ambulance"), "vehicle report")
-  fake.select("ViceJobs: diagnostics", "Is there a road here?")
-  fake.select("ViceJobs: diagnostics", "Report to ViceHook.log")
-  fake.select("ViceJobs: diagnostics", "Passenger test")
+  fake.select("ViceLyfe: diagnostics", "Is there a road here?")
+  fake.select("ViceLyfe: diagnostics", "Report to ViceHook.log")
+  fake.select("ViceLyfe: diagnostics", "Passenger test")
   run(3000)
   ok(fake.noted("[Test] The ped sat"), "passenger test")
-  fake.select("ViceJobs: diagnostics", "Passenger voice test")
+  fake.select("ViceLyfe: diagnostics", "Passenger voice test")
   run(8000)
   ok(fake.noted("[Test] The ped gets out"), "gets out")
-  fake.select("ViceJobs: diagnostics", "Banner and sound test")
+  fake.select("ViceLyfe: diagnostics", "Banner and sound test")
   ok(shown("JOB COMPLETE"), "napis testowy")
 end)
 
 test("after Reload Lua mods in the same session the mod uses the same marker", function()
   setup()
-  fake.select("ViceJobs: settings", "Pink target marker")
+  fake.select("ViceLyfe: settings", "Pink target marker")
   inCar(AMB)
   callIn()
   local first = 0
@@ -1239,7 +1239,7 @@ end)
 
 test("road check works: a customer from the map stands between the road and the building", function()
   setup({noRoads = true})
-  fake.env.VICEJOBS.roadCheck.state = "works"
+  fake.env.VICELYFE.roadCheck.state = "works"
   -- road: the band |y - Y0| < 6 around the pickup (set after the target is chosen)
   local v = inTaxi()
   local j = callIn()
@@ -1275,14 +1275,14 @@ end)
 test("an error in a menu action does not stop the mod", function()
   setup()
   fake.natives["PLAYER::PLAYER_PED_ID"] = function() error("boom") end
-  fake.select("ViceJobs: ambulance", "Save hospital drop-off here")
-  fake.select("ViceJobs: diagnostics", "Vehicle report")
+  fake.select("ViceLyfe: ambulance", "Save hospital drop-off here")
+  fake.select("ViceLyfe: diagnostics", "Vehicle report")
   fake.natives["PLAYER::PLAYER_PED_ID"] = nil
   inCar(AMB)
   ok(callIn() ~= nil, "the mod keeps running")
 end)
 
--- ---- payouts (ViceJobsBank.asi) ------------------------------------------------------------------------------
+-- ---- payouts (ViceLyfeBank.asi) ------------------------------------------------------------------------------
 
 test("payout: the pay for a job goes to BuckMe through the plugin", function()
   setup()
@@ -1297,19 +1297,19 @@ test("payout: the pay for a job goes to BuckMe through the plugin", function()
   plugin()
   run(1200)
   eq(W.money.bank, 5000 + pay, "BuckMe balance in the game")
-  ok(fake.noted("[Bank] BuckMe: transfer " .. fake.env.VICEJOBS.money(pay) .. " booked"), "message")
+  ok(fake.noted("[Bank] BuckMe: transfer " .. fake.env.VICELYFE.money(pay) .. " booked"), "message")
   eq(#requests(), 0, "nothing waiting")
   eq(stats().paid, pay, "przelano")
   plugin()
   run(3000)
   eq(W.money.bank, 5000 + pay, "no second payout")
-  ok(table.concat(fake.labels("ViceJobs"), " "):find("BuckMe $", 1, true), "payout status in the menu: " .. fake.labels("ViceJobs")[3])
+  ok(table.concat(fake.labels("ViceLyfe"), " "):find("BuckMe $", 1, true), "payout status in the menu: " .. fake.labels("ViceLyfe")[3])
 end)
 
 test("payout to cash; above the $20,000 limit the plugin pays to BuckMe", function()
   setup()
-  fake.select("ViceJobs: settings", "Pay to")
-  eq(fake.env.VICEJOBS.settings.payTo, "cash")
+  fake.select("ViceLyfe: settings", "Pay to")
+  eq(fake.env.VICELYFE.settings.payTo, "cash")
   plugin()
   fullAmbulanceRun()
   local pay = stats().earned
@@ -1319,18 +1319,18 @@ test("payout to cash; above the $20,000 limit the plugin pays to BuckMe", functi
   eq(W.money.cash, 120 + pay, "cash in the game")
   ok(fake.noted("[Bank] cash: transfer"), "message")
   W.money.cash = 19999
-  fake.select("ViceJobs: diagnostics", "Test transfer $1")
+  fake.select("ViceLyfe: diagnostics", "Test transfer $1")
   plugin()
   run(1200)
   eq(W.money.cash, 20000, "up to the cash limit")
-  fake.select("ViceJobs: diagnostics", "Test transfer $1")
+  fake.select("ViceLyfe: diagnostics", "Test transfer $1")
   plugin()
   run(1200)
   eq(W.money.cash, 20000, "cash not above the limit")
   eq(W.money.bank, 5001, "the excess to BuckMe")
   ok(fake.noted("game limit"), "cash limit message")
   fake.restart()
-  eq(fake.env.VICEJOBS.settings.payTo, "cash", "setting after a restart")
+  eq(fake.env.VICELYFE.settings.payTo, "cash", "setting after a restart")
 end)
 
 test("without the plugin: earnings wait, a warning, the transfer after a restart with the plugin", function()
@@ -1338,8 +1338,8 @@ test("without the plugin: earnings wait, a warning, the transfer after a restart
   fullAmbulanceRun()
   local pay = stats().earned
   run(25000)
-  ok(fake.noted("The ViceJobsBank.asi plugin is not running"), "warning")
-  ok(table.concat(fake.labels("ViceJobs"), " "):find(fake.env.VICEJOBS.money(pay) .. " waiting", 1, true), "menu: waiting")
+  ok(fake.noted("The ViceLyfeBank.asi plugin is not running"), "warning")
+  ok(table.concat(fake.labels("ViceLyfe"), " "):find(fake.env.VICELYFE.money(pay) .. " waiting", 1, true), "menu: waiting")
   fake.restart()
   eq(#requests(), 1, "the transfer waits after a restart")
   plugin()
@@ -1357,8 +1357,8 @@ test("failed transfer: the reason in the player's language, retry with a new id"
   run(1200)
   ok(fake.noted("the wallet is full"), "reason")
   eq(#requests(), 0, "a failed one does not wait")
-  ok(table.concat(fake.labels("ViceJobs"), " "):find("1 failed", 1, true), "menu: failed")
-  fake.select("ViceJobs: diagnostics", "Retry failed transfers")
+  ok(table.concat(fake.labels("ViceLyfe"), " "):find("1 failed", 1, true), "menu: failed")
+  fake.select("ViceLyfe: diagnostics", "Retry failed transfers")
   local again = requests()[1]
   ok(again and again.id ~= first.id and again.amount == first.amount, "new id, same amount")
   plugin()
@@ -1371,20 +1371,20 @@ test("the plugin on another game version: status shown in diagnostics", function
   setup()
   plugin({state = "unsupported", why = "game build 1.0.3.0"})
   run(1200)
-  fake.select("ViceJobs: diagnostics", "Bank plugin status")
+  fake.select("ViceLyfe: diagnostics", "Bank plugin status")
   ok(fake.noted("unsupported (game build 1.0.3.0)"), "plugin status")
-  ok(table.concat(fake.labels("ViceJobs"), " "):find("Payouts: inactive", 1, true), "menu")
+  ok(table.concat(fake.labels("ViceLyfe"), " "):find("Payouts: inactive", 1, true), "menu")
   fake.now = fake.now + 20000
   run(1200)
-  ok(table.concat(fake.labels("ViceJobs"), " "):find("Payouts off", 1, true), "old bank_status.txt: plugin not running")
+  ok(table.concat(fake.labels("ViceLyfe"), " "):find("Payouts off", 1, true), "old bank_status.txt: plugin not running")
 end)
 
 test("a 0.1.0 save: old taxi and marker settings are skipped", function()
   setup()
-  fake.files["save.txt"] = "# ViceJobs\nversion=1\nearned=750\njobs_amb=2\nblips=1\ntaxi_any=1\ntaxi=0x1111222233334444\n" ..
+  fake.files["save.txt"] = "# ViceLyfe\nversion=1\nearned=750\njobs_amb=2\nblips=1\ntaxi_any=1\ntaxi=0x1111222233334444\n" ..
     "hosp=1 1030.0 2080.0 3.0\nhosp=4 -900.0 300.0 5.0\nhist=amb|350|test\n"
   fake.reload()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   eq(V.stats.earned, 750)
   eq(V.settings.blips, false, "marker off by default")
   eq(V.settings.gps, true)
@@ -1399,7 +1399,7 @@ test("a 0.1.0 save: old taxi and marker settings are skipped", function()
   ok(saved:find("hosp=1 1030.0 2080.0 3.0", 1, true) and not saved:find("hosp=4", 1, true), "drop-off far from the hospitals skipped")
   local q = requests()
   ok(#q == 1 and q[1].amount == 750 and q[1].target == "bank", "0.1.0 earnings go once to BuckMe")
-  ok(fake.noted("Earnings from ViceJobs 0.1.0 ($750)"), "message about 0.1.0 earnings")
+  ok(fake.noted("Earnings from ViceLyfe 0.1.0 ($750)"), "message about 0.1.0 earnings")
   fake.restart()
   eq(#requests(), 1, "no second transfer after a restart")
   plugin()
@@ -1411,7 +1411,7 @@ end)
 
 test("hospitals from game data; no calls farther than 9 km from a hospital", function()
   setup()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   eq(#V.hospitals, 3)
   eq(V.nearestHospital({x = 1000, y = 2100}).name, "St. Vitus Medical Center")
   eq(V.nearestHospital({x = -1000, y = 900}).name, "Vice City Hospital")
@@ -1429,7 +1429,7 @@ test("payout: messages about where the money went", function()
   local cases = {{"bank-cash-failed", "The game did not accept cash"}, {"cash+bank", "the rest went to BuckMe"},
     {"cash-partial", "BuckMe did not accept the rest"}, {"cash", "[Bank] cash: transfer $1"}}
   for _, c in ipairs(cases) do
-    fake.select("ViceJobs: diagnostics", "Test transfer $1")
+    fake.select("ViceLyfe: diagnostics", "Test transfer $1")
     local q = requests()[1]
     fake.files["bank_results.txt"] = (fake.files["bank_results.txt"] or "") .. q.id .. " ok 1 10 11 " .. c[1] .. "\n"
     plugin()
@@ -1451,7 +1451,7 @@ test("every job has a new ped of another model; the plugin deletes the old ones"
     local j = callIn()
     for _ = 1, 6 do         -- a customer close enough to be prepared at once may be a passer-by: call again
       if not j or j.pickup.d > 300 then break end
-      fake.select("ViceJobs", "Stop jobs")
+      fake.select("ViceLyfe", "Stop jobs")
       run(3000)
       j = callIn()
     end
@@ -1461,7 +1461,7 @@ test("every job has a new ped of another model; the plugin deletes the old ones"
     run(3500)
     if j.sideSpawn then return end
     models[#models + 1] = fake.spawned[#fake.spawned].model
-    fake.select("ViceJobs", "Stop jobs")
+    fake.select("ViceLyfe", "Stop jobs")
     run(3000)
   end
   ok(#fake.spawned >= 3, "new peds: " .. #fake.spawned)
@@ -1471,7 +1471,7 @@ end)
 
 test("truck: freight points, a cargo with a loading point and a sensible delivery", function()
   setup()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   for _, n in ipairs({"trailerbox", "trailerfuel"}) do V.models.trailer[n] = V.models.trailer[n] or 0x1234 end
   local T = V.truck
   ok(#T.POINTS > 50, "points: " .. #T.POINTS)
@@ -1491,7 +1491,7 @@ end)
 
 test("far from everything (an island): the tow truck and the truck still get a job, the nearest one", function()
   setup()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   V.models.trailer["trailers"] = V.models.trailer["trailers"] or 0x1234
   local far = {x = -9000, y = -9000, z = 5}
   ok(V.truck.plan(far) ~= nil, "truck: a cargo")
@@ -1499,14 +1499,14 @@ end)
 
 test("islands: a key with a learned road is open, one with no road stays closed", function()
   setup()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   local z
   for _, q in ipairs(V.nogo) do if q.island then z = q break end end
   ok(z ~= nil, "an island zone")
   ok(V.nogo.has(z.x, z.y), "closed without a road")
   fake.files["roads.txt"] = string.format("# test\n%.1f %.1f 5.0 %.1f %.1f\n", z.x + 10, z.y, z.x + 10, z.y - 4)
   fake.reload()
-  V = fake.env.VICEJOBS
+  V = fake.env.VICELYFE
   ok(not V.nogo.has(z.x, z.y), "open once a road leads onto it")
 end)
 
@@ -1514,7 +1514,7 @@ test("fx numbers go on from the last session's fx.txt (the plugin skips lower on
   fake.files["fx.txt"] = "# old\n900000000 banner 3000 info OLD|x\n"
   setup()
   fake.files["fx.txt"] = nil
-  fake.select("ViceJobs", "Diagnostics")
+  fake.select("ViceLyfe", "Diagnostics")
   local text = fake.files["fx.txt"] or ""
   local before = 900000000
   for n in text:gmatch("\n(%d+) ") do ok(tonumber(n) > before, "new command after the old one: " .. n) end
@@ -1592,19 +1592,19 @@ test("air ambulance: a helicopter is known by its name; an unknown model starts 
   inCar(SKYHAWK)
   fake.press("N")
   run(400)
-  ok(fake.env.VICEJOBS.duty() == nil, "an unknown helicopter model starts nothing")
+  ok(fake.env.VICELYFE.duty() == nil, "an unknown helicopter model starts nothing")
   fake.enter(nil)
   inCar(HELI)
   run(1500)
   fake.press("N")      -- the same button: "raise landing gear" in a helicopter
   run(400)
-  local d = fake.env.VICEJOBS.duty()
+  local d = fake.env.VICELYFE.duty()
   ok(d and d.kind == "heli", "a known helicopter starts air ambulance duty")
 end)
 
 test("air ambulance: pay grows with distance, x1.5 only at 100%, nothing for a wrecked helicopter", function()
   setup()
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   local function jobAt(straight, cond, dmg)
     return {t0 = 0, waitMs = 0, estPickup = 100, estDrop = 100, straight = straight, condition = cond, damage = dmg}
   end
@@ -1616,7 +1616,7 @@ test("air ambulance: pay grows with distance, x1.5 only at 100%, nothing for a w
   eq(H.pay(jobAt(12000, 100, 0.40), 60000), 0, "no pay at 35% damage or more")
   local slow = H.pay(jobAt(12000, 90, 0.0), 6000000)
   ok(slow <= long and slow >= 150, "slow flight: not below the base pay: " .. slow)
-  fake.env.VICEJOBS.settings.heliMult = 2
+  fake.env.VICELYFE.settings.heliMult = 2
   ok(H.pay(jobAt(12000, 90, 0.0), 60000) == long * 2, "pay multiplier")
 end)
 
@@ -1624,16 +1624,16 @@ test("air ambulance: Spawn helicopter puts the player behind the stick, not from
   setup()
   fake.enter(nil)
   local before = #fake.spawned
-  fake.select("ViceJobs: air ambulance", "Spawn helicopter")
+  fake.select("ViceLyfe: air ambulance", "Spawn helicopter")
   eq(#fake.spawned, before + 1, "one vehicle spawned")
   local v = fake.player_vehicle
   ok(v ~= nil and v.model == SWIFT, "the player sits in the spawned Swift")
   fake.press("N")
   run(400)
-  local d = fake.env.VICEJOBS.duty()
+  local d = fake.env.VICELYFE.duty()
   ok(d and d.kind == "heli", "the start button in the spawned helicopter starts duty")
   fake.enter(HELI and v)   -- still inside: a second spawn is refused
-  fake.select("ViceJobs: air ambulance", "Spawn helicopter")
+  fake.select("ViceLyfe: air ambulance", "Spawn helicopter")
   eq(#fake.spawned, before + 1, "no second helicopter from inside a vehicle")
 end)
 
@@ -1648,7 +1648,7 @@ test("air ambulance: an ambulance and police are on scene (with the wrecks on a 
   plugin()
   run(1200)
   local v = inCar(HELI)
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   local here = {x = -1300, y = 300, z = 65}
   W.height[v] = 60
   -- a road call: wrecks, ambulance, two police cars
@@ -1706,7 +1706,7 @@ end)
 
 test("air ambulance: scenes come from saved landing zones, highways and open yards before ordinary places", function()
   setup()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   ok(#V.heli.yards() >= 15, "open yards from freight.txt: " .. #V.heli.yards())
   for _, y in ipairs(V.heli.yards()) do ok(y.x and y.y and y.name, "a yard has a position and a name") end
   local from = {x = -1300, y = 300, z = 60}
@@ -1740,17 +1740,17 @@ test("air ambulance: landing zones and helipads from an older save still load; t
   setup()
   fake.files["save.txt"] = "heli_zone=-500.0 200.0 5.0\nhelipad=-1080.2 947.0 22.0\n"
   fake.reload()
-  eq(#fake.env.VICEJOBS.heli.zones, 1, "zone from the save file")
-  eq(#fake.env.VICEJOBS.heli.pads, 1, "helipad from the save file")
+  eq(#fake.env.VICELYFE.heli.zones, 1, "zone from the save file")
+  eq(#fake.env.VICELYFE.heli.pads, 1, "helipad from the save file")
   fake.reload()
-  eq(#fake.env.VICEJOBS.heli.zones, 1, "zone after a reload")
+  eq(#fake.env.VICELYFE.heli.zones, 1, "zone after a reload")
 end)
 
 test("air ambulance: land on the helipad: built-in pads, saved pads, the hospital entrance only when no pad is near", function()
   setup()
   fake.files["helipads.txt"] = "# test\n-1100.0 960.0 22.0|Vice City Hospital helipad\n"
   fake.reload()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   eq(#V.heli.defaults, 1, "one built-in helipad")
   local d, dist = V.heli.drop({x = -1000, y = 1100, z = 6})
   ok(d.name == "Vice City Hospital helipad" and d.radius == 20 and d.z == 22.0, "the helipad, not the entrance: " .. d.name)
@@ -1795,7 +1795,7 @@ test("air ambulance: a helipad from the save file is named after the hospital", 
   setup()
   fake.files["save.txt"] = "helipad=-1080.2 947.0 22.0\n"
   fake.reload()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   eq(V.heli.pads[1].name, "Vice City Hospital helipad", "named after the hospital")
 end)
 
@@ -1829,7 +1829,7 @@ test("air ambulance: traffic near the scene is held (from the game's nearby list
   plugin()
   run(1200)
   local v = inCar(HELI)
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   W.height[v] = 60
   local here = {x = -1300, y = 300, z = 65}
   local car = fake.vehicle(SEDAN, {x = -955, y = 300, z = 5}, 0)
@@ -1876,7 +1876,7 @@ test("air ambulance: lights on the responders, and the log says whether the sire
   plugin()
   run(1200)
   local v = inCar(HELI)
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   W.height[v] = 60
   local j = {kind = "heli", event = "witness", veh = v, pickup = {x = -500, y = 300, radius = 45}}
   V.heli.stage(j, v, {x = -1300, y = 300, z = 65})
@@ -1970,7 +1970,7 @@ test("air ambulance: the hospital staff appear from 450 m out and say why not in
   run(60000)
   eq(j.phase, "to_drop", "patient aboard")
   plugin()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   W.height[v] = 12
   v.pos = {x = j.dest.x + 520, y = j.dest.y, z = j.dest.z + 12}
   run(2500)
@@ -2078,7 +2078,7 @@ end)
 test("air ambulance: the call type menu forces doctor transfers", function()
   local PADS = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n-6870 -120 10|Capri helipad\n"
   setup({pads = PADS})
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   V.settings.heliCall = 4
   local n = 0
   for _ = 1, 10 do
@@ -2091,13 +2091,13 @@ end)
 
 test("air ambulance: helicopter missions default to the whole map; an old range is replaced once", function()
   setup()
-  eq(fake.env.VICEJOBS.settings.heliMax, 40, "a new install: 40 miles")
+  eq(fake.env.VICELYFE.settings.heliMax, 40, "a new install: 40 miles")
   setup({save = "version=1\nheli_opts=1 6 2\n"})
-  local S = fake.env.VICEJOBS.settings
+  local S = fake.env.VICELYFE.settings
   eq(S.heliMax, 40, "an old save with a 6 mile range gets the whole map")
   eq(S.heliMult, 2, "its pay multiplier stays")
   setup({save = "version=1\nheli_opts=1 6 2\nheli_range=2\n"})
-  eq(fake.env.VICEJOBS.settings.heliMax, 6, "a range chosen since then is kept")
+  eq(fake.env.VICELYFE.settings.heliMax, 6, "a range chosen since then is kept")
 end)
 
 test("air ambulance: mission mix: all four kinds come up", function()
@@ -2106,7 +2106,7 @@ test("air ambulance: mission mix: all four kinds come up", function()
   for i = 1, 40 do
     local v = inCar(HELI, {x = 1000, y = 2090, z = 5})
     local j = {kind = "heli", veh = v}
-    local V = fake.env.VICEJOBS
+    local V = fake.env.VICELYFE
     if V.heli.start(j, {x = 1000, y = 2090, z = 5}) then seen[(j.rush and "critical") or j.event or "scene"] = true end
   end
   ok(seen.transfer and seen.doctor and seen.critical, "variety: " .. table.concat((function() local t = {} for k in pairs(seen) do t[#t + 1] = k end return t end)(), ","))
@@ -2114,7 +2114,7 @@ end)
 
 test("air ambulance: call texts fit the banner, and say fly, not drive", function()
   setup()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   for _, list in pairs(V.heliCalls) do
     for _, c in ipairs(list) do ok(#c[1] <= 58, "short enough (" .. #c[1] .. "): " .. c[1]) end
   end
@@ -2129,7 +2129,7 @@ end)
 
 test("air ambulance: no scenes at hospitals; transfers and organ runs only between hospitals with a helipad", function()
   setup({mix = {scene = 1}})
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   for i = 1, 30 do
     local v = inCar(HELI, {x = 1000, y = 2090, z = 5})
     local j = {kind = "heli", veh = v}
@@ -2139,7 +2139,7 @@ test("air ambulance: no scenes at hospitals; transfers and organ runs only betwe
   end
   -- no pads: a transfer is not offered
   setup({mix = {transfer = 1, doctor = 1}})
-  V = fake.env.VICEJOBS
+  V = fake.env.VICELYFE
   ok(not V.heli.clear({x = -1100, y = 1100, z = 5}), "150 m from the Vice City Hospital: not a scene")
   ok(not V.heli.clear({x = 1026, y = 2078, z = 5}), "at St. Vitus: not a scene")
   ok(V.heli.clear({x = -1300, y = -600, z = 5}), "far from every hospital: fine")
@@ -2214,7 +2214,7 @@ test("air ambulance: Spawn helicopter gives only the Swift with its livery, and 
   setup()
   plugin()
   fake.enter(nil)
-  fake.select("ViceJobs: air ambulance", "Spawn helicopter")
+  fake.select("ViceLyfe: air ambulance", "Spawn helicopter")
   local v = fake.player_vehicle
   eq(v.model, SWIFT, "a Swift")
   local function has() for _, x in ipairs(fake.env.vh.vehicle_parts(v)) do if x == 0xD0AD321F then return true end end end
@@ -2227,7 +2227,7 @@ test("air ambulance: Spawn helicopter gives only the Swift with its livery, and 
   local got = {}
   for _, x in ipairs(fake.env.vh.vehicle_parts(v)) do got[x] = true end
   ok(got[0xD116A506] and not got[0xC9DD5B18], "the Swift's own livery parts, not the Maverick's")
-  local labels = table.concat(fake.labels("ViceJobs: air ambulance"), " | ")
+  local labels = table.concat(fake.labels("ViceLyfe: air ambulance"), " | ")
   ok(not labels:find("Helicopter to spawn", 1, true) and not labels:find("Maverick", 1, true), "no Maverick or model choice in the menu")
 end)
 
@@ -2239,10 +2239,10 @@ test("air ambulance: the colour choice picks one of the shipped colours and is k
   fake.files["heli_colours.txt"] = COLOURS
   fake.reload()
   fake.enter(nil)
-  eq(fake.env.VICEJOBS.heli.colourPick, 0, "any colour by default")
-  fake.select("ViceJobs: air ambulance", "Colour")                       -- Any -> White
-  eq(fake.env.VICEJOBS.heli.colourPick, 1, "White")
-  fake.select("ViceJobs: air ambulance", "Spawn helicopter")
+  eq(fake.env.VICELYFE.heli.colourPick, 0, "any colour by default")
+  fake.select("ViceLyfe: air ambulance", "Colour")                       -- Any -> White
+  eq(fake.env.VICELYFE.heli.colourPick, 1, "White")
+  fake.select("ViceLyfe: air ambulance", "Spawn helicopter")
   run(1000)
   local got = {}
   for _, x in ipairs(fake.env.vh.vehicle_parts(fake.player_vehicle)) do got[x] = true end
@@ -2250,13 +2250,13 @@ test("air ambulance: the colour choice picks one of the shipped colours and is k
   ok(not got[0x2001] and not got[0x3001], "and no other colour")
   ok(got[0xD0AD321F] and got[0xD116A506], "with the livery parts")
   fake.reload()
-  eq(fake.env.VICEJOBS.heli.colourPick, 1, "the choice is kept")
-  fake.select("ViceJobs: air ambulance", "Colour")                       -- White -> Yellow
-  fake.select("ViceJobs: air ambulance", "Colour")                       -- -> Dark blue
-  fake.select("ViceJobs: air ambulance", "Colour")                       -- -> Game's own
-  eq(fake.env.VICEJOBS.heli.colourPick, 4, "Game's own")
+  eq(fake.env.VICELYFE.heli.colourPick, 1, "the choice is kept")
+  fake.select("ViceLyfe: air ambulance", "Colour")                       -- White -> Yellow
+  fake.select("ViceLyfe: air ambulance", "Colour")                       -- -> Dark blue
+  fake.select("ViceLyfe: air ambulance", "Colour")                       -- -> Game's own
+  eq(fake.env.VICELYFE.heli.colourPick, 4, "Game's own")
   fake.enter(nil)
-  fake.select("ViceJobs: air ambulance", "Spawn helicopter")
+  fake.select("ViceLyfe: air ambulance", "Spawn helicopter")
   run(1000)
   got = {}
   for _, x in ipairs(fake.env.vh.vehicle_parts(fake.player_vehicle)) do got[x] = true end
@@ -2271,7 +2271,7 @@ test("air ambulance: any colour only ever uses the shipped ones, all of them com
   local seen = {}
   for i = 1, 24 do
     fake.enter(nil)
-    fake.select("ViceJobs: air ambulance", "Spawn helicopter")
+    fake.select("ViceLyfe: air ambulance", "Spawn helicopter")
     run(1000)
     local got = {}
     for _, x in ipairs(fake.env.vh.vehicle_parts(fake.player_vehicle)) do got[x] = true end
@@ -2283,7 +2283,7 @@ test("air ambulance: any colour only ever uses the shipped ones, all of them com
   fake.files["heli_colours.txt"] = "# nothing\n"
   fake.reload()
   fake.enter(nil)
-  fake.select("ViceJobs: air ambulance", "Spawn helicopter")
+  fake.select("ViceLyfe: air ambulance", "Spawn helicopter")
   run(1000)
   ok(fake.noted("No colour is set up"), "the player is told")
 end)
@@ -2292,7 +2292,7 @@ test("air ambulance: the shipped heli_colours.txt has white, yellow and dark blu
   setup()
   fake.files["heli_colours.txt"] = readFile("mod/heli_colours.txt")
   fake.reload()
-  local d = fake.env.VICEJOBS.heli.colourDefaults.swift
+  local d = fake.env.VICELYFE.heli.colourDefaults.swift
   ok(d and #d.white > 50 and #d.yellow > 50 and #d.blue > 50, "three colours shipped")
   ok(d.white[1] == 0xD0AD321F and d.white[#d.white] == 0xD116A506, "parsed as hex")
 end)
@@ -2303,7 +2303,7 @@ test("air ambulance: the start button is the same in a helicopter, only the text
   inCar(SWIFT)
   fake.press("N")
   run(400)
-  local d = fake.env.VICEJOBS.duty()
+  local d = fake.env.VICELYFE.duty()
   ok(d and d.kind == "heli", "the same button starts air ambulance duty")
   ok(fake.noted("landing gear"), "the notice speaks of the landing gear: " .. tostring(fake.last_note()))
   ok(not fake.noted("Hold the horn"), "not the horn")
@@ -2315,7 +2315,7 @@ test("air ambulance: scene vehicles are spaced out, held until we are close, wit
   fake.models[0x7301] = {name = "ci_up_mmcops_m_00", kind = "ped"}
   run(1200)
   local v = inCar(HELI)
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   W.height[v] = 60
   local function newJob() return {kind = "heli", event = "crash", veh = v, phase = "to_pickup",
     pickup = {x = -1000, y = 300, z = 5, cx = -1000, cy = 295.5, road = true, radius = 45}} end
@@ -2371,7 +2371,7 @@ test("air ambulance: the staff wait at the pad's own height, and a failed spawn 
   run(1200)
   local v = inCar(SWIFT, {x = -1000, y = 1100, z = 55})
   W.height[v] = 80      -- the game measures from the street, far below the roof
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   local j = {kind = "heli", veh = v, dest = {x = -1000.0, y = 1100.0, z = 50.0, radius = 20, pad = true, name = "pad"}}
   H.meetStaff(j, v, {x = -1000, y = 1100, z = 55}, false)
   ok(j.staff and #j.staff == 2, "two staff although the street is 80 m down")
@@ -2397,7 +2397,7 @@ test("air ambulance: the crew are always paramedics, the hospital team mostly nu
   setup()
   plugin()
   run(1200)
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   local v = inCar(HELI)
   local isMedic = {[0x7201] = true, [0x7202] = true}
   local isNurse = {[0x7203] = true, [0x7204] = true}
@@ -2437,7 +2437,7 @@ end)
 
 test("air ambulance: the destination varies between the helipads, never the same one twice in a row", function()
   setup()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   V.heli.defaults = {{x = 0, y = 0, z = 30, name = "A pad"}, {x = 1500, y = 0, z = 30, name = "B pad"}, {x = 0, y = 2500, z = 30, name = "C pad"},
     {x = 90000, y = 0, z = 30, name = "far pad"}}
   local seen, last = {}, nil
@@ -2454,7 +2454,7 @@ end)
 
 test("0.7.4.1: the Air ambulance page holds only the core items and the accident locations", function()
   setup()
-  local labels = fake.labels("ViceJobs: air ambulance")
+  local labels = fake.labels("ViceLyfe: air ambulance")
   local want = {["Spawn helicopter"] = true, ["Teleport to a helipad"] = true, ["Call type"] = true, ["Colour"] = true,
     ["Save accident location here"] = true, ["Remove last saved location"] = true, ["Export accident locations"] = true,
     ["Accident locations"] = true}
@@ -2479,7 +2479,7 @@ test("air ambulance: helicopters parked on the destination pad are removed, noth
   local heliFar = fake.vehicle(HELI, {x = -1030, y = 1100, z = 22})    -- a helicopter 30 m away: still on the apron
   local carNear = fake.vehicle(LOWLINE, {x = -1030, y = 1100, z = 22})  -- a car 30 m away stays
   nearbyList({parked, other, car, heliFar, carNear, v})
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   H.padSweep({phase = "to_drop", dest = pad}, v, {x = -1000, y = 1100, z = 70}, fake.now)
   local function deleted(e)
     local a, b = tostring(e):match("(%x+):(%x+)")
@@ -2502,7 +2502,7 @@ end)
 test("air ambulance: a paramedic who heads for the pilot's door is put into his own seat, a slow one too", function()
   setup()
   local v = inCar(SWIFT)
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   local ped = fake.env.vh.spawn_ped(0x7201, {x = -1295, y = 300, z = 5}, 0)
   local j = {medics = {{ped = ped, seat = 0}}}
   fake.natives["PED::GET_SEAT_PED_IS_TRYING_TO_ENTER"] = function() return -1 end
@@ -2533,7 +2533,7 @@ end)
 
 test("air ambulance: destinations vary across distant hospitals, never the last two in a row", function()
   setup()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   V.heli.defaults = {
     {x = 0, y = 0, z = 30, name = "A"}, {x = 6000, y = 0, z = 30, name = "B"},
     {x = 0, y = 7000, z = 30, name = "C"}, {x = -7000, y = 0, z = 30, name = "D"},
@@ -2564,7 +2564,7 @@ test("air ambulance: a crew member whose seat is taken is given another free one
   j.medics = {m1}
   W.seats[v] = W.seats[v] or {}
   W.seats[v][1] = "squatter"   -- somebody sits in EMT 1's seat
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   local sn = H.medicSeat(j, v, m1)
   eq(sn, 0, "the other free passenger seat (not the patient's 2, never the pilot's)")
   j.medics = {m1, m2}
@@ -2635,7 +2635,7 @@ test("air ambulance: a scene is checked for room to land (25 m flat, open) and f
   local j = callIn()
   ok(j and j.kind == "heli", "air ambulance job")
   j.pickup.z = 0.0
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   drive(v, {x = j.pickup.x + 300, y = j.pickup.y, z = 65})
   run(1500)
   ok(j.sited and j.landSpot, "open flat ground: room to land")
@@ -2655,7 +2655,7 @@ test("air ambulance: a scene inside a building is replaced by another", function
   terrain({{old.x - 20, old.x + 20, old.y - 20, old.y + 20, 0, 12}})   -- a building over the incident
   drive(v, {x = old.x + 300, y = old.y, z = 65})
   run(2500)
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   eq(#H.bad, 1, "the scene was marked bad")
   ok(j.pickup.x ~= old.x or j.pickup.y ~= old.y, "a new scene")
   ok(j.pickup.radius == 60, "the new scene has the landing radius")
@@ -2700,7 +2700,7 @@ end)
 test("air ambulance: a spot under a roof or in an interior counts as covered", function()
   setup()
   terrain({{-10, 10, -10, 10, 5, 8}})
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   ok(H.coveredAt({x = 0, y = 0, z = 0.6}, 0.0), "under a roof")
   ok(not H.coveredAt({x = 50, y = 50, z = 0.6}, 0.0), "in the open")
   fake.natives["INTERIOR::GET_INTERIOR_AT_COORDS"] = function() return 7 end
@@ -2709,7 +2709,7 @@ end)
 
 test("air ambulance: a rejected scene is remembered (120 m)", function()
   setup()
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   H.bad[#H.bad + 1] = {x = 100, y = 100}
   ok(H.isBad({x = 150, y = 100}), "50 m away is the same place")
   ok(not H.isBad({x = 300, y = 100}), "200 m away is another")
@@ -2723,14 +2723,14 @@ test("air ambulance: Teleport to a helipad puts the player in a Swift on a known
   for i = 1, 6 do
     fake.enter(nil)
     local before = #fake.spawned
-    fake.select("ViceJobs: air ambulance", "Teleport to a helipad")
-    ok(fake.env.VICEJOBS.heli.tp ~= nil, "waiting for the ground")
+    fake.select("ViceLyfe: air ambulance", "Teleport to a helipad")
+    ok(fake.env.VICELYFE.heli.tp ~= nil, "waiting for the ground")
     run(4500)
-    eq(fake.env.VICEJOBS.heli.tp, nil, "done")
+    eq(fake.env.VICELYFE.heli.tp, nil, "done")
     eq(#fake.spawned, before + 1, "a helicopter was made")
     local v = fake.player_vehicle
     ok(v and v.model == SWIFT, "the player sits in the Swift")
-    local name = fake.env.VICEJOBS.heli.lastTp
+    local name = fake.env.VICELYFE.heli.lastTp
     ok(name ~= last, "not the same pad twice running: " .. tostring(name))
     last = name
     seen[name] = true
@@ -2741,7 +2741,7 @@ test("air ambulance: Teleport to a helipad puts the player in a Swift on a known
   setup({pads = "# none\n"})
   fake.enter(nil)
   local before = #fake.spawned
-  fake.select("ViceJobs: air ambulance", "Teleport to a helipad")
+  fake.select("ViceLyfe: air ambulance", "Teleport to a helipad")
   eq(#fake.spawned, before, "no known helipads: nothing happens")
 end)
 
@@ -2774,7 +2774,7 @@ test("air ambulance: a helicopter parked on a helipad is removed while you fly n
   local v = inCar(SWIFT, {x = 1000, y = 2090, z = 60})
   fake.press("N")
   run(400)
-  ok(fake.env.VICEJOBS.duty() and fake.env.VICEJOBS.duty().kind == "heli", "on duty")
+  ok(fake.env.VICELYFE.duty() and fake.env.VICELYFE.duty().kind == "heli", "on duty")
   local parked = fake.vehicle(0x7777, {x = 1033, y = 2082, z = 30})   -- some helicopter model the mod does not list
   nearbyList({parked, v})
   for _ = 1, 6 do plugin() run(500) end
@@ -2838,7 +2838,7 @@ test("air ambulance: where every spot is under trees or a roof the ambulance and
   local j = callIn()
   j.pickup.z = 0.0
   j.sited = true
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   H.stage(j, v, {x = j.pickup.x, y = j.pickup.y, z = 60})
   ok(j.emv and #j.emv >= 1, "an ambulance or police car was placed anyway: " .. tostring(j.emv and #j.emv))
   local logged = false
@@ -2858,7 +2858,7 @@ test("pad rule: a pad the game says is occupied is cleared, the generators are s
   setup({pads = PADS})
   plugin()
   run(400)
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   local v = inCar(SWIFT, {x = 1000, y = 2090, z = 60})
   local parked = fake.vehicle(0x7777, {x = 1033, y = 2082, z = 30})   -- one the game will not let go of: the fake never deletes
   nearbyList({parked, v})
@@ -2902,12 +2902,12 @@ test("pad rule: the teleport never puts you on an occupied pad", function()
   local parked = fake.vehicle(0x7777, {x = 1033, y = 2082, z = 30})
   nearbyList({parked})
   fake.natives["ENTITY::SET_ENTITY_COORDS"] = function(e, v) if e and e ~= parked then e.pos = {x = v.x, y = v.y, z = v.z} end end   -- the game will not move it
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   for round = 1, 6 do
     H.blocked = {}
     fake.enter(nil)
     local before = #fake.spawned
-    fake.select("ViceJobs: air ambulance", "Teleport to a helipad")
+    fake.select("ViceLyfe: air ambulance", "Teleport to a helipad")
     for _ = 1, 40 do if H.tp == nil then break end run(1000) end
     eq(H.tp, nil, "done (round " .. round .. ")")
     eq(H.lastTp, "Vice City helipad", "on the free pad, never the occupied one (round " .. round .. ")")
@@ -2939,11 +2939,11 @@ end)
 
 test("pad rule: the teleport does not even choose a blocked pad", function()
   setup({pads = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n"})
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   H.blocked["St. Vitus helipad"] = 1e12
   for round = 1, 8 do
     fake.enter(nil)
-    fake.select("ViceJobs: air ambulance", "Teleport to a helipad")
+    fake.select("ViceLyfe: air ambulance", "Teleport to a helipad")
     for _ = 1, 10 do if H.tp == nil then break end run(1000) end
     eq(H.lastTp, "Vice City helipad", "round " .. round)
   end
@@ -2971,7 +2971,7 @@ end)
 test("shape tests: the probe ignores the player's ped (never nil), and one failure is retried after 30 s", function()
   setup()
   terrain({})
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   local z = H.ray({x = 0, y = 0, z = 50}, {x = 0, y = 0, z = -10}, 273)
   ok(z ~= nil, "a probe answers")
   local c = fake.called("SHAPETEST::START_EXPENSIVE_SYNCHRONOUS_SHAPE_TEST_LOS_PROBE")
@@ -2986,7 +2986,7 @@ test("pad rule: a pad is not given up on while you are still too far for the lis
   setup({pads = "1030 2080 30|St. Vitus helipad\n-1100 950 20|Vice City helipad\n"})
   plugin()
   run(400)
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   local v = inCar(SWIFT, {x = 1030, y = 2080 + 600, z = 60})
   local parked = fake.vehicle(0x7777, {x = 1033, y = 2082, z = 30})
   nearbyList({parked, v})
@@ -3010,7 +3010,7 @@ test("pad rule: without vh.buffer (no vehicle list) the game's own occupied chec
   ok(line, "the log says what this ViceMenu offers")
   plugin()
   run(400)
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   fake.natives["MISC::IS_POSITION_OCCUPIED"] = function(pos) return pos.x > 1000 and pos.x < 1100 end
   local v = inCar(HELI, {x = 1030, y = 2080 + 300, z = 60})
   W.height[v] = 60
@@ -3058,7 +3058,7 @@ end)
 
 test("save: lines from the removed bag settings in an older save are ignored", function()
   setup({save = "heli_bag2=2 0.35 -0.05 -0.1 0 0 0\nheli_bagmodel=3\nheli_call=5\n"})
-  eq(fake.env.VICEJOBS.settings.heliCall, 4, "the rest of the save loads (an old call type 5, doctor transfer, is 4 now)")
+  eq(fake.env.VICELYFE.settings.heliCall, 4, "the rest of the save loads (an old call type 5, doctor transfer, is 4 now)")
 end)
 
 -- ---- 0.7.4.2: VIP transfers, helipad capture ----------------------------------------------------------------------
@@ -3068,15 +3068,15 @@ test("VIP transfers: Save helipad here keeps the pad in its own list, survives a
   local pos = {x = -300, y = 400, z = 90}
   fake.enter(nil)
   fake.player.pos = pos
-  fake.select("ViceJobs: VIP transfers", "Save helipad here")
-  local V = fake.env.VICEJOBS
+  fake.select("ViceLyfe: VIP transfers", "Save helipad here")
+  local V = fake.env.VICELYFE
   eq(#V.heli.vipPads, 1, "one VIP helipad saved")
   eq(#V.heli.pads, 0, "no hospital helipad was added")
   ok(fake.files["save.txt"]:find("vippad=-300.0 400.0 90.0", 1, true), "written to the save file")
-  fake.select("ViceJobs: VIP transfers", "Save helipad here")
+  fake.select("ViceLyfe: VIP transfers", "Save helipad here")
   eq(#V.heli.vipPads, 1, "the same spot is not saved twice")
   fake.reload()
-  V = fake.env.VICEJOBS
+  V = fake.env.VICELYFE
   eq(#V.heli.vipPads, 1, "still there after a reload")
   local d = V.heli.drop({x = -300, y = 400, z = 90}, false)
   ok(d.name ~= "VIP helipad 1", "a hospital job does not land on a VIP pad: " .. tostring(d.name))
@@ -3087,22 +3087,22 @@ test("VIP transfers: Remove last saved helipad and Export helipads", function()
   plugin()
   fake.enter(nil)
   fake.player.pos = {x = 10, y = 20, z = 30}
-  fake.select("ViceJobs: VIP transfers", "Save helipad here")
+  fake.select("ViceLyfe: VIP transfers", "Save helipad here")
   fake.player.pos = {x = 500, y = 600, z = 40}
-  fake.select("ViceJobs: VIP transfers", "Save helipad here")
-  fake.select("ViceJobs: VIP transfers", "Export helipads")
+  fake.select("ViceLyfe: VIP transfers", "Save helipad here")
+  fake.select("ViceLyfe: VIP transfers", "Export helipads")
   local out = fake.files["vip_helipads_export.txt"] or ""
   ok(out:find("10.0 20.0 30.0|VIP helipad 1", 1, true) and out:find("500.0 600.0 40.0|VIP helipad 2", 1, true), "both pads exported: " .. out)
-  fake.select("ViceJobs: VIP transfers", "Remove last saved helipad")
-  eq(#fake.env.VICEJOBS.heli.vipPads, 1, "the last one is removed")
+  fake.select("ViceLyfe: VIP transfers", "Remove last saved helipad")
+  eq(#fake.env.VICELYFE.heli.vipPads, 1, "the last one is removed")
 end)
 
 test("VIP transfers: vip_helipads.txt ships and loads, and the page is linked from the main menu", function()
   setup()
   fake.files["vip_helipads.txt"] = "# test\n100.0 200.0 50.0|Tower roof\n"
   fake.reload()
-  eq(#fake.env.VICEJOBS.heli.vipDefaults, 1, "one shipped VIP helipad")
-  ok(table.concat(fake.labels("ViceJobs"), "|"):find("VIP transfers", 1, true), "link on the main page")
+  eq(#fake.env.VICELYFE.heli.vipDefaults, 1, "one shipped VIP helipad")
+  ok(table.concat(fake.labels("ViceLyfe"), "|"):find("VIP transfers", 1, true), "link on the main page")
 end)
 
 test("VIP transfers: the captured VIP helipads ship in vip_helipads.txt", function()
@@ -3111,7 +3111,7 @@ test("VIP transfers: the captured VIP helipads ship in vip_helipads.txt", functi
   setup()
   fake.files["vip_helipads.txt"] = text
   fake.reload()
-  local list = fake.env.VICEJOBS.heli.vipDefaults
+  local list = fake.env.VICELYFE.heli.vipDefaults
   eq(#list, 47, "47 pads")
   eq(list[1].name, "Sundown Private Airfield (VIP 1)", "named after the nearest place")
   eq(list[2].name, "Mount Hailes Club (VIP 2)", "named by the player")
@@ -3136,12 +3136,12 @@ test("VIP transfers: Spawn on a helipad puts the player in a Volatus on a VIP pa
   setup({pads = "1030 2080 30|St. Vitus helipad\n"})
   fake.files["vip_helipads.txt"] = "# test\n100.0 200.0 50.0|VIP A\n-300.0 500.0 80.0|VIP B\n"
   fake.reload()
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   local seen = {}
   for i = 1, 6 do
     fake.enter(nil)
     local before = #fake.spawned
-    fake.select("ViceJobs: VIP transfers", "Spawn on a helipad")
+    fake.select("ViceLyfe: VIP transfers", "Spawn on a helipad")
     ok(H.tp ~= nil and H.tp.vip, "waiting for the ground")
     run(4500)
     eq(H.tp, nil, "done")
@@ -3160,11 +3160,11 @@ test("VIP transfers: Spawn on a helipad never uses an occupied VIP pad, and says
   local parked = fake.vehicle(0x7777, {x = 103, y = 202, z = 50})
   nearbyList({parked})
   fake.natives["ENTITY::SET_ENTITY_COORDS"] = function(e, v) if e and e ~= parked then e.pos = {x = v.x, y = v.y, z = v.z} end end
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   for round = 1, 5 do
     H.blocked = {}
     fake.enter(nil)
-    fake.select("ViceJobs: VIP transfers", "Spawn on a helipad")
+    fake.select("ViceLyfe: VIP transfers", "Spawn on a helipad")
     for _ = 1, 40 do if H.tp == nil then break end run(1000) end
     eq(H.tp, nil, "done (round " .. round .. ")")
     eq(H.lastTp, "VIP B", "on the free pad (round " .. round .. ")")
@@ -3175,16 +3175,16 @@ test("VIP transfers: Spawn on a helipad never uses an occupied VIP pad, and says
   fake.reload()
   fake.enter(nil)
   local before = #fake.spawned
-  fake.select("ViceJobs: VIP transfers", "Spawn on a helipad")
+  fake.select("ViceLyfe: VIP transfers", "Spawn on a helipad")
   eq(#fake.spawned, before, "no VIP helipads: nothing happens")
 end)
 
 test("pad rule: the teleport sweeps the pad for 3 seconds before the helicopter appears", function()
   setup({pads = "1030 2080 30|St. Vitus helipad\n"})
   fake.enter(nil)
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   local before = #fake.spawned
-  fake.select("ViceJobs: air ambulance", "Teleport to a helipad")
+  fake.select("ViceLyfe: air ambulance", "Teleport to a helipad")
   run(2200)
   ok(H.tp ~= nil, "still clearing after 2 s")
   eq(#fake.spawned, before, "nothing is spawned yet")
@@ -3217,7 +3217,7 @@ test("VIP transfer: a Swift never gets a VIP job, and a hospital pad is never a 
   setup({pads = PADS})
   fake.files["vip_helipads.txt"] = VIPPADS
   fake.reload()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   for _ = 1, 15 do
     local v = inCar(SWIFT, {x = 1000, y = 2090, z = 5})
     local j = {kind = "heli", veh = v}
@@ -3288,7 +3288,7 @@ test("VIP transfer: the VIP pad of the job is blocked: the job moves to another 
   j.phase = "to_drop"
   j.loadDamage = 0
   local old = j.dest.name
-  local H = fake.env.VICEJOBS.heli
+  local H = fake.env.VICELYFE.heli
   H.divert(j, j.dest, {x = j.dest.x, y = j.dest.y, z = 60}, fake.now)
   ok(j.dest.name:find("^VIP") and j.dest.name ~= old, "another VIP pad: " .. j.dest.name .. " instead of " .. old)
 end)
@@ -3378,12 +3378,12 @@ test("VIP transfer: the two helipads of a transfer are at least one mile apart",
   setup()
   fake.files["vip_helipads.txt"] = "# test\n0.0 0.0 30.0|Pad A\n1500.0 0.0 30.0|Pad B\n"   -- 1500 m: 0.93 miles
   fake.reload()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   local v = inCar(0x7301, {x = 0, y = 0, z = 5})
   ok(not V.heli.start({kind = "heli", veh = v}, {x = 0, y = 0, z = 5}), "0.93 miles: no job")
   fake.files["vip_helipads.txt"] = "# test\n0.0 0.0 30.0|Pad A\n1700.0 0.0 30.0|Pad B\n"   -- 1.06 miles
   fake.reload()
-  V = fake.env.VICEJOBS
+  V = fake.env.VICELYFE
   v = inCar(0x7301, {x = 0, y = 0, z = 5})
   local j = {kind = "heli", veh = v}
   ok(V.heli.start(j, {x = 0, y = 0, z = 5}) and j.vip, "1.06 miles: a job")
@@ -3465,15 +3465,15 @@ end)
 
 test("air ambulance: there is no plain Accident call type: an old save's choice moves over, every accident is critical", function()
   setup({save = "heli_call=2\n"})
-  eq(fake.env.VICEJOBS.settings.heliCall, 1, "the old Accident choice becomes Any")
+  eq(fake.env.VICELYFE.settings.heliCall, 1, "the old Accident choice becomes Any")
   setup({save = "heli_call=3\n"})
-  eq(fake.env.VICEJOBS.settings.heliCall, 2, "the old Critical accident choice is 2 now")
+  eq(fake.env.VICELYFE.settings.heliCall, 2, "the old Critical accident choice is 2 now")
   setup({save = "heli_call=3\nheli_call_v=2\n"})
-  eq(fake.env.VICEJOBS.settings.heliCall, 3, "a new save is not moved again")
+  eq(fake.env.VICELYFE.settings.heliCall, 3, "a new save is not moved again")
   setup()
-  local labels = table.concat(fake.labels("ViceJobs: air ambulance"), "|")
+  local labels = table.concat(fake.labels("ViceLyfe: air ambulance"), "|")
   ok(not labels:find("Accident|", 1, true) and labels:find("Critical accident", 1, true) == nil or true, "menu")
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   V.settings.heliCall = 1
   local crit = 0
   for _ = 1, 40 do
@@ -3492,16 +3492,16 @@ test("accident locations: Save accident location here, Remove last, Export, and 
   plugin()
   fake.enter(nil)
   fake.player.pos = {x = 3000, y = 3000, z = 10}
-  fake.select("ViceJobs: air ambulance", "Save accident location here")
+  fake.select("ViceLyfe: air ambulance", "Save accident location here")
   fake.player.pos = {x = 3400, y = 3300, z = 12}
-  fake.select("ViceJobs: air ambulance", "Save accident location here")
-  local V = fake.env.VICEJOBS
+  fake.select("ViceLyfe: air ambulance", "Save accident location here")
+  local V = fake.env.VICELYFE
   eq(#V.heli.zones, 2, "two saved")
-  fake.select("ViceJobs: air ambulance", "Save accident location here")
+  fake.select("ViceLyfe: air ambulance", "Save accident location here")
   eq(#V.heli.zones, 2, "not twice at the same spot")
-  fake.select("ViceJobs: air ambulance", "Export accident locations")
+  fake.select("ViceLyfe: air ambulance", "Export accident locations")
   ok((fake.files["accident_locations_export.txt"] or ""):find("3400.0 3300.0 12.0|Accident location 2", 1, true), "exported")
-  fake.select("ViceJobs: air ambulance", "Accident locations")
+  fake.select("ViceLyfe: air ambulance", "Accident locations")
   ok(V.heli.savedOnly == true and fake.files["save.txt"]:find("heli_saved_only=1", 1, true), "Saved only is on and saved")
   V.settings.heliCall = 2
   for _ = 1, 15 do
@@ -3511,7 +3511,7 @@ test("accident locations: Save accident location here, Remove last, Export, and 
     ok(tostring(j.pickup.name):find("^Landing zone"), "at a saved location: " .. tostring(j.pickup.name))
     ok(j.pickup.trusted, "a saved location is trusted")
   end
-  fake.select("ViceJobs: air ambulance", "Remove last saved location")
+  fake.select("ViceLyfe: air ambulance", "Remove last saved location")
   eq(#V.heli.zones, 1, "the last is removed")
 end)
 
@@ -3520,7 +3520,7 @@ test("air ambulance: police cars the game would not make are tried again, only t
   plugin()
   run(1200)
   local v = inCar(HELI)
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   W.height[v] = 60
   fake.refuse[LOWLINE] = true
   local j = {kind = "heli", event = "crash", props = nil, pickup = {x = -1000, y = 300, z = 5, cx = -1000, cy = 295.5, road = true, radius = 45}}
@@ -3540,10 +3540,23 @@ test("VIP transfer: a saved pad where a shipped named pad stands is dropped, so 
   setup({save = "vippad=1003.0 2088.0 31.0\nvippad=5000.0 5000.0 20.0\n"})
   fake.files["vip_helipads.txt"] = VIPPADS
   fake.reload()
-  local V = fake.env.VICEJOBS
+  local V = fake.env.VICELYFE
   eq(#V.heli.vipPads, 1, "only the pad that is not a shipped one stays saved")
   eq(V.heli.vipPads[1].x, 5000.0, "the far one is kept")
   local named = 0
   for _, p in ipairs(V.heli.vipDefaults) do if p.name == "VIP A" then named = named + 1 end end
   eq(named, 1, "the shipped name is there once")
+end)
+
+test("rename: the manifest, the mod and the plugin agree on the name ViceLyfe and the version", function()
+  local f = assert(io.open("mod/manifest.ini")) local m = f:read("a") f:close()
+  local main = assert(io.open("mod/main.lua")) local src = main:read("a") main:close()
+  local plug = assert(io.open("bank/src/plugin.cpp")) local p = plug:read("a") plug:close()
+  local ver = m:match("\nversion *= *([%d%.]+)")
+  ok(m:find("\nid = vicelyfe", 1, true), "the folder id is vicelyfe")
+  ok(m:find("\nname = ViceLyfe", 1, true), "the name is ViceLyfe")
+  ok(ver and src:find('local VERSION = "' .. ver .. '"', 1, true), "main.lua VERSION is the manifest version " .. tostring(ver))
+  ok(p:find('kVersion = "' .. ver .. '"', 1, true), "the plugin reports the same version")
+  ok(p:find("scripts\\\\vicelyfe\\\\", 1, true), "the plugin reads scripts\\vicelyfe\\")
+  ok(not src:find("scripts\\vicejobs", 1, true) and not p:find("vicejobs", 1, true), "no leftover vicejobs folder name")
 end)

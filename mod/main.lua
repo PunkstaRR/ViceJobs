@@ -1,8 +1,8 @@
--- ViceJobs: ambulance and taxi jobs for GTA VI story mode, as a Lua mod for ViceMenu
+-- ViceLyfe: ambulance and taxi jobs for GTA VI story mode, as a Lua mod for ViceMenu
 -- (ViceHook 0.9.0+, under VODKA / larp / VIctory). Uses only ViceHook's public Lua API (docs/lua-api.md).
 --
 -- How to play: get into an ambulance or a taxi (a Stanier G2, Minivan or Vivanite with a TAXI sign) as the driver and
--- honk (N, VODKA's default horn; change it in ViceMenu > Lua mods > ViceJobs > Settings). Dispatch sends a job and
+-- honk (N, VODKA's default horn; change it in ViceMenu > Lua mods > ViceLyfe > Settings). Dispatch sends a job and
 -- the game draws the GPS route to the target (waypoint).
 --   Air ambulance: in a helicopter the same button is "raise landing gear" (there is no horn there).
 --   Ambulance: you must not be wanted. Drive to the scene (up to ~5 min away), stop by the injured person and take
@@ -10,10 +10,10 @@
 --            No pay when the vehicle is badly damaged (25 % or more).
 --   Taxi:    drive to the customer, stop next to them (7 m by default), wait while they get in, take them to a
 --            roadside place 1-7 miles away. Pay: a per-mile fare plus a tip for a quick, safe trip.
--- Pay goes to the BuckMe account or the character's cash through the ViceJobsBank.asi plugin (bank_*.txt files in the
+-- Pay goes to the BuckMe account or the character's cash through the ViceLyfeBank.asi plugin (bank_*.txt files in the
 -- mod folder): the Lua API cannot reach money in the game.
 
-local VERSION = "0.7.4.2"
+local VERSION = "0.5.0"
 
 -- Translations: lang_<code>.txt (line: English text TAB translation). L"..." returns the text in the player's language.
 local LANG = {code = "en", t = {}}
@@ -341,7 +341,7 @@ local function try(name, ...)
   if ok then return r end
   if not failedNatives[name] then
     failedNatives[name] = tostring(r)
-    vh.log("ViceJobs: " .. name .. " failed: " .. tostring(r))
+    vh.log("ViceLyfe: " .. name .. " failed: " .. tostring(r))
   end
   return nil
 end
@@ -378,7 +378,7 @@ end
 local stats = {earned = 0, amb = 0, taxi = 0, tow = 0, truck = 0, heli = 0, failed = 0, best = 0, driven = 0, paid = 0}
 local history = {}           -- najnowsze pierwsze: "kind|pay|text"
 local hospFix = {}           -- [hospital index] = {x, y, z}: drop-off saved by the player
--- Payouts through ViceJobsBank.asi (below). list: transfers {id, amount, target, state = pending | done | failed, info}.
+-- Payouts through ViceLyfeBank.asi (below). list: transfers {id, amount, target, state = pending | done | failed, info}.
 local Bank = {list = {}, seq = 0, alive = false, state = "missing", why = "", cash = -1, bank = -1, credit = false,
   nextPoll = 0, warnedAt = -1}
 local roadCheck = {state = "unknown", yes = 0, no = 0}
@@ -401,7 +401,7 @@ local function sortedKeys(t)
 end
 
 local function save()
-  local out = {"# ViceJobs save. Format " .. SAVE_FORMAT .. ".", "version=" .. SAVE_FORMAT}
+  local out = {"# ViceLyfe save. Format " .. SAVE_FORMAT .. ".", "version=" .. SAVE_FORMAT}
   for _, kf in ipairs(NUM_STATS) do out[#out + 1] = kf[1] .. "=" .. round(stats[kf[2]]) end
   out[#out + 1] = "horn=" .. S.hornKey
   for _, kf in ipairs(BOOL_KEYS) do out[#out + 1] = kf[1] .. "=" .. (S[kf[2]] and 1 or 0) end
@@ -575,7 +575,7 @@ local function load()
     if S.heliCall > 4 then S.heliCall = 4 end
   end
   if seen.heli_opts and not seen.heli_range then S.heliMin, S.heliMax = 0.5, 40 end   -- 0.7.4: air calls from the whole map
-  -- A 0.1.0 save (no payouts): what you earned on the ViceJobs account goes to the game once (init queues a transfer).
+  -- A 0.1.0 save (no payouts): what you earned on the ViceLyfe account goes to the game once (init queues a transfer).
   if not seen.paid and not seen.pay_to and stats.earned >= 1 then Bank.legacy = round(stats.earned) end
 end
 
@@ -684,7 +684,7 @@ local function loadRoads()
 end
 
 local function saveRoads()
-  local out = {"# ViceJobs: road points learned while driving: x y z curb_x curb_y [speed m/s]"}
+  local out = {"# ViceLyfe: road points learned while driving: x y z curb_x curb_y [speed m/s]"}
   for _, r in ipairs(ROADS) do
     out[#out + 1] = string.format("%.1f %.1f %.1f %.1f %.1f", r.x, r.y, r.z, r.cx, r.cy) .. (r.sp and string.format(" %d", r.sp) or "")
   end
@@ -791,7 +791,7 @@ local function blipShow(p, icon)
     local id = try("MAP::BLIP_ADD_FOR_COORDS", BLIP_STYLE, at)
     if not id or id == 0 or id == -1 then
       blip.failedAt, blip.id = now, nil
-      vh.log("ViceJobs: the game created no blip (BLIP_ADD_FOR_COORDS -> " .. tostring(id) .. ")")
+      vh.log("ViceLyfe: the game created no blip (BLIP_ADD_FOR_COORDS -> " .. tostring(id) .. ")")
       return false
     end
     blip.id, blip.failedAt = id, nil
@@ -839,7 +839,7 @@ function gps.set(t, zHint)
   local ok, err = pcall(native, NATIVE_SET_WAYPOINT, t.x + 0.0, t.y + 0.0, z + 0.0, 0)
   if not ok then
     gps.failed = true
-    vh.log("ViceJobs: waypoint failed: " .. tostring(err))
+    vh.log("ViceLyfe: waypoint failed: " .. tostring(err))
     return false
   end
   gps.x, gps.y = t.x, t.y
@@ -851,7 +851,7 @@ function gps.clear()
   gps.x, gps.y = nil, nil
 end
 
--- ---- on-screen banners, sounds and voice (ViceJobsBank.asi) ----------------------------------------------------
+-- ---- on-screen banners, sounds and voice (ViceLyfeBank.asi) ----------------------------------------------------
 -- GTA VI has no drawing natives and Lua cannot pass a pointer to the speech native, so the mod writes commands to
 -- fx.txt and the plugin draws centre-screen banners (ViceHook overlay), plays sounds and makes the passenger speak.
 -- Without the plugin, banners become ordinary corner notifications.
@@ -867,7 +867,7 @@ local function fxSend(cmd)
   FX.seq = math.max(FX.seq + 1, math.floor(vh.ticks()) * 16)
   FX.lines[#FX.lines + 1] = FX.seq .. " " .. cmd
   while #FX.lines > 12 do table.remove(FX.lines, 1) end
-  vh.write_file(FX_FILE, "# ViceJobs: commands for ViceJobsBank.asi (number command)\n" .. table.concat(FX.lines, "\n") .. "\n")
+  vh.write_file(FX_FILE, "# ViceLyfe: commands for ViceLyfeBank.asi (number command)\n" .. table.concat(FX.lines, "\n") .. "\n")
 end
 
 -- Centre-screen banner: STYLE info | radio | done | fail | status, a title and up to two lines.
@@ -953,11 +953,11 @@ local function acquirePed(at, heading, playerPos, only)   -- ONLY: a list of mod
       try("ENTITY::SET_ENTITY_HEADING", e.ped, heading or 0.0)
       try("ENTITY::SET_ENTITY_VISIBLE", e.ped, true)
       e.busy = true
-      vh.log(string.format("ViceJobs: ped %s reused at %.1f %.1f %.1f", tostring(e.ped), at.x, at.y, at.z))
+      vh.log(string.format("ViceLyfe: ped %s reused at %.1f %.1f %.1f", tostring(e.ped), at.x, at.y, at.z))
       return e.ped
     end
   end
-  if #pool >= POOL_MAX then vh.log("ViceJobs: ped pool full and busy") return nil end
+  if #pool >= POOL_MAX then vh.log("ViceLyfe: ped pool full and busy") return nil end
   local keys = shuffle({table.unpack(only or pedKeys)})
   if not only and #keys > 1 and keys[1] == lastPedKey then keys[1], keys[2] = keys[2], keys[1] end   -- a different model from last time
   for i = 1, math.min(3, #keys) do
@@ -966,12 +966,12 @@ local function acquirePed(at, heading, playerPos, only)   -- ONLY: a list of mod
       setupPed(ped)
       lastPedKey = keys[i]
       pool[#pool + 1] = {ped = ped, busy = true}
-      vh.log(string.format("ViceJobs: ped %s (%s) at %.1f %.1f %.1f, visible: %s", tostring(ped),
+      vh.log(string.format("ViceLyfe: ped %s (%s) at %.1f %.1f %.1f, visible: %s", tostring(ped),
         vh.model_name(keys[i]) or string.format("0x%X", keys[i]), at.x, at.y, at.z,
         tostring(try("ENTITY::IS_ENTITY_VISIBLE", ped))))
       return ped
     end
-    vh.log(string.format("ViceJobs: the game created no ped 0x%X", keys[i]))
+    vh.log(string.format("ViceLyfe: the game created no ped 0x%X", keys[i]))
   end
   return nil
 end
@@ -1258,7 +1258,7 @@ function Scene.vehicle(keys, at, heading)
       return v, order[i]
     end
   end
-  vh.log("ViceJobs: the game created no vehicle for the scene")
+  vh.log("ViceLyfe: the game created no vehicle for the scene")
   return nil
 end
 
@@ -1313,7 +1313,7 @@ function Scene.stage(j, spot, lane)
   else
     Scene.second(j, at(spot, 1.8, 0.6), face)
   end
-  vh.log(string.format("ViceJobs: scene %s at %.1f %.1f, %d spawned", ev, spot.x, spot.y, #(j.props or {})))
+  vh.log(string.format("ViceLyfe: scene %s at %.1f %.1f, %d spawned", ev, spot.x, spot.y, #(j.props or {})))
 end
 
 -- Road accidents (crash, hit, moto): the cars stand on the road where it happened. For a crash the second car is
@@ -1355,7 +1355,7 @@ function Scene.site(j, lane, side, z)
     try("VEHICLE::SET_VEHICLE_DOOR_OPEN", a, 0, false, false)
     Scene.witness(j, offset(a, -1.9, -0.3, 0.0), along, false)
   end
-  vh.log(string.format("ViceJobs: road scene %s at %.1f %.1f, %d spawned", ev, lane.x, lane.y, #(j.props or {})))
+  vh.log(string.format("ViceLyfe: road scene %s at %.1f %.1f, %d spawned", ev, lane.x, lane.y, #(j.props or {})))
   return spot
 end
 
@@ -1618,7 +1618,7 @@ local function preparePassenger(j, v)
     local at = Scene.site(j, lane, side, (j.pickup.z or vp.z))
     if at then spot, roadScene = at, true end
   end
-  vh.log(string.format("ViceJobs: customer spot %.1f %.1f %.1f (%s)", spot.x, spot.y, spot.z,
+  vh.log(string.format("ViceLyfe: customer spot %.1f %.1f %.1f (%s)", spot.x, spot.y, spot.z,
     paved and "sidewalk from the game" or "beside the road"))
   j.pickSpot = {x = spot.x, y = spot.y, z = spot.z}
   routeTo(j.pickSpot, vp.z)
@@ -1708,16 +1708,16 @@ local function updateBoarding(j, v, now)
       try("TASK::TASK_ENTER_VEHICLE", j.ped, v, 20000 + math.floor((j.treatD or 0) * 800), j.seat, (j.treatD or 0) > 25 and 1.6 or 1.0, 1)
     end
     j.enterAt = now
-    vh.log(string.format("ViceJobs: ped %s gets into seat %d", tostring(j.ped), j.seat))
+    vh.log(string.format("ViceLyfe: ped %s gets into seat %d", tostring(j.ped), j.seat))
   elseif j.rear and not j.warped and (dist2(posOf(j.ped), j.rear) < 1.8 or now - j.enterAt > 18000) then
     try("PED::SET_PED_INTO_VEHICLE", j.ped, v, j.seat)
     j.warped, j.shutAt = now, now + 1200
   elseif not j.warped and now - j.enterAt > (j.kind == "heli" and 30000 + (j.treatD or 0) * 800 or 22000) then
-    vh.log("ViceJobs: the ped did not get in within 22 s: SET_PED_INTO_VEHICLE")
+    vh.log("ViceLyfe: the ped did not get in within 22 s: SET_PED_INTO_VEHICLE")
     try("PED::SET_PED_INTO_VEHICLE", j.ped, v, j.seat)
     j.warped = now
   elseif j.warped and now - j.warped > 3000 then
-    vh.log("ViceJobs: the ped did not sit in the vehicle; the job goes on without it")
+    vh.log("ViceLyfe: the ped did not sit in the vehicle; the job goes on without it")
     wanderOff(j.ped)
     j.ped, j.virtual = nil, true
     boarded(j, now)
@@ -1770,7 +1770,7 @@ function Scene.board2(j, v, now)
     if not seat then wanderOff(j.ped2) j.ped2Gone = true return end
     try("PED::SET_PED_INTO_VEHICLE", j.ped2, v, seat)
     j.ped2In = seat
-    vh.log("ViceJobs: the second patient got in, seat " .. seat)
+    vh.log("ViceLyfe: the second patient got in, seat " .. seat)
   end
 end
 
@@ -1989,7 +1989,7 @@ function Tow.spawnCar(j, here, paved)
     j.owner = Scene.witness(j, o, heading, false)
     j.ownerArmed = j.owner ~= nil and math.random() < Tow.armedChance(j.carName)
   end
-  vh.log(string.format("ViceJobs: tow target %s at %.1f %.1f (%s)%s", j.carName, at.x, at.y,
+  vh.log(string.format("ViceLyfe: tow target %s at %.1f %.1f (%s)%s", j.carName, at.x, at.y,
     paved and "at the curb by the sidewalk" or "beside the lane", j.owner and ", owner there" or ""))
   return true
 end
@@ -2326,7 +2326,7 @@ function Heli.ray(a, b, flags)
   end)
   if not ok then
     Heli.noProbe, Heli.probeRetry = true, vh.ticks() + 30000
-    vh.log("ViceJobs: shape tests failed (" .. tostring(hit) .. "): landing sites are not checked for 30 s")
+    vh.log("ViceLyfe: shape tests failed (" .. tostring(hit) .. "): landing sites are not checked for 30 s")
     return nil
   end
   if hit then return z, nz, ent end
@@ -2404,7 +2404,7 @@ function Heli.siteCheck(j, v, now, here, d)
   if try("ENTITY::HAS_COLLISION_LOADED_AROUND_POSITION", vec(at.x, at.y, at.z or here.z)) == false then
     if now - s.t0 < (d > 500 and 20000 or 9000) and d > 250 then return false end   -- not loaded yet: wait, a while
     j.sited = true
-    vh.log("ViceJobs: air ambulance: the ground at the scene did not load in time; the scene is not checked")
+    vh.log("ViceLyfe: air ambulance: the ground at the scene did not load in time; the scene is not checked")
     return true
   end
   local top = math.max(here.z, at.z or here.z) + 60
@@ -2424,12 +2424,12 @@ function Heli.siteCheck(j, v, now, here, d)
   local ok, why = Heli.discOk(c[1], c[2], top, Heli.DISC)
   if ok == nil then
     j.sited = true
-    vh.log("ViceJobs: air ambulance: the shape tests gave no answer; the scene is not checked")
+    vh.log("ViceLyfe: air ambulance: the shape tests gave no answer; the scene is not checked")
     return true
   end
   if ok then
     j.sited, j.landSpot = true, {x = c[1], y = c[2]}
-    vh.log(string.format("ViceJobs: air ambulance: room to land at %.0f %.0f, %.0f m from the incident (candidate %d)", c[1], c[2], dist2({x = c[1], y = c[2]}, at), s.i))
+    vh.log(string.format("ViceLyfe: air ambulance: room to land at %.0f %.0f, %.0f m from the incident (candidate %d)", c[1], c[2], dist2({x = c[1], y = c[2]}, at), s.i))
     return true
   end
   s.why = why
@@ -2442,11 +2442,11 @@ function Heli.repick(j, here, now, why)
   local at = j.pickup
   Heli.bad[#Heli.bad + 1] = {x = at.x, y = at.y}
   j.repicks = (j.repicks or 0) + 1
-  vh.log(string.format("ViceJobs: air ambulance: scene at %.0f %.0f rejected: %s (%d)", at.x, at.y, why, j.repicks))
+  vh.log(string.format("ViceLyfe: air ambulance: scene at %.0f %.0f rejected: %s (%d)", at.x, at.y, why, j.repicks))
   local j2 = {}
   if j.repicks > 10 or not Heli.start(j2, here, "scene") then
     j.sited = true
-    vh.log("ViceJobs: air ambulance: no other scene: this one stays")
+    vh.log("ViceLyfe: air ambulance: no other scene: this one stays")
     return true
   end
   j.pickup, j.hospital, j.dest = j2.pickup, j2.hospital, j2.dest
@@ -2572,7 +2572,7 @@ function Heli.lookStep(now)
           local after, got, missing = vh.vehicle_parts(e.v) or {}, {}, {}
           for _, id in ipairs(after) do got[id] = true end
           for _, id in ipairs(e.parts) do if not got[id] then missing[#missing + 1] = string.format("%08X", id) end end
-          vh.log(string.format("ViceJobs: air ambulance look: had %d, added %d of %d, now %d, missing after: %s",
+          vh.log(string.format("ViceLyfe: air ambulance look: had %d, added %d of %d, now %d, missing after: %s",
             #have, n, #e.parts, #after, #missing == 0 and "none" or table.concat(missing, ",")))
         else
           try("_UNNAMED::_0x6641A3E95C5A9BCF", e.v, e.id)
@@ -2587,7 +2587,7 @@ function Heli.lookStep(now)
     if now >= c.at then
       table.remove(Heli.checks, i)
       if exists(c.v) then
-        vh.log(string.format("ViceJobs: scene car %s siren=%s audio=%s", tostring(c.v),
+        vh.log(string.format("ViceLyfe: scene car %s siren=%s audio=%s", tostring(c.v),
           tostring(try("VEHICLE::IS_VEHICLE_SIREN_ON", c.v)), tostring(try("VEHICLE::IS_VEHICLE_SIREN_AUDIO_ON", c.v))))
       end
     end
@@ -2638,7 +2638,7 @@ function Heli.settle(j, here, now)
           h = try("ENTITY::GET_ENTITY_HEIGHT_ABOVE_GROUND", f.e, true)
           local up = try("ENTITY::GET_ENTITY_UPRIGHT_VALUE", f.e)
           if (type(h) == "number" and h > 1.6) or (type(up) == "number" and up < 0.85) then
-            vh.log(string.format("ViceJobs: air ambulance scene: a vehicle was %s (%.1f m up, upright %.2f) and was removed",
+            vh.log(string.format("ViceLyfe: air ambulance scene: a vehicle was %s (%.1f m up, upright %.2f) and was removed",
               h > 1.6 and "floating" or "tilted", tonumber(h) or 0, tonumber(up) or 1))
             Scene.drop(f.e)
           else
@@ -2662,7 +2662,7 @@ function Heli.crewUp(j, v)
     for _, m in ipairs(keep.list) do
       if alive(m.ped) and seatedIn(m.ped, v, m.seat) then j.medics[#j.medics + 1] = {ped = m.ped, seat = m.seat} end
     end
-    if #j.medics > 0 then vh.log(string.format("ViceJobs: air ambulance: %d paramedics already on board", #j.medics)) return end
+    if #j.medics > 0 then vh.log(string.format("ViceLyfe: air ambulance: %d paramedics already on board", #j.medics)) return end
   end
   local free = {}
   for _, seat in ipairs({1, 0, 2}) do   -- EMT 1 in the rear left (he opens the patient's door), EMT 2 up front, the patient rear right
@@ -2681,7 +2681,7 @@ function Heli.crewUp(j, v)
     try("PED::SET_PED_INTO_VEHICLE", ped, v, free[i])
     j.medics[#j.medics + 1] = {ped = Scene.keep(j, ped), seat = free[i]}
   end
-  vh.log(string.format("ViceJobs: air ambulance: %d paramedics on board", #j.medics))
+  vh.log(string.format("ViceLyfe: air ambulance: %d paramedics on board", #j.medics))
 end
 
 function Heli.medicsAlive(j)
@@ -2711,14 +2711,14 @@ function Heli.treat(j, v, now, here)
   if #med == 0 or j.virtual or not j.ped or not alive(j.ped) then
     if not j.stayLogged then
       j.stayLogged = true
-      vh.log(string.format("ViceJobs: paramedics stay aboard: medics=%d virtual=%s patient=%s", #med, tostring(j.virtual), tostring(j.ped ~= nil and alive(j.ped))))
+      vh.log(string.format("ViceLyfe: paramedics stay aboard: medics=%d virtual=%s patient=%s", #med, tostring(j.virtual), tostring(j.ped ~= nil and alive(j.ped))))
     end
     return false
   end
   j.phase, j.treatAt, j.boardPos, j.sent, j.attendAt = "treating", now, here, nil, nil
   j.treatD = dist2(here, posOf(j.ped))   -- the patient may be up to 60 m away: everything below scales with it
   for _, m in ipairs(med) do try("TASK::TASK_LEAVE_VEHICLE", m.ped, v, 0, nil, 0, 0) end
-  vh.log(string.format("ViceJobs: paramedics go to the patient, %.0f m", j.treatD))
+  vh.log(string.format("ViceLyfe: paramedics go to the patient, %.0f m", j.treatD))
   show("info", j.doctor and L"Paramedics are going to meet the doctor" or L"Paramedics are going to the patient", nil, nil, 4000)
   return true
 end
@@ -2738,7 +2738,7 @@ function Heli.medicSeat(j, v, m)
   if ok(m.seat) then return m.seat end
   for _, sn in ipairs({1, 0, 2}) do
     if ok(sn) then
-      vh.log(string.format("ViceJobs: air ambulance: a paramedic's seat %d is taken, he gets seat %d", m.seat, sn))
+      vh.log(string.format("ViceLyfe: air ambulance: a paramedic's seat %d is taken, he gets seat %d", m.seat, sn))
       m.seat = sn
       return sn
     end
@@ -2748,9 +2748,9 @@ end
 
 function Heli.warpMedic(j, m, v, why)
   local sn = Heli.medicSeat(j, v, m)
-  if not sn then m.noSeat = true vh.log("ViceJobs: air ambulance: no free seat for a paramedic, he stays out") return end
+  if not sn then m.noSeat = true vh.log("ViceLyfe: air ambulance: no free seat for a paramedic, he stays out") return end
   try("PED::SET_PED_INTO_VEHICLE", m.ped, v, sn)
-  vh.log(string.format("ViceJobs: air ambulance: a paramedic was put into seat %d (%s)", sn, why))
+  vh.log(string.format("ViceLyfe: air ambulance: a paramedic was put into seat %d (%s)", sn, why))
 end
 
 -- One medic into his seat; true = he is in (or has no seat to go to).
@@ -2763,7 +2763,7 @@ function Heli.boardOne(j, v, m, now, limit, shut)
   local e = m.enter
   if not e then
     local sn = Heli.medicSeat(j, v, m)
-    if not sn then m.noSeat = true vh.log("ViceJobs: air ambulance: no free seat for a paramedic, he stays out") return true end
+    if not sn then m.noSeat = true vh.log("ViceLyfe: air ambulance: no free seat for a paramedic, he stays out") return true end
     e = {t0 = now}
     m.enter = e
     try("TASK::TASK_ENTER_VEHICLE", m.ped, v, 30000, sn, 1.0, 1)
@@ -2836,7 +2836,7 @@ function Heli.boardFlow(j, v, now)
     bs = {stage = "walk", t0 = now}
     j.bs = bs
     try("TASK::TASK_GO_TO_COORD_ANY_MEANS", j.ped, Heli.doorPoint(v, j.seat), (j.treatD or 0) > 25 and 1.6 or 1.0, nil, false, 0, -1.0)
-    vh.log(string.format("ViceJobs: air ambulance: the patient walks back to the helicopter (seat %d)", j.seat))
+    vh.log(string.format("ViceLyfe: air ambulance: the patient walks back to the helicopter (seat %d)", j.seat))
   end
   if not alive(j.ped) then j.bs = {stage = "patient"} return end
   Heli.escort(j, v, now)
@@ -2851,7 +2851,7 @@ function Heli.boardFlow(j, v, now)
     local m1 = bs.m1
     if not m1 or Heli.boardOne(j, v, m1, now, 15000, false) or now - bs.t1 > 20000 then
       bs.stage = "patient"
-      vh.log("ViceJobs: air ambulance: EMT 1 is in, the patient boards")
+      vh.log("ViceLyfe: air ambulance: EMT 1 is in, the patient boards")
     end
   end
 end
@@ -2920,7 +2920,7 @@ function Heli.seatMedics(j, v, now)
     elseif not bs.shutAt and (now - bs.seated > 2500 and (not m2 or dist2(posOf(m2.ped), Heli.doorPoint(v, j.seat)) < 3.5 or now - bs.seated > 9000)) then
       try("VEHICLE::SET_VEHICLE_DOOR_SHUT", v, door, false)
       bs.shutAt = now
-      vh.log("ViceJobs: air ambulance: EMT 2 shut the patient's door")
+      vh.log("ViceLyfe: air ambulance: EMT 2 shut the patient's door")
     end
     if not bs.shutAt then return end
   end
@@ -2947,7 +2947,7 @@ DATA.staffMedics = DATA.medicPeds
 function Heli.meetStaffWhy(j, why)   -- say once per reason why nobody waits yet (ViceHook.log)
   if j.staffWhy == why then return end
   j.staffWhy = why
-  vh.log("ViceJobs: air ambulance staff: not spawned: " .. why)
+  vh.log("ViceLyfe: air ambulance staff: not spawned: " .. why)
 end
 
 Heli.staffReach = 450
@@ -2999,14 +2999,14 @@ function Heli.meetStaff(j, v, here, force)
   if #staff == 0 then   -- nothing was created: try again in 3 s, a few times (a half-loaded roof refuses peds)
     j.staffTries = (j.staffTries or 0) + 1
     j.staffNext = now + 3000
-    vh.log(string.format("ViceJobs: air ambulance staff: no ped created at %.1f %.1f %.1f (try %d: %s)", meet.x, meet.y, meet.z,
+    vh.log(string.format("ViceLyfe: air ambulance staff: no ped created at %.1f %.1f %.1f (try %d: %s)", meet.x, meet.y, meet.z,
       j.staffTries, table.concat(tried, ", ")))
     if j.staffTries >= 8 then j.noStaff = true end
     return
   end
   j.staff, j.meet, j.staffAt, j.staffSt = staff, meet, {x = meet.x, y = meet.y, z = meet.z}, {}
   for _, e in ipairs(staff) do try("ENTITY::FREEZE_ENTITY_POSITION", e, true) end   -- until Heli.stand has found the ground
-  vh.log(string.format("ViceJobs: air ambulance: %d hospital staff waiting at %.1f %.1f %.1f (pad height %s, %.0f m up)", #staff,
+  vh.log(string.format("ViceLyfe: air ambulance: %d hospital staff waiting at %.1f %.1f %.1f (pad height %s, %.0f m up)", #staff,
     meet.x, meet.y, meet.z, tostring(padZ), up))
 end
 
@@ -3023,7 +3023,7 @@ function Heli.stand(st, peds, spot, d)
         try("ENTITY::SET_ENTITY_COORDS", e, spot, false, false, false, false, -1.0)
         try("ENTITY::FREEZE_ENTITY_POSITION", e, true)
         st.done = false
-        vh.log("ViceJobs: a waiting ped fell through the unloaded ground: put back and held")
+        vh.log("ViceLyfe: a waiting ped fell through the unloaded ground: put back and held")
       end
     end
     return
@@ -3038,8 +3038,8 @@ function Heli.stand(st, peds, spot, d)
       try("ENTITY::FREEZE_ENTITY_POSITION", e, false)
     end
     st.done = true
-    vh.log(type(g) == "number" and string.format("ViceJobs: waiting peds put on the ground (%.1f m below where they were made), %.0f m away", spot.z - g, d)
-      or "ViceJobs: the ground under the waiting peds never answered: they are let go")
+    vh.log(type(g) == "number" and string.format("ViceLyfe: waiting peds put on the ground (%.1f m below where they were made), %.0f m away", spot.z - g, d)
+      or "ViceLyfe: the ground under the waiting peds never answered: they are let go")
   end
 end
 
@@ -3161,7 +3161,7 @@ function Heli.nearby()
     end
     return list
   end)
-  if not ok then Heli.noNearby = true vh.log("ViceJobs: the nearby vehicle list could not be read: traffic hold off") return {} end
+  if not ok then Heli.noNearby = true vh.log("ViceLyfe: the nearby vehicle list could not be read: traffic hold off") return {} end
   return out
 end
 
@@ -3177,7 +3177,7 @@ function Heli.hold(j, now, here)
   for _, e in ipairs(Heli.nearby()) do
     if not mine[tostring(e)] and exists(e) and try("ENTITY::IS_ENTITY_A_VEHICLE", e) == true and dist2(posOf(e), b) < 220 then
       try("VEHICLE::BRING_VEHICLE_TO_HALT", e, 6.0, 1500, false, false)
-      if not j.held then vh.log("ViceJobs: air ambulance scene: traffic held") end
+      if not j.held then vh.log("ViceLyfe: air ambulance scene: traffic held") end
       j.held = (j.held or 0) + 1
     end
   end
@@ -3225,7 +3225,7 @@ function Heli.sweepPad(t, v, here, now, st)
         if drv and drv ~= pilot and exists(drv) then Scene.drop(drv) end
         st.recheck = st.recheck or {}
         st.recheck[#st.recheck + 1] = {e = e, at = now}
-        vh.log(string.format("ViceJobs: pad %s: removed a %s at %.0f %.0f (%.0f m from the pad point), delete %s", tostring(t.name), name, q.x, q.y, d,
+        vh.log(string.format("ViceLyfe: pad %s: removed a %s at %.0f %.0f (%.0f m from the pad point), delete %s", tostring(t.name), name, q.x, q.y, d,
           gone and "done" or "not possible (no plugin)"))
       end
     end
@@ -3255,7 +3255,7 @@ function Heli.sweepPad(t, v, here, now, st)
       if now - ((st.seenLog or {})[tostring(ent)] or -99999) > 5000 then
         st.seenLog = st.seenLog or {}
         st.seenLog[tostring(ent)] = now
-        vh.log(string.format("ViceJobs: pad %s: the probes hit a %s (%s) at %.0f %.0f %.0f", tostring(t.name), isVeh and "vehicle" or "prop", name, q.x, q.y, q.z))
+        vh.log(string.format("ViceLyfe: pad %s: the probes hit a %s (%s) at %.0f %.0f %.0f", tostring(t.name), isVeh and "vehicle" or "prop", name, q.x, q.y, q.z))
       end
       if isVeh then
         onPad = onPad + 1
@@ -3264,7 +3264,7 @@ function Heli.sweepPad(t, v, here, now, st)
         if drv and drv ~= pilot and exists(drv) then Scene.drop(drv) end
         st.recheck = st.recheck or {}
         st.recheck[#st.recheck + 1] = {e = ent, at = now}
-        if gone then vh.log(string.format("ViceJobs: pad %s: removed the %s the probes found", tostring(t.name), name)) end
+        if gone then vh.log(string.format("ViceLyfe: pad %s: removed the %s the probes found", tostring(t.name), name)) end
       end
     end
   end
@@ -3278,7 +3278,7 @@ function Heli.sweepPad(t, v, here, now, st)
       table.remove(st.recheck, i)
     elseif now - r.at > 2500 then
       table.remove(st.recheck, i)
-      vh.log(string.format("ViceJobs: pad %s: a vehicle survived the delete (population type %s, mission entity %s): moved out of the way",
+      vh.log(string.format("ViceLyfe: pad %s: a vehicle survived the delete (population type %s, mission entity %s): moved out of the way",
         tostring(t.name), tostring(try("ENTITY::GET_ENTITY_POPULATION_TYPE", r.e)), tostring(try("ENTITY::IS_ENTITY_A_MISSION_ENTITY", r.e))))
       try("ENTITY::FREEZE_ENTITY_POSITION", r.e, false)
       try("ENTITY::SET_ENTITY_COLLISION", r.e, false, false, false)
@@ -3289,7 +3289,7 @@ function Heli.sweepPad(t, v, here, now, st)
   end
   if now - (st.sweepLog or -99999) > 5000 and dist2(here, t) < 150 then   -- what the sweep sees, for the log
     st.sweepLog = now
-    vh.log(string.format("ViceJobs: pad sweep %s: %d vehicles listed%s, nearest to the pad: %s", tostring(t.name), seen,
+    vh.log(string.format("ViceLyfe: pad sweep %s: %d vehicles listed%s, nearest to the pad: %s", tostring(t.name), seen,
       Heli.hasEnum() and "" or " (this ViceMenu has no vh.buffer: no vehicle list, no probes)", near and string.format("%s at %.0f m", near.name, near.d) or "none"))
   end
 end
@@ -3334,22 +3334,22 @@ function Heli.padGuard(t, v, here, now, st)
   local busy, known = Heli.padBusy(t, v, st, here)
   if not busy then
     st.tries = 0
-    if Heli.blocked[name] then Heli.blocked[name] = nil vh.log("ViceJobs: pad " .. name .. ": clear again") end
+    if Heli.blocked[name] then Heli.blocked[name] = nil vh.log("ViceLyfe: pad " .. name .. ": clear again") end
     return false
   end
   if d > 400 then return false end   -- too far for the list and the probes to reach it: nothing to try yet
   st.tries = (st.tries or 0) + 1
-  if st.tries == 1 or st.tries % 5 == 0 then vh.log(string.format("ViceJobs: pad %s: still occupied (check %d, %.0f m away)", name, st.tries, d)) end
+  if st.tries == 1 or st.tries % 5 == 0 then vh.log(string.format("ViceLyfe: pad %s: still occupied (check %d, %.0f m away)", name, st.tries, d)) end
   if (st.tries == 3 or not Heli.hasEnum()) and d > 60 then   -- the game's own area clear, only while the player is not in the way
     local flags = {0, -1, 1, 2, 4, 8}   -- what the flags select is not documented: every try uses another
     st.areaTry = (st.areaTry or 0) + 1
     local f = flags[(st.areaTry - 1) % #flags + 1]
     try("MISC::CLEAR_AREA", vec(t.x, t.y, t.z or here.z), 40.0, f)
-    vh.log(string.format("ViceJobs: pad %s: CLEAR_AREA called (flags %d)", name, f))
+    vh.log(string.format("ViceLyfe: pad %s: CLEAR_AREA called (flags %d)", name, f))
   end
   if st.tries >= 6 then
     if not Heli.blocked[name] then
-      vh.log("ViceJobs: pad " .. name .. ": cannot be cleared, blocked for twenty minutes")
+      vh.log("ViceLyfe: pad " .. name .. ": cannot be cleared, blocked for twenty minutes")
       Heli.report(t, v, here)   -- what the game says about it, for the log, without anyone having to ask
     end
     Heli.blocked[name] = now + 1200000
@@ -3383,7 +3383,7 @@ function Heli.divert(j, t, here, now)
         end
       end
     end
-    if not best then vh.log("ViceJobs: pad " .. tostring(t.name) .. " is blocked and there is no other VIP helipad") return end
+    if not best then vh.log("ViceLyfe: pad " .. tostring(t.name) .. " is blocked and there is no other VIP helipad") return end
     if j.phase == "to_drop" then
       local before = j.estDrop or 0
       j.dest, j.hospital = best, best
@@ -3397,19 +3397,19 @@ function Heli.divert(j, t, here, now)
     end
     routeTo(best, here.z)
     show("radio", L"DISPATCH → NEW HELIPAD", string.format(L"%s is occupied: go to %s", t.name or "the pad", best.name), nil, 7000)
-    vh.log(string.format("ViceJobs: pad %s is blocked: the VIP helipad is now %s", tostring(t.name), best.name))
+    vh.log(string.format("ViceLyfe: pad %s is blocked: the VIP helipad is now %s", tostring(t.name), best.name))
     return
   end
   if j.phase == "to_drop" then
     local nd, d = Heli.drop(here, false)
-    if not nd or nd.name == t.name then vh.log("ViceJobs: pad " .. tostring(t.name) .. " is blocked and there is no other drop-off") return end
+    if not nd or nd.name == t.name then vh.log("ViceLyfe: pad " .. tostring(t.name) .. " is blocked and there is no other drop-off") return end
     local before = j.estDrop or 0
     j.dest, j.hospital = nd, nd
     j.estDrop = Heli.est(d)
     if j.limitAt then j.limitAt = j.limitAt + math.max(0, j.estDrop - before) * 1000 end
     routeTo(nd, here.z)
     show("radio", L"DISPATCH → NEW HELIPAD", string.format(L"%s is occupied: land at %s", t.name or "the pad", nd.name), nil, 7000)
-    vh.log(string.format("ViceJobs: pad %s is blocked: the drop-off is now %s", tostring(t.name), nd.name))
+    vh.log(string.format("ViceLyfe: pad %s is blocked: the drop-off is now %s", tostring(t.name), nd.name))
   elseif j.phase == "to_pickup" and j.dest then
     local best, bd = nil, math.huge
     for _, list in ipairs({Heli.defaults, Heli.pads}) do
@@ -3423,41 +3423,41 @@ function Heli.divert(j, t, here, now)
         end
       end
     end
-    if not best then vh.log("ViceJobs: pad " .. tostring(t.name) .. " is blocked and there is no other pickup") return end
+    if not best then vh.log("ViceLyfe: pad " .. tostring(t.name) .. " is blocked and there is no other pickup") return end
     Heli.dropWaiting(j)
     j.pickup, j.hospital = best, j.dest
     j.landRadius = math.max(best.radius, 20)
     j.estPickup = Heli.est(bd)
     routeTo(best, here.z)
     show("radio", L"DISPATCH → NEW HELIPAD", string.format(L"%s is occupied: go to %s", t.name or "the pad", best.name), nil, 7000)
-    vh.log(string.format("ViceJobs: pad %s is blocked: the pickup is now %s", tostring(t.name), best.name))
+    vh.log(string.format("ViceLyfe: pad %s is blocked: the pickup is now %s", tostring(t.name), best.name))
   end
 end
 
 -- What the game says about pad T, in the log (and how many entities the nearby list holds).
 function Heli.report(t, v, here)
-  vh.log(string.format("ViceJobs: PAD REPORT %s at %.1f %.1f %.1f, you are %.0f m away (z %.1f)", tostring(t.name), t.x, t.y, t.z or 0, dist2(here, t), here.z))
+  vh.log(string.format("ViceLyfe: PAD REPORT %s at %.1f %.1f %.1f, you are %.0f m away (z %.1f)", tostring(t.name), t.x, t.y, t.z or 0, dist2(here, t), here.z))
   local occ = {}
   for _, r in ipairs({2.0, 5.0, 12.0, 30.0, 100.0}) do
     occ[#occ + 1] = string.format("%gm:%s", r, tostring(try("MISC::IS_POSITION_OCCUPIED", vec(t.x, t.y, (t.z or 0) + 1.5), r, false, true, false, false, false, v, false)))
   end
-  vh.log(string.format("ViceJobs: PAD REPORT IS_POSITION_OCCUPIED by radius (player's vehicle ignored): %s", table.concat(occ, " ")))
-  vh.log(string.format("ViceJobs: PAD REPORT blocked: %s, plugin: %s, nearby list: %s, shape tests: %s", tostring(Heli.blocked[t.name or ""] ~= nil),
+  vh.log(string.format("ViceLyfe: PAD REPORT IS_POSITION_OCCUPIED by radius (player's vehicle ignored): %s", table.concat(occ, " ")))
+  vh.log(string.format("ViceLyfe: PAD REPORT blocked: %s, plugin: %s, nearby list: %s, shape tests: %s", tostring(Heli.blocked[t.name or ""] ~= nil),
     tostring(fxReady()), tostring(not Heli.noNearby), tostring(not Heli.noProbe)))
   local rs = Heli.watchState or {}
-  vh.log(string.format("ViceJobs: PAD REPORT last sweep: %s vehicles on the pad (probes reached: %s)", tostring(rs.onPad), tostring(rs.probed)))
+  vh.log(string.format("ViceLyfe: PAD REPORT last sweep: %s vehicles on the pad (probes reached: %s)", tostring(rs.onPad), tostring(rs.probed)))
   local n = 0
   for _, e in ipairs(Heli.nearby()) do
     if exists(e) then
       local q = posOf(e)
       local key = vh.model_key(e)
-      vh.log(string.format("ViceJobs: PAD REPORT listed %s %s at %.0f %.0f %.0f, %.0f m from the pad, population %s, mission entity %s, mine %s",
+      vh.log(string.format("ViceLyfe: PAD REPORT listed %s %s at %.0f %.0f %.0f, %.0f m from the pad, population %s, mission entity %s, mine %s",
         try("ENTITY::IS_ENTITY_A_VEHICLE", e) == true and "vehicle" or "entity", vh.model_name(key) or string.format("0x%X", key or 0), q.x, q.y, q.z,
         dist2(q, t), tostring(try("ENTITY::GET_ENTITY_POPULATION_TYPE", e)), tostring(try("ENTITY::IS_ENTITY_A_MISSION_ENTITY", e)), tostring(e == v)))
       n = n + 1
     end
   end
-  vh.log(string.format("ViceJobs: PAD REPORT %d listed entities", n))
+  vh.log(string.format("ViceLyfe: PAD REPORT %d listed entities", n))
   return n
 end
 
@@ -3467,14 +3467,14 @@ end
 function Heli.arm(j)
   if not Heli.hasEnum() and not Heli.warned then
     Heli.warned = true
-    say(L"[ViceJobs] This ViceMenu has no vh.buffer: parked helicopters cannot be found or removed, only an area clear is tried. Update ViceHook (0.12 or newer).")
+    say(L"[ViceLyfe] This ViceMenu has no vh.buffer: parked helicopters cannot be found or removed, only an area clear is tried. Update ViceHook (0.12 or newer).")
   end
   for _, t in ipairs({j.pickup, j.dest}) do
     if t and t.pad then
       local z = t.z or 0
       try("VEHICLE::SET_ALL_VEHICLE_GENERATORS_ACTIVE_IN_AREA", vec(t.x - 70, t.y - 70, z - 25), vec(t.x + 70, t.y + 70, z + 35), false, false)
       try("MISC::CLEAR_AREA", vec(t.x, t.y, z), 40.0, 0)
-      vh.log(string.format("ViceJobs: pad %s: prepared at acceptance (spawn points off, area cleared)", tostring(t.name)))
+      vh.log(string.format("ViceLyfe: pad %s: prepared at acceptance (spawn points off, area cleared)", tostring(t.name)))
     end
   end
 end
@@ -3580,12 +3580,12 @@ function Heli.waiting(j, here, now, d)
     ped = acquirePed(at, 0.0, here)
     if ped then Scene.limp(ped) end
   end
-  if not ped then vh.log(string.format("ViceJobs: waiting passenger: no ped created (try %d)", j.waitTries)) return end
+  if not ped then vh.log(string.format("ViceLyfe: waiting passenger: no ped created (try %d)", j.waitTries)) return end
   j.ped, j.sideSpawn, j.waitAt, j.waitSt = ped, false, at, {}
   try("TASK::TASK_STAND_STILL", ped, 600000)
   try("ENTITY::FREEZE_ENTITY_POSITION", ped, true)   -- until Heli.stand has found the ground
   try("STREAMING::REQUEST_COLLISION_AT_COORD", vec(pad.x, pad.y, pad.z or here.z))
-  vh.log(string.format("ViceJobs: the passenger waits at %s (%.1f %.1f %.1f), %.0f m away", tostring(pad.name), at.x, at.y, at.z, d))
+  vh.log(string.format("ViceLyfe: the passenger waits at %s (%.1f %.1f %.1f), %.0f m away", tostring(pad.name), at.x, at.y, at.z, d))
 end
 
 function Heli.keepWaiting(j, d)
@@ -3615,7 +3615,7 @@ function Heli.vipTransfer(j, p)
       end
     end
   end
-  if #sites < 2 then vh.log(string.format("ViceJobs: VIP transfer: %d usable VIP helipads (two are needed)", #sites)) return false end
+  if #sites < 2 then vh.log(string.format("ViceLyfe: VIP transfer: %d usable VIP helipads (two are needed)", #sites)) return false end
   for _, a in ipairs(shuffle(sites)) do
     local d = dist2(a, p)
     if d <= Heli.maxDist then
@@ -3632,13 +3632,13 @@ function Heli.vipTransfer(j, p)
           j.staged, j.sideSpawn = true, true   -- the VIP walks out beside the helicopter
           j.medics = {}
           j.call = "VIP transfer: " .. a.name .. " to " .. b.name
-          vh.log(string.format("ViceJobs: VIP transfer %s -> %s, %.1f km", a.name, b.name, leg / 1000))
+          vh.log(string.format("ViceLyfe: VIP transfer %s -> %s, %.1f km", a.name, b.name, leg / 1000))
           return true
         end
       end
     end
   end
-  vh.log("ViceJobs: VIP transfer: no two VIP helipads that are far enough apart")
+  vh.log("ViceLyfe: VIP transfer: no two VIP helipads that are far enough apart")
   return false
 end
 
@@ -3683,7 +3683,7 @@ function Heli.stage(j, v, here)
     for _, bb in ipairs({b, b * 0.5, 0}) do
       local pt = spot(a, bb)
       if Heli.coveredAt(pt, gz, relaxed) then
-        vh.log(string.format("ViceJobs: air ambulance scene: %.0f m / %.1f m is in a building or under a roof, vehicle left out", a, bb))
+        vh.log(string.format("ViceLyfe: air ambulance scene: %.0f m / %.1f m is in a building or under a roof, vehicle left out", a, bb))
       elseif not at.road or roadCheck.state ~= "works" or onRoad(pt) then
         local e, key = Scene.vehicle(keys, pt, heading)
         if e then
@@ -3694,7 +3694,7 @@ function Heli.stage(j, v, here)
         return e, key
       end
     end
-    vh.log(string.format("ViceJobs: air ambulance scene: no road at %.0f m / %.1f m, vehicle left out", a, b))
+    vh.log(string.format("ViceLyfe: air ambulance scene: no road at %.0f m / %.1f m, vehicle left out", a, b))
     return nil
   end
   local amb, officers
@@ -3744,7 +3744,7 @@ function Heli.stage(j, v, here)
   end
   placeAll()
   if #crew == 0 then
-    vh.log("ViceJobs: air ambulance scene: no vehicle could be placed; trying again without the roof and tree checks")
+    vh.log("ViceLyfe: air ambulance scene: no vehicle could be placed; trying again without the roof and tree checks")
     relaxed = true
     placeAll()
   end
@@ -3768,7 +3768,7 @@ function Heli.stage(j, v, here)
       routeTo(j.pickSpot, here.z)
     end
   end
-  vh.log(string.format("ViceJobs: air ambulance scene %s at %.1f %.1f: %d vehicles, patient %s, road block %s", tostring(j.event),
+  vh.log(string.format("ViceLyfe: air ambulance scene %s at %.1f %.1f: %d vehicles, patient %s, road block %s", tostring(j.event),
     at.x, at.y, #crew, tostring(j.ped ~= nil), tostring(j.block ~= nil)))
   if j.block then show("status", L"Scene secured, traffic held", nil, nil, 5000) end
   j.stagedAt = vh.ticks()
@@ -3786,7 +3786,7 @@ function Heli.retryCops(j, now)
   j.copTries = (j.copTries or 0) + 1
   j.copNext = now + 5000
   local made = j.recop()
-  vh.log(string.format("ViceJobs: air ambulance scene: %d police cars stood there, tried again (%d): %d more", n, j.copTries, made or 0))
+  vh.log(string.format("ViceLyfe: air ambulance scene: %d police cars stood there, tried again (%d): %d more", n, j.copTries, made or 0))
 end
 
 function Heli.pay(j, now)
@@ -3824,10 +3824,10 @@ function Heli.update(j, p, v, now, here)
       j.emvChecked = true
       local n = 0
       for _, e in ipairs(j.emv) do if exists(e) then n = n + 1 end end
-      vh.log(string.format("ViceJobs: air ambulance scene check: %d of %d scene vehicles exist", n, #j.emv))
+      vh.log(string.format("ViceLyfe: air ambulance scene check: %d of %d scene vehicles exist", n, #j.emv))
       if n == 0 and not j.restaged then
         j.restaged = true
-        vh.log("ViceJobs: air ambulance: no scene vehicle is left, setting the scene up again")
+        vh.log("ViceLyfe: air ambulance: no scene vehicle is left, setting the scene up again")
         Heli.stage(j, v, here)
       end
     end
@@ -3835,10 +3835,10 @@ function Heli.update(j, p, v, now, here)
     if d <= j.pickup.radius and Heli.landed(v) then
       if not j.staged then   -- landed before the scene was set up (the room check was still running): set it up now
         j.sited = true
-        if not j.stageNote then j.stageNote = true vh.log("ViceJobs: air ambulance: landed before the scene was staged; staging it now") end
+        if not j.stageNote then j.stageNote = true vh.log("ViceLyfe: air ambulance: landed before the scene was staged; staging it now") end
         Heli.stage(j, v, here)
       end
-      if not j.ped and not j.virtual and j.staged then vh.log(string.format("ViceJobs: air ambulance: landed at the scene, no patient yet (event %s)", tostring(j.event))) end
+      if not j.ped and not j.virtual and j.staged then vh.log(string.format("ViceLyfe: air ambulance: landed at the scene, no patient yet (event %s)", tostring(j.event))) end
       if Heli.treat(j, v, now, here) then return end
       j.phase, j.boardAt, j.boardPos = "boarding", now, here
     end
@@ -3938,7 +3938,7 @@ function Truck.loadBodies()
 end
 
 function Truck.saveBodies()
-  local out = {"# ViceJobs: semi-trailer bodies saved in game (Truck page). name|part hashes"}
+  local out = {"# ViceLyfe: semi-trailer bodies saved in game (Truck page). name|part hashes"}
   for _, name in ipairs(DATA.bodies) do
     local t = Truck.BODY[name]
     if t then
@@ -3969,7 +3969,7 @@ function Truck.tick(now)
   if m == nil and exists(f.e) and f.waits < 6 then f.waits = f.waits + 1 f.next = now + 300 return end
   if m or f.tries >= 12 or not fxReady() then
     if not m and exists(f.e) then for _, id in ipairs(f.want) do vh.add_part(f.e, id) end end
-    vh.log(string.format("ViceJobs: trailer body %s after %d respawns%s", f.name, f.tries, m and "" or " (parts added)"))
+    vh.log(string.format("ViceLyfe: trailer body %s after %d respawns%s", f.name, f.tries, m and "" or " (parts added)"))
     Truck.fixing = nil
     if f.done then f.done(f.e) end
     return
@@ -4085,7 +4085,7 @@ function Truck.spawnTrailer(j, here)
   end)
   j.pickSpot = posOf(t)
   routeTo(j.pickSpot, here.z)
-  vh.log(string.format("ViceJobs: trailer %s at %.1f %.1f for %s", vh.model_name(key) or "?", at.x, at.y, j.cargo.name))
+  vh.log(string.format("ViceLyfe: trailer %s at %.1f %.1f for %s", vh.model_name(key) or "?", at.x, at.y, j.cargo.name))
   return true
 end
 
@@ -4353,7 +4353,7 @@ local function handleHorn(now, p, v, isDriver)
   hold.pending = false
   if job or duty then return end   -- on duty: a short honk does nothing (end: hold 3 s)
   if not v or not isDriver then
-    if source == "menu" then say(L"[ViceJobs] Get into an ambulance or a taxi as the driver.") end
+    if source == "menu" then say(L"[ViceLyfe] Get into an ambulance or a taxi as the driver.") end
     return
   end
   if now - lastJobEnd < 2000 then return end
@@ -4362,9 +4362,9 @@ local function handleHorn(now, p, v, isDriver)
     if source == "menu" or not hold.hintShown then
       hold.hintShown = true
       if taxiPartSet[vh.model_key(v)] then
-        say(L"[ViceJobs] This is the civilian version of the car. Fares only in a taxi with a TAXI sign on the roof (Stanier G2, Minivan).")
+        say(L"[ViceLyfe] This is the civilian version of the car. Fares only in a taxi with a TAXI sign on the roof (Stanier G2, Minivan).")
       else
-        say(L"[ViceJobs] Jobs: an ambulance, a taxi with a TAXI sign on the roof (Stanier G2, Minivan) or a tow truck.")
+        say(L"[ViceLyfe] Jobs: an ambulance, a taxi with a TAXI sign on the roof (Stanier G2, Minivan) or a tow truck.")
       end
     end
     return
@@ -4426,7 +4426,7 @@ local function updatePolice(p)
   local guard = not on and Heli.guard(v, vh.ticks())
   if guard ~= (Heli.guarding or false) then
     Heli.guarding = guard
-    vh.log("ViceJobs: air ambulance near a hospital or helipad: police protection " .. (guard and "on" or "off"))
+    vh.log("ViceLyfe: air ambulance near a hospital or helipad: police protection " .. (guard and "on" or "off"))
   end
   on = on or guard
   if on then
@@ -4446,7 +4446,7 @@ local function updatePolice(p)
 end
 
 local function cancelJob(now)
-  if not job and not duty then say(L"[ViceJobs] You have no job or shift.") return end
+  if not job and not duty then say(L"[ViceLyfe] You have no job or shift.") return end
   endDuty(now or vh.ticks(), L"You cancelled the job.")
 end
 
@@ -4487,8 +4487,8 @@ function Test.start()
   say(string.format(L"[Test] Ped %s next to the vehicle gets into seat %d. Stay still.", tostring(ped), seat))
 end
 
--- ---- payouts: transfers into the game through ViceJobsBank.asi ------------------------------------------------
--- Lua cannot reach money in the game, so the pay goes into bank_requests.txt, and the ViceJobsBank.asi plugin (C++,
+-- ---- payouts: transfers into the game through ViceLyfeBank.asi ------------------------------------------------
+-- Lua cannot reach money in the game, so the pay goes into bank_requests.txt, and the ViceLyfeBank.asi plugin (C++,
 -- next to ViceMenu.asi) pays it to BuckMe or cash with the game's own code and answers in bank_results.txt. Every
 -- transfer has its own id and the plugin keeps a journal: no transfer goes out twice. Without the plugin, pay waits.
 
@@ -4510,7 +4510,7 @@ do
   end
 
   local function writeRequests()
-    local out = {"# ViceJobs: transfers waiting for the ViceJobsBank.asi plugin (id amount target)"}
+    local out = {"# ViceLyfe: transfers waiting for the ViceLyfeBank.asi plugin (id amount target)"}
     for _, t in ipairs(Bank.list) do
       if t.state == "pending" then out[#out + 1] = string.format("%s %d %s", t.id, t.amount, t.target) end
     end
@@ -4626,7 +4626,7 @@ do
         for _, t in ipairs(Bank.list) do if t.state == "pending" then oldest = math.min(oldest, t.queuedAt or now) end end
         if now - oldest > 20000 then
           Bank.warnedAt = now
-          say(string.format(L"[Bank] The ViceJobsBank.asi plugin is not running: %s is waiting to be paid. Install it with the ViceJobs installer.", money(sum)))
+          say(string.format(L"[Bank] The ViceLyfeBank.asi plugin is not running: %s is waiting to be paid. Install it with the ViceLyfe installer.", money(sum)))
         end
       end
     end
@@ -4647,7 +4647,7 @@ do
     Bank.readStatus(vh.ticks())
     local pending, sum, failed = Bank.pending()
     if not Bank.alive then
-      say(L"[Bank] The ViceJobsBank.asi plugin is not running (no fresh bank_status.txt). It should be in the mods folder next to ViceMenu.asi.")
+      say(L"[Bank] The ViceLyfeBank.asi plugin is not running (no fresh bank_status.txt). It should be in the mods folder next to ViceMenu.asi.")
     else
       say(string.format(L"[Bank] Plugin %s: %s%s | BuckMe %s, cash %s, cash payouts: %s", tostring(Bank.version),
         Bank.state, Bank.why ~= "" and (" (" .. Bank.why .. ")") or "", Bank.bank >= 0 and money(Bank.bank) or "?",
@@ -4686,7 +4686,7 @@ local function setHornKey(key)
   if old ~= key then pcall(vh.hotkey, old, nil) end
   local ok = pcall(vh.hotkey, key, safe(function() horn("key") end))
   if not ok then
-    vh.notify(string.format(L"ViceJobs: key %s does not work in ViceMenu; keeping N", key))
+    vh.notify(string.format(L"ViceLyfe: key %s does not work in ViceMenu; keeping N", key))
     key = "N"
     vh.hotkey(key, safe(function() horn("key") end))
   end
@@ -4735,28 +4735,28 @@ function UI.lookStep(now)
     local m = TAXI_MODELS[vh.model_key(pl.v)]
     local n = 0
     for _, id in ipairs(m and m.parts or {}) do if vh.add_part(pl.v, id) then n = n + 1 end end
-    vh.log(string.format("ViceJobs: taxi parts on the plain car: %d", n))
+    vh.log(string.format("ViceLyfe: taxi parts on the plain car: %d", n))
     return
   end
   try("_UNNAMED::_0x6641A3E95C5A9BCF", pl.v, pl.id)   -- once the car is streamed in
-  vh.log(string.format("ViceJobs: version 0x%08X", pl.id))
+  vh.log(string.format("ViceLyfe: version 0x%08X", pl.id))
 end
 
 function UI.spawn(what)
   local p = me()
   if not p then return end
-  if vehicleOf(p) then say(L"[ViceJobs] Get out of the vehicle first.") return end
+  if vehicleOf(p) then say(L"[ViceLyfe] Get out of the vehicle first.") return end
   if (S.look[what] or 1) > #DATA.looks[what] then S.look[what] = 1 end
   local l = DATA.looks[what][S.look[what]] or DATA.looks[what][1]
   local key = vh.find_model(l[1])
-  if not key then say(L"[ViceJobs] ViceMenu does not know this vehicle.") return end
+  if not key then say(L"[ViceLyfe] ViceMenu does not know this vehicle.") return end
   local here = posOf(p)
   local heading = (try("ENTITY::GET_ENTITY_HEADING", p) or 0.0) * math.pi / 180
   local v = vh.spawn_vehicle(key, offset(p, 0.0, 5.0, 0.5), heading)
-  if not v then say(L"[ViceJobs] The game did not create the vehicle (details in ViceHook.log).") return end
+  if not v then say(L"[ViceLyfe] The game did not create the vehicle (details in ViceHook.log).") return end
   UI.look(v, what)
   try("PED::SET_PED_INTO_VEHICLE", p, v, -1)
-  vh.log(string.format("ViceJobs: spawned %s %s version %d", what, l[1], S.look[what]))
+  vh.log(string.format("ViceLyfe: spawned %s %s version %d", what, l[1], S.look[what]))
 end
 
 -- The version choice: saved for spawns, and put on the vehicle the player sits in when it is that model.
@@ -4778,13 +4778,13 @@ function UI.makeHeli(p, at, heading, model)
   local look = Heli.chosenLook()
   if model then look = {name = model, ids = {}, plain = true} end   -- e.g. the Volatus of the VIP transfers: the game's own paint
   local key = vh.find_model(look.name)
-  if not key then say(string.format(L"[ViceJobs] This game has no %s model.", look.name)) return nil end
+  if not key then say(string.format(L"[ViceLyfe] This game has no %s model.", look.name)) return nil end
   local v = vh.spawn_vehicle(key, at, heading)
-  if not v then say(L"[ViceJobs] The game did not create the vehicle (details in ViceHook.log).") return nil end
+  if not v then say(L"[ViceLyfe] The game did not create the vehicle (details in ViceHook.log).") return nil end
   try("VEHICLE::SET_VEHICLE_ON_GROUND_PROPERLY", v, false, 0, false)
   try("PED::SET_PED_INTO_VEHICLE", p, v, -1)
   if look.plain then
-    vh.log("ViceJobs: spawned helicopter " .. look.name .. ", the game's own colour")
+    vh.log("ViceLyfe: spawned helicopter " .. look.name .. ", the game's own colour")
     return v
   end
   -- the colour's whole parts list first, the livery's own parts on top of it
@@ -4794,10 +4794,10 @@ function UI.makeHeli(p, at, heading, model)
     ids = {table.unpack(colour)}
     for _, id in ipairs(look.ids) do ids[#ids + 1] = id end
   elseif Heli.colourPick ~= #DATA.heliColours + 1 then
-    say(L"[ViceJobs] No colour is set up for this helicopter: it has the game's own colour.")
+    say(L"[ViceLyfe] No colour is set up for this helicopter: it has the game's own colour.")
   end
   Heli.queueLook(v, {ids = ids}, vh.ticks() + 600)
-  vh.log(string.format("ViceJobs: spawned helicopter %s, colour %s", look.name, tostring(ckey or "game's own")))
+  vh.log(string.format("ViceLyfe: spawned helicopter %s, colour %s", look.name, tostring(ckey or "game's own")))
   return v
 end
 
@@ -4805,7 +4805,7 @@ end
 function UI.spawnHeli()
   local p = me()
   if not p then return end
-  if vehicleOf(p) then say(L"[ViceJobs] Get out of the vehicle first.") return end
+  if vehicleOf(p) then say(L"[ViceLyfe] Get out of the vehicle first.") return end
   local heading = (try("ENTITY::GET_ENTITY_HEADING", p) or 0.0) * math.pi / 180
   UI.makeHeli(p, offset(p, 0.0, 12.0, 1.0), heading)
 end
@@ -4832,16 +4832,16 @@ function UI.teleportHeli(vip)
   if not p then return end
   vip = vip == true
   local q = Heli.tpChoose(nil, vip)
-  if not q then say(vip and L"[ViceJobs] No usable VIP helipad is known (none saved, or all are blocked just now)."
-    or L"[ViceJobs] No usable helipad is known (none in helipads.txt, or all are blocked just now).") return end
+  if not q then say(vip and L"[ViceLyfe] No usable VIP helipad is known (none saved, or all are blocked just now)."
+    or L"[ViceLyfe] No usable helipad is known (none in helipads.txt, or all are blocked just now).") return end
   Heli.lastTp = q.name
   local v = vehicleOf(p)
   if v then try("TASK::CLEAR_PED_TASKS_IMMEDIATELY", p, false, false) end
   try("ENTITY::SET_ENTITY_COORDS", p, vec(q.x, q.y, q.z + 1.0), false, false, false, false, -1.0)
   try("ENTITY::FREEZE_ENTITY_POSITION", p, true)
   Heli.tp = {pad = q, t0 = vh.ticks(), vip = vip}
-  say(string.format(L"[ViceJobs] Teleporting to %s ...", q.name))
-  vh.log(string.format("ViceJobs: teleport to helipad %s at %.1f %.1f %.1f", q.name, q.x, q.y, q.z))
+  say(string.format(L"[ViceLyfe] Teleporting to %s ...", q.name))
+  vh.log(string.format("ViceLyfe: teleport to helipad %s at %.1f %.1f %.1f", q.name, q.x, q.y, q.z))
 end
 
 -- The helicopter is made only when nothing is on the pad (Heli.padGuard); a pad that cannot be cleared is left for another.
@@ -4870,23 +4870,23 @@ function Heli.tpStep(now)
     if not nq then
       Heli.tp = nil
       try("ENTITY::FREEZE_ENTITY_POSITION", p, false)
-      say(string.format(L"[ViceJobs] %s could not be cleared and no other pad is usable.", q.name))
-      vh.log("ViceJobs: teleport: no pad could be cleared")
+      say(string.format(L"[ViceLyfe] %s could not be cleared and no other pad is usable.", q.name))
+      vh.log("ViceLyfe: teleport: no pad could be cleared")
       return
     end
-    vh.log(string.format("ViceJobs: teleport: %s is occupied and could not be cleared, going to %s instead", q.name, nq.name))
+    vh.log(string.format("ViceLyfe: teleport: %s is occupied and could not be cleared, going to %s instead", q.name, nq.name))
     Heli.lastTp = nq.name
     try("ENTITY::SET_ENTITY_COORDS", p, vec(nq.x, nq.y, nq.z + 1.0), false, false, false, false, -1.0)
     t.pad, t.t0, t.cleared, t.gName = nq, now, nil, nil
-    say(string.format(L"[ViceJobs] %s was occupied: teleporting to %s ...", q.name, nq.name))
+    say(string.format(L"[ViceLyfe] %s was occupied: teleporting to %s ...", q.name, nq.name))
     return
   end
   Heli.tp = nil
   try("ENTITY::FREEZE_ENTITY_POSITION", p, false)
   local heading = math.random() * 2 * math.pi
   local v = UI.makeHeli(p, vec(q.x, q.y, q.z + 0.8), heading, t.vip and "volatus" or nil)
-  if v then say(t.vip and string.format(L"[ViceJobs] You are in a Volatus on %s.", q.name)
-    or string.format(L"[ViceJobs] You are in a helicopter on %s. Take off and raise the landing gear for a job.", q.name)) end
+  if v then say(t.vip and string.format(L"[ViceLyfe] You are in a Volatus on %s.", q.name)
+    or string.format(L"[ViceLyfe] You are in a helicopter on %s. Take off and raise the landing gear for a job.", q.name)) end
 end
 
 -- Accident locations (Air ambulance page): where the player stands becomes a place accidents can happen. With "Saved only"
@@ -4896,29 +4896,29 @@ function UI.saveZone()
   if not p then return end
   local at = posOf(vehicleOf(p) or p)
   for _, q in ipairs(Heli.zones) do
-    if dist2(q, at) < 25 then say(L"[ViceJobs] There is an accident location here already.") return end
+    if dist2(q, at) < 25 then say(L"[ViceLyfe] There is an accident location here already.") return end
   end
   Heli.zones[#Heli.zones + 1] = vec(at.x, at.y, at.z)
   save()
   if build then build() end
-  vh.log(string.format("ViceJobs: ACCIDENT LOCATION saved %.1f %.1f %.1f", at.x, at.y, at.z))
-  say(string.format(L"[ViceJobs] Accident location %d saved.", #Heli.zones))
+  vh.log(string.format("ViceLyfe: ACCIDENT LOCATION saved %.1f %.1f %.1f", at.x, at.y, at.z))
+  say(string.format(L"[ViceLyfe] Accident location %d saved.", #Heli.zones))
 end
 
 function UI.removeLastZone()
   local z = table.remove(Heli.zones)
-  if not z then say(L"[ViceJobs] No saved accident locations.") return end
+  if not z then say(L"[ViceLyfe] No saved accident locations.") return end
   save()
   if build then build() end
-  say(L"[ViceJobs] Last accident location removed.")
+  say(L"[ViceLyfe] Last accident location removed.")
 end
 
 function UI.exportZones()
   local lines = {}
   for i, q in ipairs(Heli.zones) do lines[#lines + 1] = string.format("%.1f %.1f %.1f|Accident location %d", q.x, q.y, q.z, i) end
-  for _, l in ipairs(lines) do vh.log("ViceJobs: ACCIDENT LOCATION " .. l) end
-  vh.write_file("accident_locations_export.txt", "# ViceJobs: saved accident locations\n" .. table.concat(lines, "\n") .. "\n")
-  say(string.format(L"[ViceJobs] %d accident locations written to ViceHook.log and accident_locations_export.txt.", #lines))
+  for _, l in ipairs(lines) do vh.log("ViceLyfe: ACCIDENT LOCATION " .. l) end
+  vh.write_file("accident_locations_export.txt", "# ViceLyfe: saved accident locations\n" .. table.concat(lines, "\n") .. "\n")
+  say(string.format(L"[ViceLyfe] %d accident locations written to ViceHook.log and accident_locations_export.txt.", #lines))
 end
 
 -- VIP transfers page: capture helipads where the player stands. They are saved in save.txt; Export gives the lines for
@@ -4929,7 +4929,7 @@ function UI.saveVipPad()
   local at = posOf(vehicleOf(p) or p)
   for _, list in ipairs({Heli.vipDefaults, Heli.vipPads}) do
     for _, q in ipairs(list) do
-      if dist2(q, at) < 15 and math.abs(q.z - at.z) < 10 then say(string.format(L"[ViceJobs] Already saved: %s.", q.name or "VIP helipad")) return end
+      if dist2(q, at) < 15 and math.abs(q.z - at.z) < 10 then say(string.format(L"[ViceLyfe] Already saved: %s.", q.name or "VIP helipad")) return end
     end
   end
   local pad = vec(at.x, at.y, at.z)
@@ -4937,24 +4937,24 @@ function UI.saveVipPad()
   Heli.vipPads[#Heli.vipPads + 1] = pad
   save()
   if build then build() end
-  vh.log(string.format("ViceJobs: VIP HELIPAD saved %.1f %.1f %.1f|%s", pad.x, pad.y, pad.z, pad.name))
-  say(string.format(L"[ViceJobs] VIP helipad saved: %s (%d in all).", pad.name, #Heli.vipPads))
+  vh.log(string.format("ViceLyfe: VIP HELIPAD saved %.1f %.1f %.1f|%s", pad.x, pad.y, pad.z, pad.name))
+  say(string.format(L"[ViceLyfe] VIP helipad saved: %s (%d in all).", pad.name, #Heli.vipPads))
 end
 
 function UI.removeLastVipPad()
   local pad = table.remove(Heli.vipPads)
-  if not pad then say(L"[ViceJobs] No saved VIP helipads.") return end
+  if not pad then say(L"[ViceLyfe] No saved VIP helipads.") return end
   save()
   if build then build() end
-  say(string.format(L"[ViceJobs] Removed: %s.", pad.name or "VIP helipad"))
+  say(string.format(L"[ViceLyfe] Removed: %s.", pad.name or "VIP helipad"))
 end
 
 function UI.exportVipPads()
   local lines = {}
   for i, q in ipairs(Heli.vipPads) do lines[#lines + 1] = string.format("%.1f %.1f %.1f|VIP helipad %d", q.x, q.y, q.z, i) end
-  for _, l in ipairs(lines) do vh.log("ViceJobs: VIP HELIPAD " .. l) end
-  vh.write_file("vip_helipads_export.txt", "# ViceJobs: saved VIP helipads, paste into mod/vip_helipads.txt\n" .. table.concat(lines, "\n") .. "\n")
-  say(string.format(L"[ViceJobs] %d VIP helipads written to ViceHook.log and vip_helipads_export.txt.", #lines))
+  for _, l in ipairs(lines) do vh.log("ViceLyfe: VIP HELIPAD " .. l) end
+  vh.write_file("vip_helipads_export.txt", "# ViceLyfe: saved VIP helipads, paste into mod/vip_helipads.txt\n" .. table.concat(lines, "\n") .. "\n")
+  say(string.format(L"[ViceLyfe] %d VIP helipads written to ViceHook.log and vip_helipads_export.txt.", #lines))
 end
 
 function UI.fixHospital()
@@ -4966,12 +4966,12 @@ function UI.fixHospital()
     MEDPOINTS[#MEDPOINTS + 1] = vec(here.x, here.y, here.z)
     HOSPITALS[#HOSPITALS + 1] = {name = "Medical point " .. #MEDPOINTS, area = "", own = true, points = {vec(here.x, here.y, here.z)}}
     save()
-    say(string.format(L"[ViceJobs] New medical point saved: %s (15 m radius).", "Medical point " .. #MEDPOINTS))
+    say(string.format(L"[ViceLyfe] New medical point saved: %s (15 m radius).", "Medical point " .. #MEDPOINTS))
     return
   end
   hospFix[h.index] = vec(here.x, here.y, here.z)
   save()
-  say(string.format(L"[ViceJobs] Drop-off saved: %s (15 m radius).", h.name))
+  say(string.format(L"[ViceLyfe] Drop-off saved: %s (15 m radius).", h.name))
 end
 
 -- Tow truck page: the drop-off at the nearest impound lot (at most 600 m away) is where the player stands; 3 m radius
@@ -4981,11 +4981,11 @@ function UI.fixImpound()
   if not p then return end
   local here = posOf(vehicleOf(p) or p)
   local lot, d, i = Tow.impound(here)
-  if d > 600 then say(string.format(L"[ViceJobs] No impound lot is closer than 600 m (nearest: %s).", lot.name)) return end
+  if d > 600 then say(string.format(L"[ViceLyfe] No impound lot is closer than 600 m (nearest: %s).", lot.name)) return end
   DATA.impoundFix[i] = vec(here.x, here.y, here.z)
   save()
   if build then build() end
-  say(string.format(L"[ViceJobs] Impound drop-off saved: %s (3 m radius).", lot.name))
+  say(string.format(L"[ViceLyfe] Impound drop-off saved: %s (3 m radius).", lot.name))
 end
 
 -- Truck page: a tractor in front of the player (and into it), or a trailer 11 m behind the player's vehicle.
@@ -4995,42 +4995,42 @@ function UI.spawnTruck(what)
   local v = vehicleOf(p)
   local name = (what == "small" and DATA.trailers[S.trailer]) or (what == "semi" and "trailers") or DATA.tractors[S.tractor]
   local key = name and (MODELS.trailer[name] or vh.find_model(name))
-  if not key then say(L"[ViceJobs] ViceMenu does not know this vehicle.") return end
-  if what == "tractor" and v then say(L"[ViceJobs] Get out of the vehicle first.") return end
+  if not key then say(L"[ViceLyfe] ViceMenu does not know this vehicle.") return end
+  if what == "tractor" and v then say(L"[ViceLyfe] Get out of the vehicle first.") return end
   local heading = (try("ENTITY::GET_ENTITY_HEADING", v or p) or 0.0) * math.pi / 180
   local back = what == "semi" and -13.0 or -8.0
   local at = what ~= "tractor" and offset(v or p, 0.0, v and back or 8.0, 0.8) or offset(p, 0.0, 6.0, 0.5)
   local e = vh.spawn_vehicle(key, at, heading)
-  if not e then say(L"[ViceJobs] The game did not create the vehicle (details in ViceHook.log).") return end
+  if not e then say(L"[ViceLyfe] The game did not create the vehicle (details in ViceHook.log).") return end
   try("VEHICLE::SET_VEHICLE_ON_GROUND_PROPERLY", e, false, 0, false)
   if what == "tractor" then try("PED::SET_PED_INTO_VEHICLE", p, e, -1) else Truck.lastTrailer = e end
   if what == "semi" then
     Truck.withBody(e, key, at, heading, DATA.bodies[S.body], nil, function(t) Truck.lastTrailer = t end)
   end
-  vh.log(string.format("ViceJobs: spawned %s", name))
+  vh.log(string.format("ViceLyfe: spawned %s", name))
 end
 
 function UI.saveBody()
   local t = Truck.lastTrailer
   local name = DATA.bodies[S.body]
-  if not (t and exists(t)) then say(L"[ViceJobs] Spawn a semi-trailer first (or hook one up).") return end
+  if not (t and exists(t)) then say(L"[ViceLyfe] Spawn a semi-trailer first (or hook one up).") return end
   local ok, parts = pcall(vh.vehicle_parts, t)
-  if not ok or type(parts) ~= "table" or #parts == 0 then say(L"[ViceJobs] The game gives no parts for this trailer.") return end
+  if not ok or type(parts) ~= "table" or #parts == 0 then say(L"[ViceLyfe] The game gives no parts for this trailer.") return end
   Truck.BODY[name] = parts
   Truck.saveBodies()
-  vh.log(string.format("ViceJobs: trailer body %s saved, %d parts", name, #parts))
-  say(string.format(L"[ViceJobs] Saved: this trailer is a %s (%d parts).", L(name), #parts))
+  vh.log(string.format("ViceLyfe: trailer body %s saved, %d parts", name, #parts))
+  say(string.format(L"[ViceLyfe] Saved: this trailer is a %s (%d parts).", L(name), #parts))
   if build then build() end
 end
 
 function UI.hook()
   local p = me()
-  if not Truck.hookNearest(p and vehicleOf(p)) then say(L"[ViceJobs] No trailer within 18 m.") end
+  if not Truck.hookNearest(p and vehicleOf(p)) then say(L"[ViceLyfe] No trailer within 18 m.") end
 end
 
 function UI.unhook()
   local p = me()
-  if not Truck.unhook(p and vehicleOf(p)) then say(L"[ViceJobs] No trailer to unhook.") end
+  if not Truck.unhook(p and vehicleOf(p)) then say(L"[ViceLyfe] No trailer to unhook.") end
 end
 
 function UI.vehicleReport()
@@ -5094,24 +5094,24 @@ function gps.test()
 end
 
 function UI.logReport()
-  vh.log(string.format("ViceJobs %s report: ViceHook %s, places %d, roads %d, road test %s %d/%d, blip %s, ped pool %d",
+  vh.log(string.format("ViceLyfe %s report: ViceHook %s, places %d, roads %d, road test %s %d/%d, blip %s, ped pool %d",
     VERSION, tostring(vh.version()), #PLACES, #ROADS, roadCheck.state, roadCheck.yes, roadCheck.no, tostring(blip.id), #pool))
-  for name, err in pairs(failedNatives) do vh.log("ViceJobs: not working " .. name .. ": " .. err) end
+  for name, err in pairs(failedNatives) do vh.log("ViceLyfe: not working " .. name .. ": " .. err) end
   local pending, sum, failed = Bank.pending()
-  vh.log(string.format("ViceJobs: bank %s (%s, %s), czeka %d/%d, nieudane %d, GPS %s", tostring(Bank.alive), Bank.state,
+  vh.log(string.format("ViceLyfe: bank %s (%s, %s), czeka %d/%d, nieudane %d, GPS %s", tostring(Bank.alive), Bank.state,
     Bank.why, pending, sum, failed, gps.failed and L"not working" or "ok"))
   say(L"[Diagnostics] Report saved in ViceHook.log.")
 end
 
 build = function()
-  UI.set:title(L"ViceJobs: settings")
-  UI.amb:title(L"ViceJobs: ambulance")
-  UI.heli:title(L"ViceJobs: air ambulance")
-  UI.vip:title(L"ViceJobs: VIP transfers")
-  UI.taxi:title(L"ViceJobs: taxi")
-  UI.tow:title(L"ViceJobs: tow truck")
-  UI.hist:title(L"ViceJobs: recent jobs")
-  UI.diag:title(L"ViceJobs: diagnostics")
+  UI.set:title(L"ViceLyfe: settings")
+  UI.amb:title(L"ViceLyfe: ambulance")
+  UI.heli:title(L"ViceLyfe: air ambulance")
+  UI.vip:title(L"ViceLyfe: VIP transfers")
+  UI.taxi:title(L"ViceLyfe: taxi")
+  UI.tow:title(L"ViceLyfe: tow truck")
+  UI.hist:title(L"ViceLyfe: recent jobs")
+  UI.diag:title(L"ViceLyfe: diagnostics")
   local function miles(list) local t = {} for i, m in ipairs(list) do t[i] = m >= 40 and L"Whole map" or string.format(L"%g mi", m) end return t end
   local function near(list, x) local b = 1 for i, m in ipairs(list) do if math.abs(m - x) < math.abs(list[b] - x) then b = i end end return b end
   local mults = {}
@@ -5234,9 +5234,9 @@ build = function()
   UI.trail:action(L"Does this car have a hitch?", function()
     local p = me()
     local v = p and vehicleOf(p)
-    if not v then say(L"[ViceJobs] Get into the car first.") return end
+    if not v then say(L"[ViceLyfe] Get into the car first.") return end
     local ok, parts = pcall(vh.vehicle_parts, v)
-    say(string.format(L"[ViceJobs] Hitch: %s (%d parts read)", Truck.hasHitch(v) and L"yes" or L"no", ok and type(parts) == "table" and #parts or 0))
+    say(string.format(L"[ViceLyfe] Hitch: %s (%d parts read)", Truck.hasHitch(v) and L"yes" or L"no", ok and type(parts) == "table" and #parts or 0))
   end)
   end
   UI.tow:info(string.format(L"Up to $%d, $0 at 80%% damage", round(300 * S.towMult)))
@@ -5287,7 +5287,7 @@ build = function()
   end
 
   UI.diag:clear()
-  UI.diag:info(string.format("ViceJobs %s, ViceHook %s", VERSION, tostring(vh.version())))
+  UI.diag:info(string.format("ViceLyfe %s, ViceHook %s", VERSION, tostring(vh.version())))
   UI.diag:info(string.format(L"Places %d, roads %d", #PLACES, #ROADS))
   UI.diag:info(Bank.line())
   UI.diag:action(L"Vehicle report", UI.vehicleReport)
@@ -5304,7 +5304,7 @@ build = function()
   UI.diag:action(L"Passenger test", Test.start)
   UI.diag:action(L"Banner and sound test", function()
     if not fxReady() then
-      say(string.format(L"[Diagnostics] An old ViceJobsBank plugin is running (%s): restart the game to load the new one.", tostring(Bank.version)))
+      say(string.format(L"[Diagnostics] An old ViceLyfeBank plugin is running (%s): restart the game to load the new one.", tostring(Bank.version)))
     end
     show("done", L"JOB COMPLETE", "+" .. money(480), L"On-screen banner test", 6000)
     sound("done")
@@ -5344,7 +5344,7 @@ local loop = {nextTick = 0, padOk = true, errors = 0, errorAt = 0, paused = fals
 local function frame(now)
   if S.padHorn and loop.padOk then
     local ok, r = pcall(native, "PAD::IS_CONTROL_JUST_PRESSED", 0, HORN_CONTROL)
-    if not ok then loop.padOk = false vh.log("ViceJobs: pad horn off: " .. tostring(r))
+    if not ok then loop.padOk = false vh.log("ViceLyfe: pad horn off: " .. tostring(r))
     elseif r then horn("pad") end
     local ok2, down = pcall(native, "PAD::IS_CONTROL_PRESSED", 0, HORN_CONTROL)
     down = ok2 and down == true
@@ -5395,10 +5395,10 @@ end
 
 onError = function(err, now)
   loop.errors = loop.errors + 1
-  vh.log("ViceJobs: error: " .. tostring(err))
+  vh.log("ViceLyfe: error: " .. tostring(err))
   if now - loop.errorAt > 30000 then
     loop.errorAt = now
-    vh.notify(L"ViceJobs: error (details in ViceHook.log): " .. tostring(err):sub(1, 90))
+    vh.notify(L"ViceLyfe: error (details in ViceHook.log): " .. tostring(err):sub(1, 90))
   end
   if job then
     local j = job
@@ -5410,7 +5410,7 @@ onError = function(err, now)
   duty = nil
   if loop.errors >= 30 then
     loop.paused = true
-    vh.notify(L"ViceJobs: too many errors, mod paused. Send ViceHook.log to the author; Reload Lua mods will start it again.")
+    vh.notify(L"ViceLyfe: too many errors, mod paused. Send ViceHook.log to the author; Reload Lua mods will start it again.")
   end
 end
 
@@ -5432,21 +5432,21 @@ local function init()
   blipRestore()
   if Bank.legacy then
     Bank.queue(Bank.legacy)
-    say(string.format(L"[Bank] Earnings from ViceJobs 0.1.0 (%s) go to %s.", money(Bank.legacy), Bank.targetName(S.payTo)))
+    say(string.format(L"[Bank] Earnings from ViceLyfe 0.1.0 (%s) go to %s.", money(Bank.legacy), Bank.targetName(S.payTo)))
     Bank.legacy = nil
   end
-  UI.main = guard(vh.page("ViceJobs"))
-  UI.set = guard(vh.page(L"ViceJobs: settings"))
-  UI.amb = guard(vh.page(L"ViceJobs: ambulance"))
-  UI.heli = guard(vh.page(L"ViceJobs: air ambulance"))
-  UI.vip = guard(vh.page(L"ViceJobs: VIP transfers"))
-  UI.hist = guard(vh.page(L"ViceJobs: recent jobs"))
-  UI.taxi = guard(vh.page(L"ViceJobs: taxi"))
-  UI.tow = guard(vh.page(L"ViceJobs: tow truck"))
-  UI.diag = guard(vh.page(L"ViceJobs: diagnostics"))
+  UI.main = guard(vh.page("ViceLyfe"))
+  UI.set = guard(vh.page(L"ViceLyfe: settings"))
+  UI.amb = guard(vh.page(L"ViceLyfe: ambulance"))
+  UI.heli = guard(vh.page(L"ViceLyfe: air ambulance"))
+  UI.vip = guard(vh.page(L"ViceLyfe: VIP transfers"))
+  UI.hist = guard(vh.page(L"ViceLyfe: recent jobs"))
+  UI.taxi = guard(vh.page(L"ViceLyfe: taxi"))
+  UI.tow = guard(vh.page(L"ViceLyfe: tow truck"))
+  UI.diag = guard(vh.page(L"ViceLyfe: diagnostics"))
   if DATA.trucking then
-    UI.truck = guard(vh.page(L"ViceJobs: truck"))
-    UI.trail = guard(vh.page(L"ViceJobs: car trailers"))
+    UI.truck = guard(vh.page(L"ViceLyfe: truck"))
+    UI.trail = guard(vh.page(L"ViceLyfe: car trailers"))
   end
   setHornKey(S.hornKey)
   for _, name in ipairs(PED_NAMES) do
@@ -5469,8 +5469,8 @@ local function init()
     local names = {}
     for k in pairs(vh) do names[#names + 1] = tostring(k) end
     table.sort(names)
-    vh.log(string.format("ViceJobs: ViceHook %s, Lua api %s, vh.buffer %s, vh.mem_read %s", tostring(vh.version()), tostring(vh.api), tostring(vh.buffer ~= nil), tostring(vh.mem_read ~= nil)))
-    vh.log("ViceJobs: vh has: " .. table.concat(names, " "))
+    vh.log(string.format("ViceLyfe: ViceHook %s, Lua api %s, vh.buffer %s, vh.mem_read %s", tostring(vh.version()), tostring(vh.api), tostring(vh.buffer ~= nil), tostring(vh.mem_read ~= nil)))
+    vh.log("ViceLyfe: vh has: " .. table.concat(names, " "))
   end
   build()
   vh.on_frame(function()
@@ -5482,14 +5482,14 @@ local function init()
   if introSession ~= vh.session() then
     introSession = vh.session()
     save()
-    say(string.format(L"ViceJobs %s: honk (%s) in an ambulance or a taxi to start jobs. Helicopter: raise the landing gear.", VERSION, S.hornKey))
+    say(string.format(L"ViceLyfe %s: honk (%s) in an ambulance or a taxi to start jobs. Helicopter: raise the landing gear.", VERSION, S.hornKey))
   end
 end
 
 init()
 
 -- For the offline tests (tools/test.lua): internal functions, no effect on the game.
-VICEJOBS = {joaat = joaat, money = money, distText = distText, 
+VICELYFE = {joaat = joaat, money = money, distText = distText, 
   ambulancePay = ambulancePay, taxiPay = taxiPay, job = function() return job end, places = PLACES, roads = ROADS,
   hospitals = HOSPITALS, pool = pool, settings = S, stats = stats, roadCheck = roadCheck, bank = Bank, gps = gps,
   taxiInfo = taxiInfo, nearestHospital = nearestHospital, duty = function() return duty end, fx = FX, pedKeys = pedKeys,
