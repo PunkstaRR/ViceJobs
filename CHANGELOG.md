@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 - the cleaned main menu, with its own number
+
+0.5.0 had two builds with the same number (before and after the main menu clean-up), so they could not be told apart in game. This is the clean-up under a new number: the main menu has no Start jobs, Stop jobs, idle "Free: honk in a job vehicle" or BuckMe / cash line (Earned stays). The version shows in the welcome message and under Diagnostics. The Bank plugin is rebuilt as 0.5.1 (restart the game to load it); its payout code is unchanged.
+
 ## 0.5.0 - ViceJobs becomes ViceLyfe (needs testing in game)
 
 The mod is renamed **ViceLyfe** and its version numbers restart at 0.5.0 for this line. It carries everything of ViceJobs 0.7.4.2 below (air ambulance jobs, VIP transfers, accident locations, the pad rules) and nothing else is new. The entries further down are the ViceJobs history under their old numbers. Needs ViceHook 0.20.0 or newer.
