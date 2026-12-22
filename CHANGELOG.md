@@ -2,6 +2,7 @@
 
 ## 0.7.4.2 (needs testing in game)
 
+- **Installer package.** `ViceJobs-0.7.4.2-installer.zip` is the default download again: `Install ViceJobs.bat` finds your `mods` folder (the one with `ViceMenu.asi`), copies the mod and `ViceJobsBank.asi`, and keeps your save. Its sources are in `installer/`; `tools/make_installer.sh` builds it. The messages say ViceHook 0.20.0 (was 0.9.0). Not tested on Windows from here.
 - **Bank plugin in the repository.** `bank/prebuilt/ViceJobsBank.asi` (the unchanged 0.7.2 plugin, with its SHA-256) is kept here now, as the original release page is gone. This repository is the maintained home.
 
 Changes after the last test round:

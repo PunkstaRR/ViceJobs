@@ -163,6 +163,6 @@ if ($ok -eq 0) {
 }
 Say "Done ($ok). In game: F4 (ViceMenu) > Lua mods > ViceJobs."
 Say 'If the game is running: close it and start it again, so the ViceJobsBank.asi plugin loads.'
-Say 'Play: get into an ambulance or a taxi as the driver and honk (N). The game shows the GPS route.'
+Say 'Play: get into an ambulance, taxi, tow truck, helicopter (air ambulance) or a Volatus (VIP transfer) as the driver and honk (N, raise the landing gear in a helicopter). The game shows the GPS route.'
 Say 'Check payouts: ViceMenu > Lua mods > ViceJobs > Diagnostics > Bank plugin status / Test transfer $1.'
 exit 0
