@@ -2,6 +2,8 @@
 
 ## 0.7.4.2 (needs testing in game)
 
+- **Bank plugin in the repository.** `bank/prebuilt/ViceJobsBank.asi` (the unchanged 0.7.2 plugin, with its SHA-256) is kept here now, as the original release page is gone. This repository is the maintained home.
+
 Changes after the last test round:
 
 - **VIP names.** Pads you had saved in game on the same spot as a shipped pad (within 15 m) were hiding its name; they are dropped on load now, so `Place (VIP n)` shows.

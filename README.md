@@ -73,7 +73,7 @@ Get-FileHash -Algorithm SHA256 .\ViceJobs-*-installer.zip
 
 **A. Installer (easiest).** Extract `ViceJobs-<version>-installer.zip` and double-click `Install ViceJobs.bat`. The installer finds the `mods` folder that holds `ViceMenu.asi` (beside `vodka.exe`). It copies the Lua mod and the `ViceJobsBank.asi` plugin there. If it cannot find the folder, drag your `mods` folder onto `Install ViceJobs.bat`.
 
-**B. Manual.** Extract `vicejobs-<version>.zip` into the `mods` folder beside `vodka.exe`, and put `ViceJobsBank.asi` next to `ViceMenu.asi`. You should end up with:
+**B. Manual.** Extract `vicejobs-<version>.zip` into the `mods` folder beside `vodka.exe`, and put `ViceJobsBank.asi` next to `ViceMenu.asi` (a copy is in this repository: `bank/prebuilt/ViceJobsBank.asi`, with its SHA-256). You should end up with:
 
 ```
 mods\ViceMenu.asi
